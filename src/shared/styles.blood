@@ -26,7 +26,10 @@ pub fn styles_for(families: Vec<Family>) -> str {
         let name = geometry(size).name
         css.push("[data-cell] [data-cell-size=$name] { --cell-height: var(--cell-height-$name); --cell-radius: var(--cell-radius-$name); }\n")
     }
-    if families.contains(.Content) { css.push(content_styles()) }
+    if families.contains(.Content) {
+        css.push(content_styles())
+        css.push(basic_styles())
+    }
     if families.contains(.Actions) { css.push(action_styles()) }
     if families.contains(.Entries) { css.push(entry_styles()) }
     if families.contains(.Choices) { css.push(choice_styles()) }

@@ -1,0 +1,46 @@
+namespace blood_cell
+
+test "a date field keeps calendar dates, a weekly step and its field messages" {
+    let html = date_picker(id: "visit", name: "day", label: "Visit date", required: true,
+        value: "2027-05-08", min: "2027-05-01", max: "2027-05-31", step: "7",
+        note: "Saturdays only.", error: "Pick another day.").html()
+    assert html.contains("for=\"visit\">Visit date</label>")
+    assert html.contains("type=\"date\"")
+    assert html.contains("name=\"day\"")
+    assert html.contains("aria-describedby=\"visit-note visit-error\"")
+    assert html.contains("aria-invalid=\"true\"")
+    assert html.contains(" required")
+    assert html.contains("value=\"2027-05-08\" min=\"2027-05-01\" max=\"2027-05-31\" step=\"7\"")
+}
+
+test "a number field keeps zero, negative limits and exact fractions" {
+    let html = number_field(id: "shift", name: "shift", label: "Adjustment", size: .Compact,
+        value: "0", min: "-2.50", max: "2.50", step: "0.05", form: "proof").html()
+    assert html.contains("type=\"number\"")
+    assert html.contains("data-cell-size=\"compact\"")
+    assert html.contains("form=\"proof\"")
+    assert html.contains("value=\"0\" min=\"-2.50\" max=\"2.50\" step=\"0.05\"")
+    assert !html.contains("aria-invalid")
+}
+
+test "an empty field omits limits and a read-only value remains available to the form" {
+    let html = date_picker(id: "end", name: "end", label: "End date", disabled: true).html()
+    assert html.contains(" disabled")
+    assert !html.contains(" value=")
+    assert !html.contains(" min=")
+    assert !html.contains(" max=")
+    assert !html.contains(" step=")
+    let fixed = number_field(id: "count", name: "count", label: "Copies", value: "5",
+        read_only: true, required: true, step: "any").html()
+    assert fixed.contains(" readonly")
+    assert fixed.contains("step=\"any\"")
+    assert !fixed.contains(" disabled")
+    assert !fixed.contains(" required")
+}
+
+test "field limits cannot introduce attributes or markup" {
+    let html = number_field(id: "size", name: "size", label: "<Size>", min: "1\" autofocus=\"true").html()
+    assert html.contains("&lt;Size&gt;")
+    assert html.contains("min=\"1&quot; autofocus=&quot;true\"")
+    assert !html.contains(" autofocus=\"")
+}

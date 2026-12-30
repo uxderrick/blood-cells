@@ -9,6 +9,8 @@ Use `blood map --sig 'blood_cell.*'` to find a builder. Inspect its options with
 | Run a command | `action(label: "Save", kind: .Submit)`. The default `.Button` leaves the form alone. Use `.Reset` to restore it. |
 | Group buttons | `action_group` takes a label and actions. Each button keeps its tab stop. |
 | Edit text | `text_entry` for one line, `multiline` for a draft. Both require `id`, `name` and `label`. |
+| Pick a day | `date_picker` uses the browser calendar. Supply `value`, `min` and `max` as YYYY-MM-DD. |
+| Enter a quantity | `number_field` accepts limits and a step. Use `step: "0.01"` for hundredths. |
 | Group fields | `field_group(legend, fields)`. Pass `true` as the third argument to disable them together. |
 | Send a form | `submission` takes `id`, `label` and `body`. It posts to the current page. Use `.Get` for a query. |
 | Record consent | `check` submits its value when checked. The default value is `"on"`. |
@@ -57,6 +59,10 @@ In a short list, type to jump to a label. In a searchable list, type to narrow t
 | Task | Use |
 | --- | --- |
 | Write a label or amount | `text(value)` escapes plain text. `words(value, .Note)` sets a type role. `metric("1,408.00")` keeps digits aligned. |
+| Present one row | `item` pairs a title and description with an optional control or status. |
+| Explain an empty result | `empty_state` gives the reason and can offer a next action. |
+| Show a shortcut | `kbd("Enter")` labels a key. The page handles the shortcut. |
+| Track one task | `progress` takes a label. Omit the value until the amount is known. |
 | Show a status | `badge("Saved", .Confirm)`. Also available in neutral, `.Notice`, `.Caution` and `.Error`. |
 | Group one subject | `card` needs a body. Add a title, description, aside or footer. Use `divider()` between subjects. |
 | Announce a change | `alert` takes a title and optional text. Use `.Status` for updates or `.Alert` for urgent interruptions. Announcements default to off. |
