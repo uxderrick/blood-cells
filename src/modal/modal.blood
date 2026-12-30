@@ -34,7 +34,7 @@ pub fn modal(options: Modal) -> Fragment {
         html.push(" aria-describedby=\"$id-description\"")
     }
     html.push("><header><h2 data-cell-type=\"title\" id=\"$id-title\">${escape(options.title)}</h2>")
-    html.push("<a data-cell-modal-close href=\"#\" aria-label=\"$label\"><span aria-hidden=\"true\">×</span></a>")
+    html.push("<a data-cell-modal-close href=\"#\" aria-label=\"$label\">${action_mark(.Close)}</a>")
     if !options.description.is_empty() {
         html.push("<p id=\"$id-description\">${escape(options.description)}</p>")
     }

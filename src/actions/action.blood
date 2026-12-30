@@ -39,13 +39,13 @@ pub struct ActionGroup {
 priv fn action_mark(glyph: ActionGlyph) -> str {
     let path = match glyph {
         .None => { return "" }
-        .Plus => "M8 3v10M3 8h10"
-        .Close => "M3.75 3.75l8.5 8.5m0-8.5l-8.5 8.5"
-        .Check => "M2.5 8.5l3.25 3.25L13.5 4"
-        .Arrow => "M2.5 8h11M9 3.5L13.5 8 9 12.5"
+        .Plus => "M12.001 4.00101V20.001M20.001 12.001L4.00098 12.001"
+        .Close => "M18.9991 19L5 5.00098M19 5L5.00092 18.999"
+        .Check => "M5 14L8.5 17.5L19 6.5"
+        .Arrow => "M18.5 12L4.99997 12M13 18C13 18 19 13.5811 19 12C19 10.4188 13 6 13 6"
     }
     let turn = flag("data-cell-forward", glyph is .Arrow)
-    "<svg$turn aria-hidden=\"true\" viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" fill=\"none\"><path d=\"$path\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+    "<svg$turn aria-hidden=\"true\" viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\"><path d=\"$path\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
 }
 
 /// Render a native button. A named submit button contributes its value only

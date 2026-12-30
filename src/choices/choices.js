@@ -1,9 +1,15 @@
 ;(() => {
   for (const template of document.querySelectorAll('[data-cell] template[data-cell-all]')) {
-    const set = template.parentElement
+    const set = template.closest('fieldset.cell-choices, table')
+    if (!set) continue
     const all = template.content.querySelector('[data-cell-toggle-all]')
     template.replaceWith(template.content)
-    const enabled = () => [...set.querySelectorAll('input[type=checkbox]:not([disabled], [data-cell-toggle-all])')]
+    const rows = set.localName === 'table'
+    const selector = rows
+      ? 'input[data-cell-row-check]:not([disabled])'
+      : 'input[type=checkbox]:not([disabled], [data-cell-toggle-all])'
+    const enabled = () => [...set.querySelectorAll(selector)].filter(input =>
+      input.closest('fieldset.cell-choices, table') === set)
 
     let updating = false
     function sync() {
@@ -29,8 +35,8 @@
       }
       sync()
     })
-    set.form?.addEventListener('reset', () => setTimeout(sync, 0))
-    new MutationObserver(sync).observe(set, { subtree: true, attributeFilter: ['disabled', 'checked'] })
+    all.form?.addEventListener('reset', () => setTimeout(sync, 0))
+    new MutationObserver(sync).observe(set, { subtree: true, childList: rows, attributeFilter: ['disabled', 'checked'] })
     sync()
   }
 })()

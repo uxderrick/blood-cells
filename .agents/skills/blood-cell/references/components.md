@@ -76,6 +76,8 @@ let files = blood_cell.table(
 
 The Files heading submits `sort=files:desc` through a separate form with `id="order"`. The page orders the rows and updates `sorted_by` and `descending`. Omit `sort_form` for static headings. Use `empty` to explain why no rows appear.
 
+For row selection, pass one `Choice` per row in `selection` and set `selection_name`. A group checkbox selects enabled rows. Use `actions: true` for a column of row menus. Keep a descriptive caption even when `hide_caption` is true. Include `.Tables`, `.Choices` and `.Pickers` for this combination.
+
 ## Browser behaviour
 
 `component_stylesheet()` covers all families. `styles_for([.Actions, .Entries, .Content])` includes just those families and the foundations.
@@ -84,7 +86,7 @@ Load `blood-cell.js` with `defer` or choose individual files. Each enhances the 
 
 | File | Adds | Without it |
 | --- | --- | --- |
-| `choices.js` | Group checkbox | Individual boxes |
+| `choices.js` | Group and table selection | Individual boxes |
 | `pickers.js` | Styled lists, search, details and arrow navigation | Native selects and command buttons |
 | `tabs.js` | Arrows move focus. Enter or Space selects. | Links to visible sections |
 | `modal.js` | Focus entry, Escape, cancellation reset and focus return | Link to an inline panel |
