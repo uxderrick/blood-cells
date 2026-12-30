@@ -1,0 +1,45 @@
+namespace blood_cell
+
+/// Pass the initial value and limits in HTML notation. Leave a limit empty
+/// to omit it. The browser handles editing, validation and form reset.
+pub struct BoundedField {
+    pub id: str
+    pub name: str
+    pub label: str
+    pub value: str = ""
+    pub min: str = ""
+    pub max: str = ""
+    pub step: str = ""
+    pub size: ControlSize = .Regular
+    pub note: str = ""
+    pub error: str = ""
+    pub required: bool = false
+    pub disabled: bool = false
+    pub read_only: bool = false
+    pub form: str = ""
+}
+
+/// Choose a calendar day. Write dates as YYYY-MM-DD. The step counts days.
+pub fn date_picker(options: BoundedField) -> Fragment {
+    bounded_input(options, "date")
+}
+
+/// Enter a quantity. Use a decimal point in values and limits. The default
+/// step is one. Set step to "any" to allow arbitrary fractions.
+pub fn number_field(options: BoundedField) -> Fragment {
+    bounded_input(options, "number")
+}
+
+priv fn bounded_input(field: BoundedField, kind: str) -> Fragment {
+    let control = "<input data-cell-entry data-cell-layer=\"field\" type=\"$kind\""
+    control.push(attr("data-cell-size", geometry(field.size).name))
+    control.push(field_attrs(field.id, field.name, field.required && !field.read_only, field.disabled, field.note, field.error))
+    control.push(flag("readonly", field.read_only))
+    control.push(optional_attr("form", field.form))
+    control.push(optional_attr("value", field.value))
+    control.push(optional_attr("min", field.min))
+    control.push(optional_attr("max", field.max))
+    control.push(optional_attr("step", field.step))
+    control.push(">")
+    field_wrap(field.id, field.label, fragment(move control), field.note, field.error)
+}

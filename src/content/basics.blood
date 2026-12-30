@@ -1,0 +1,115 @@
+namespace blood_cell
+
+/// Name what is missing and offer a way forward when one is available.
+pub struct EmptyState {
+    pub title: str
+    pub description: str = ""
+    pub actions: Vec<Fragment> = []
+}
+
+pub fn empty_state(options: EmptyState) -> Fragment {
+    let html = "<div data-cell-empty>"
+    html.push("<strong data-cell-type=\"title\">${escape(options.title)}</strong>")
+    if !options.description.is_empty() {
+        html.push("<span data-cell-note>${escape(options.description)}</span>")
+    }
+    if !options.actions.is_empty() {
+        html.push(row(options.actions).markup)
+    }
+    html.push("</div>")
+    fragment(move html)
+}
+
+/// Pair one subject with a status or a control. Only the control is interactive.
+pub struct Item {
+    pub title: str
+    pub description: str = ""
+    pub aside: Option<Fragment> = .None
+}
+
+pub fn item(options: Item) -> Fragment {
+    let html = "<div data-cell-item><div>"
+    html.push("<strong data-cell-type=\"label\">${escape(options.title)}</strong>")
+    if !options.description.is_empty() {
+        html.push("<span data-cell-note data-cell-type=\"note\">${escape(options.description)}</span>")
+    }
+    html.push("</div>")
+    if options.aside is .Some(part) { html.push(part.markup) }
+    html.push("</div>")
+    fragment(move html)
+}
+
+/// Describe a key in a sentence. This does not register a shortcut.
+pub fn kbd(key: str) -> Fragment {
+    fragment("<kbd data-cell-key data-cell-type=\"key\">${escape(key)}</kbd>")
+}
+
+/// Supply a completed count and a total in the same units. Omit value
+/// for work with no estimate. The smallest total is one.
+pub struct Progress {
+    pub label: str
+    pub value: Option<u64> = .None
+    pub max: u64 = 100
+}
+
+/// A visible label names the native progress element. Clamp excess work to max.
+pub fn progress(options: Progress) -> Fragment {
+    let total = std.num.max(options.max, 1)
+    let html = "<label data-cell-progress data-cell-type=\"label\"><span>${escape(options.label)}</span>"
+    let amount = ""
+    if options.value is .Some(value) {
+        let done = std.num.min(value, total)
+        html.push("<span aria-hidden=\"true\" data-cell-type=\"note\">$done / $total</span>")
+        amount = " value=\"$done\""
+    }
+    html.push("<progress max=\"$total\"$amount></progress></label>")
+    fragment(move html)
+}
+
+priv fn basic_styles() -> str {
+    """
+    [data-cell] [data-cell-empty] {
+      display: grid;
+      justify-items: center;
+      text-align: center;
+      padding: var(--cell-pad-card);
+      gap: var(--cell-gap);
+    }
+    [data-cell] [data-cell-empty] > [data-cell-row] {
+      justify-content: center;
+      margin-block-start: var(--cell-gap);
+    }
+    [data-cell] [data-cell-item] {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: var(--cell-pair);
+      padding-block: var(--cell-gap);
+    }
+    [data-cell] [data-cell-item] > div:first-child {
+      flex: 1 1 10rem;
+      min-inline-size: 0;
+    }
+    [data-cell] [data-cell-key] {
+      display: inline-block;
+      padding-inline: var(--cell-gap);
+      font-family: inherit;
+      border: 1px solid var(--cell-divider);
+      border-radius: var(--cell-step);
+      background: var(--cell-secondary-action);
+      box-shadow: var(--cell-shadow-edge);
+    }
+    [data-cell] [data-cell-progress] {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: baseline;
+      gap: var(--cell-step) var(--cell-pair);
+    }
+    [data-cell] [data-cell-progress] > progress {
+      grid-column: 1 / -1;
+      inline-size: 100%;
+      accent-color: var(--cell-primary-action);
+    }
+
+    """
+}

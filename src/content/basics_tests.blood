@@ -1,0 +1,40 @@
+namespace blood_cell
+
+test "an empty state omits absent parts and keeps actions outside its text" {
+    let plain = empty_state(title: "No <drafts>").html()
+    assert plain.contains("No &lt;drafts&gt;")
+    assert !plain.contains("data-cell-note")
+    assert !plain.contains("data-cell-row")
+    let full = empty_state(title: "Nothing here", description: "Try A & B",
+        actions: [action(label: "Clear filters", kind: .Reset)]).html()
+    assert full.contains("Try A &amp; B</span><div data-cell-row><button")
+    assert full.contains("type=\"reset\"")
+}
+
+test "an item pairs escaped text with an optional fragment" {
+    let html = item(title: "Text & images", description: "<draft>", aside: .Some(badge("New"))).html()
+    assert html.contains("Text &amp; images")
+    assert html.contains("&lt;draft&gt;")
+    assert html.contains("data-cell-badge")
+    assert !item(title: "Plain").html().contains("data-cell-note")
+}
+
+test "a key uses native keyboard markup and escapes symbols" {
+    assert kbd("<").html() == "<kbd data-cell-key data-cell-type=\"key\">&lt;</kbd>"
+}
+
+test "unknown progress differs from zero completed work" {
+    let pending = progress(label: "Find <files>").html()
+    assert pending.contains("Find &lt;files&gt;")
+    assert pending.contains("<progress max=\"100\"></progress>")
+    assert !pending.contains("value=")
+    let known = progress(label: "Copy files", value: .Some(0), max: 8).html()
+    assert known.contains("0 / 8")
+    assert known.contains("<progress max=\"8\" value=\"0\">")
+}
+
+test "progress keeps totals positive and counts within range" {
+    let html = progress(label: "Export", value: .Some(3), max: 0).html()
+    assert html.contains("1 / 1")
+    assert html.contains("<progress max=\"1\" value=\"1\">")
+}
