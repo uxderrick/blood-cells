@@ -11,7 +11,7 @@ test "a table associates its caption, column labels and row headings" {
         rows: [[text("Studio"), text("Ready"), text("42")]]
     }).html()
     assert html.contains("role=\"region\" tabindex=\"0\" aria-label=\"Projects\"")
-    assert html.contains("<caption data-cell-type=\"title\">Projects</caption>")
+    assert html.contains("<caption data-cell-type=\"label\">Projects</caption>")
     assert html.split("scope=\"col\"").len() == 4
     assert html.contains("<th scope=\"row\">Studio</th>")
     assert html.contains("<td data-cell-align=\"center\">Ready</td>")
@@ -98,4 +98,44 @@ test "the sort form and key stay inside their attributes" {
     assert html.contains("value=\"title&quot;&amp;:asc\"")
     assert html.contains("form=\"order&quot; autofocus=&quot;true\"")
     assert !html.contains(" autofocus=\"true\"")
+}
+
+test "a quiet table preserves names for the caption, row controls and action menus" {
+    let html = table(
+        caption: "Projects & files", hide_caption: true,
+        columns: [.{ label: "Project" }, .{ label: "Actions", actions: true }],
+        rows: [[text("Studio"), action_menu(
+            id: "studio", label: "Actions for Studio",
+            items: [.{ label: "Select", value: "select" }]
+        )]],
+        selection: [.{ label: "Select <Studio>", value: "studio", checked: true }],
+        selection_name: "project", all_label: "Select all projects"
+    ).html()
+    assert html.contains("<caption data-cell-type=\"label\" data-cell-table-hidden>Projects &amp; files</caption>")
+    assert html.contains("<span data-cell-table-hidden>Actions</span>")
+    assert html.contains("<td data-cell-row-actions><div data-cell-menu")
+    assert html.contains("Actions for Studio</button>")
+    assert html.contains("<template data-cell-all>")
+    assert html.contains("Select all projects</span>")
+    assert html.contains("data-cell-row-check name=\"project\" value=\"studio\" checked")
+    assert html.contains("Select &lt;Studio&gt;</span>")
+}
+
+test "individual rows can be selected without a master checkbox" {
+    let html = table(
+        caption: "Notes", columns: [.{ label: "Title" }], rows: [[text("First")]],
+        selection: [.{ label: "Select First", value: "one & two", disabled: true }],
+        all_label: ""
+    ).html()
+    assert !html.contains("data-cell-all")
+    assert html.contains("data-cell-row-check name=\"selected\" disabled value=\"one &amp; two\"")
+}
+
+test "selection must identify one checkbox per row" {
+    let invalid = Table {
+        caption: "Notes", columns: [.{ label: "Title" }],
+        selection: [.{ label: "", value: "note" }], rows: []
+    }
+    assert table(invalid).html().contains("one selection choice")
+    assert table(Table { rows: [[text("Note")]], ..invalid }).html().contains("checkbox a label")
 }

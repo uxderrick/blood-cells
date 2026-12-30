@@ -16,6 +16,8 @@ pub struct Column {
     pub align: ColumnAlign = .Start
     pub row_heading: bool = false
     pub sort_key: str = ""
+    /// Reserve a narrow column for an action menu. Its label remains accessible.
+    pub actions: bool = false
 }
 
 /// Describe a set of records in display order. Supply one fragment per column.
@@ -25,11 +27,18 @@ pub struct Table {
     pub caption: str
     pub columns: Vec<Column>
     pub rows: Vec<Vec<Fragment>>
+    /// Hide the caption visually when a nearby heading already names the table.
+    pub hide_caption: bool = false
+    /// One checkbox per record, in row order. Use the Choices styles and
+    /// choices.js for the optional control that selects all enabled rows.
+    pub selection: Vec<Choice> = []
+    pub selection_name: str = "selected"
+    pub all_label: str = "Select all rows"
     pub empty: str = "No records yet."
     pub density: TableDensity = .Regular
     pub striped: bool = false
     pub sticky: bool = false
-    /// The ID of a form elsewhere on the page. Omit for read-only headings.
+    /// The ID of the form that receives sorting requests. Omit for read-only headings.
     pub sort_form: str = ""
     /// The key that describes the current order, even without a sort form.
     pub sorted_by: str = ""
@@ -46,9 +55,19 @@ pub fn table(options: Table) -> Fragment {
     if options.columns.is_empty() {
         return text("Add a column to this table.")
     }
+    let selectable = !options.selection.is_empty()
+    if selectable && options.selection.len() != options.rows.len() {
+        return text("Give each row one selection choice.")
+    }
+    if selectable && options.selection_name.trim().is_empty() {
+        return text("Name the field that submits selected rows.")
+    }
     for column in options.columns {
         if column.label.trim().is_empty() {
             return text("Give each column a label.")
+        }
+        if column.actions && (!column.sort_key.is_empty() || column.row_heading) {
+            return text("Keep row headings and sorting out of the actions column.")
         }
         if column.sort_key.contains(":") {
             return text("Use a sort key without a colon.")
@@ -63,9 +82,20 @@ pub fn table(options: Table) -> Fragment {
     html.push(attr("aria-label", options.caption))
     html.push(flag("data-cell-striped", options.striped))
     html.push(flag("data-cell-sticky", options.sticky))
-    html.push("><table><caption data-cell-type=\"title\">")
+    html.push("><table data-cell-type=\"note\"><caption data-cell-type=\"label\"")
+    html.push(flag("data-cell-table-hidden", options.hide_caption))
+    html.push(">")
     html.push(escape(options.caption))
     html.push("</caption><thead><tr>")
+    if selectable {
+        html.push("<th scope=\"col\" data-cell-selection aria-label=\"Selection\">")
+        if !options.all_label.trim().is_empty() {
+            html.push("<template data-cell-all>")
+            write_choice(mut html, .Check, " data-cell-toggle-all", "on", false, options.all_label)
+            html.push("</template>")
+        }
+        html.push("</th>")
+    }
     for column in options.columns {
         write_column(mut html, column, options)
     }
@@ -75,14 +105,29 @@ pub fn table(options: Table) -> Fragment {
         html.push(escape(options.empty))
         html.push("</td></tr>")
     }
-    for row in options.rows {
+    for index in 0..options.rows.len() {
+        let row = options.rows[index]
         if row.len() != options.columns.len() {
             return text("Give each row one cell per column.")
         }
         html.push("<tr>")
+        if selectable {
+            let item = options.selection[index]
+            if item.label.trim().is_empty() {
+                return text("Give each row checkbox a label.")
+            }
+            let attrs = " data-cell-row-check"
+            attrs.push(attr("name", options.selection_name))
+            attrs.push(flag("disabled", item.disabled))
+            attrs.push(flag("required", item.required && !item.disabled))
+            html.push("<td data-cell-selection>")
+            write_choice(mut html, .Check, attrs, item.value, item.checked, item.label)
+            html.push("</td>")
+        }
         for i in 0..row.len() {
             let column = options.columns[i]
             html.push(if column.row_heading { "<th scope=\"row\"" } else { "<td" })
+            html.push(flag("data-cell-row-actions", column.actions))
             html.push(column_alignment(column.align))
             html.push(">")
             html.push(row[i].markup)
@@ -105,7 +150,8 @@ priv fn column_alignment(align: ColumnAlign) -> str {
 priv fn write_column(mut html: str, column: Column, options: Table) {
     let active = !column.sort_key.is_empty() && column.sort_key == options.sorted_by
     let sortable = !column.sort_key.is_empty() && !options.sort_form.is_empty()
-    html.push("<th scope=\"col\" data-cell-type=\"note\"")
+    html.push("<th scope=\"col\" data-cell-type=\"key\"")
+    html.push(flag("data-cell-row-actions", column.actions))
     html.push(column_alignment(column.align))
     if active {
         html.push(attr("aria-sort", if options.descending { "descending" } else { "ascending" }))
@@ -118,10 +164,16 @@ priv fn write_column(mut html: str, column: Column, options: Table) {
         html.push(attr("value", "${column.sort_key}:$next"))
         html.push(">")
     }
+    if column.actions { html.push("<span data-cell-table-hidden>") }
     html.push(escape(column.label))
+    if column.actions { html.push("</span>") }
     if sortable || active {
-        let mark = if !active { "↕" } else if options.descending { "↓" } else { "↑" }
-        html.push("<span aria-hidden=\"true\">$mark</span>")
+        html.push("""
+        <svg data-cell-sort aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M7 4V20M17 19L17 4M10 6.99998C10 6.99998 7.79053 4.00001 6.99998 4C6.20942 3.99999 4 7 4 7M20 17C20 17 17.7905 20 17 20C16.2094 20 14 17 14 17"/>
+        <path d="M12 5.5V19M18 11C18 11 13.5811 5.00001 12 5C10.4188 4.99999 6 11 6 11"/>
+        </svg>
+        """)
     }
     if sortable {
         html.push("</button>")
