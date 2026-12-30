@@ -1,0 +1,112 @@
+namespace blood_cell
+
+test "each colour has one property and two usable appearances" {
+    let css = stylesheet().split("}")[0]
+    assert tones().len() == 22
+    for tone in tones() {
+        let c = swatch(tone)
+        assert !c.light.is_empty()
+        assert !c.dark.is_empty()
+        let key = "--cell-${c.name}: "
+        assert css.split(key).len() == 2
+        let paint = if c.light == c.dark { c.light.clone() } else { "light-dark(${c.light}, ${c.dark})" }
+        assert css.contains("$key$paint;")
+    }
+    assert swatch(.OnAccent).light == swatch(.OnAccent).dark
+    assert swatch(.Ink).light == swatch(.Canvas).dark
+    assert swatch(.Ink).dark == swatch(.Canvas).light
+}
+
+test "all type roles have scoped rules at both widths" {
+    let css = stylesheet()
+    assert type_roles().len() == 11
+    for role in type_roles() {
+        let small = type_style(role, .Compact)
+        let wide = type_style(role, .Regular)
+        assert small.name == wide.name
+        assert small.size <= wide.size
+        assert small.weight == wide.weight
+        assert small.tracking == wide.tracking
+        let selector = "[data-cell] [data-cell-type=${small.name}]"
+        let count = if small.size == wide.size { 1 } else { 2 }
+        assert css.split(selector).len() == count + 1
+    }
+}
+
+test "page titles adapt while labels stay compact" {
+    assert type_style(.Body, .Regular).line == 21.0
+    assert type_style(.Label, .Regular).line == 20.0
+    assert type_style(.Title, .Regular).size == 17
+    assert type_style(.Note, .Regular).line == 19.0
+    assert type_style(.Page, .Compact).size == 22
+    assert type_style(.Page, .Regular).size == 26
+    assert type_style(.Page, .Compact).line == 28.0
+    assert type_style(.Page, .Regular).line == 34.0
+    assert type_style(.Note, .Compact).size == 13
+}
+
+test "control corners follow height and preserve half steps" {
+    let sizes: Vec<ControlSize> = [.Tiny, .Small, .Compact, .Regular, .Roomy, .Large]
+    let heights: Vec<u64> = [24, 28, 32, 36, 40, 48]
+    let radii: Vec<f64> = [8.0, 10.5, 12.0, 14.0, 14.0, 18.0]
+    let css = stylesheet()
+    for i in 0..sizes.len() {
+        let g = geometry(sizes[i])
+        assert g.height == heights[i]
+        assert g.radius == radii[i]
+        assert css.contains("--cell-height-${g.name}: ${heights[i].to_f64() / 16.0}rem;")
+        assert css.contains("--cell-radius-${g.name}: ${radii[i] / 16.0}rem;")
+    }
+    assert surface_radius(.Compact) == 24
+    assert surface_radius(.Regular) == 20
+    assert css.contains("calc(var(--cell-radius-surface) - var(--cell-step))")
+}
+
+test "reduced motion makes every transition immediate" {
+    let motions: Vec<Motion> = [.Direct, .Reveal, .Respond, .Expand, .Slide]
+    let times: Vec<u64> = [0, 100, 150, 200, 450]
+    for i in 0..motions.len() {
+        assert duration_ms(motions[i], false) == times[i]
+        assert duration_ms(motions[i], true) == 0
+    }
+    let rules = stylesheet().split("(prefers-reduced-motion: reduce)")
+    assert rules.len() == 2
+    assert rules[1].split(": 0ms;").len() == 6
+}
+
+test "scoped output is deterministic and independent of external resources" {
+    let css = stylesheet()
+    assert css == stylesheet()
+    assert css.starts_with("@layer blood-cell {")
+    assert !css.contains(":root")
+    assert !css.contains("@import")
+    assert !css.contains("url(")
+    assert css.contains("[data-cell] :focus-visible")
+    assert css.contains("(forced-colors: active)")
+    assert css.contains("(prefers-contrast: more)")
+    assert css.contains("@media print")
+    assert css.split("{").len() == css.split("}").len()
+}
+
+test "a document scope leaves the root size alone" {
+    let css = stylesheet()
+    assert css.contains("html[data-cell] > body, [data-cell]:not(html)")
+    assert !css.contains(":where([data-cell]),")
+    assert css.contains("font-size: max(1rem, 16px)")
+}
+
+test "a hovered raised control uses full contrast for its secondary text" {
+    let rules = stylesheet().split("[data-cell-layer=lift]:enabled:hover {")
+    assert rules.len() == 2
+    assert rules[1].split("}")[0].contains("--cell-quiet: var(--cell-ink);")
+}
+
+test "every variable read by the sheet has a definition" {
+    let css = stylesheet()
+    let parts = css.split("var(")
+    for i in 1..parts.len() {
+        let key = parts[i].split(")")[0]
+        assert key.starts_with("--cell-")
+        assert css.contains("$key:")
+    }
+}

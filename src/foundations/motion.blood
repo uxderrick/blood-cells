@@ -1,0 +1,27 @@
+namespace blood_cell
+
+/// Use direct movement when the position follows a pointer.
+@derive(Copy, Eq)
+pub enum Motion { Direct, Reveal, Respond, Expand, Slide }
+
+/// Resolve the duration in milliseconds, including the user's motion preference.
+pub fn duration_ms(motion: Motion, reduced: bool) -> u64 {
+    if reduced {
+        return 0
+    }
+    match motion {
+        .Direct => 0
+        .Reveal => 100
+        .Respond => 150
+        .Expand => 200
+        .Slide => 450
+    }
+}
+
+priv fn write_motion(mut css: str, reduced: bool) {
+    css.push("  --cell-direct: ${duration_ms(.Direct, reduced)}ms;\n")
+    css.push("  --cell-reveal: ${duration_ms(.Reveal, reduced)}ms;\n")
+    css.push("  --cell-respond: ${duration_ms(.Respond, reduced)}ms;\n")
+    css.push("  --cell-expand: ${duration_ms(.Expand, reduced)}ms;\n")
+    css.push("  --cell-slide: ${duration_ms(.Slide, reduced)}ms;\n")
+}

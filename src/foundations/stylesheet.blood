@@ -1,0 +1,130 @@
+namespace blood_cell
+
+/// Create the scoped stylesheet once per build. Load it wherever a page uses
+/// data-cell. Set the attribute to light or dark to override the reader's theme.
+pub fn stylesheet() -> str {
+    let css = "@layer blood-cell {\n[data-cell] {\n"
+    write_colours(mut css)
+    write_geometry(mut css)
+    write_depth(mut css)
+    write_motion(mut css, false)
+    css.push("""
+      --cell-ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --cell-ease-slide: cubic-bezier(0.32, 0.72, 0, 1);
+      --cell-ease-move: cubic-bezier(0.4, 0, 0.2, 1);
+      --cell-outline: 2px solid var(--cell-focus);
+      color-scheme: light dark;
+      background-color: var(--cell-canvas);
+      color: var(--cell-ink);
+      font-family: system-ui, sans-serif;
+      font-variant-numeric: tabular-nums;
+      overflow-wrap: anywhere;
+    }
+    [data-cell=light] { color-scheme: light; }
+    [data-cell=dark] { color-scheme: dark; }
+    :where([data-cell] :is(input, select, textarea, button)[data-cell-layer]) {
+      color: inherit;
+      font: inherit;
+    }
+
+    """)
+    write_type(mut css, .Compact)
+    write_layers(mut css)
+    css.push("@media (min-width: 48rem) {\n[data-cell] {\n")
+    write_surface_radius(mut css, .Regular)
+    css.push("}\n")
+    write_type(mut css, .Regular)
+    css.push("}\n@media (prefers-reduced-motion: reduce), print {\n[data-cell] {\n")
+    write_motion(mut css, true)
+    css.push("}\n}\n")
+    write_preferences(mut css)
+    css.push("}\n")
+    css
+}
+
+priv fn write_layers(mut css: str) {
+    css.push("""
+    :where([data-cell] [data-cell-layer]) {
+      box-sizing: border-box;
+      border: 0;
+      color: var(--cell-ink);
+    }
+    :where([data-cell] [data-cell-layer=surface]) {
+      background-color: var(--cell-surface);
+      border-radius: var(--cell-radius-surface);
+      box-shadow: var(--cell-shadow-surface);
+    }
+    :where([data-cell] [data-cell-layer=well]) {
+      background-color: var(--cell-well);
+      border-radius: var(--cell-radius-inner);
+    }
+    :where([data-cell] [data-cell-layer=entry]) {
+      background-color: var(--cell-entry);
+      border-radius: var(--cell-radius-regular);
+      box-shadow: var(--cell-shadow-entry);
+      padding-inline: var(--cell-pad-entry);
+      min-block-size: var(--cell-height-regular);
+    }
+    :where([data-cell] [data-cell-layer=lift]) {
+      background-color: var(--cell-lift);
+      border-radius: var(--cell-radius-action);
+      box-shadow: var(--cell-shadow-lift);
+    }
+    :where([data-cell] [data-cell-layer=solid]) {
+      background-color: var(--cell-solid);
+      color: var(--cell-on-solid);
+      border-radius: var(--cell-radius-action);
+    }
+    :where([data-cell] [data-cell-layer=accent]) {
+      background-color: var(--cell-accent);
+      color: var(--cell-on-accent);
+      border-radius: var(--cell-radius-action);
+    }
+    @media (hover: hover) {
+      [data-cell] [data-cell-layer=entry]:enabled:hover { background-color: var(--cell-entry-hover); }
+      [data-cell] [data-cell-layer=lift]:enabled:hover {
+        --cell-quiet: var(--cell-ink);
+        background-color: var(--cell-lift-hover);
+      }
+    }
+    [data-cell] [data-cell-layer]:disabled { opacity: 0.55; }
+    [data-cell] [data-cell-layer][aria-invalid=true] {
+      box-shadow: inset 0 0 0 1.5px var(--cell-error);
+    }
+    [data-cell] :focus-visible {
+      outline: var(--cell-outline);
+      outline-offset: 2px;
+    }
+
+    """)
+}
+
+priv fn write_preferences(mut css: str) {
+    css.push("""
+    @media (pointer: coarse), (width < 48rem) {
+      [data-cell] :is(input, select, textarea)[data-cell-layer=entry] {
+        font-size: max(1rem, 16px);
+      }
+    }
+    @media (prefers-contrast: more) {
+      [data-cell] {
+        --cell-quiet: var(--cell-ink);
+        --cell-rule: var(--cell-ink);
+        --cell-outline: 3px solid var(--cell-ink);
+      }
+    }
+    @media (forced-colors: active), (prefers-contrast: more), print {
+      [data-cell] [data-cell-layer] { border: 1px solid currentColor; box-shadow: none; }
+      [data-cell] [data-cell-layer][aria-invalid=true] { border: 3px double var(--cell-error); }
+      [data-cell] [data-cell-layer]:disabled { color: GrayText; opacity: 1; }
+    }
+    @media (forced-colors: active) {
+      [data-cell] { --cell-outline: 2px solid Highlight; }
+    }
+    @media print {
+      [data-cell], [data-cell=dark] { color-scheme: light; }
+      [data-cell], [data-cell] [data-cell-layer] { background: white; color: black; }
+    }
+
+    """)
+}

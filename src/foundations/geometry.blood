@@ -1,0 +1,63 @@
+namespace blood_cell
+
+/// The size of an entry or a control that opens a list.
+@derive(Copy, Eq)
+pub enum ControlSize { Tiny, Small, Compact, Regular, Roomy, Large }
+
+/// Minimum height and corner radius at the reference root of 16 px.
+pub struct Geometry {
+    pub name: str
+    pub height: u64
+    pub radius: f64
+}
+
+/// Keep the corner and minimum height together when resizing a field.
+pub fn geometry(size: ControlSize) -> Geometry {
+    match size {
+        .Tiny => Geometry { name: "tiny", height: 24, radius: 8.0 }
+        .Small => Geometry { name: "small", height: 28, radius: 10.5 }
+        .Compact => Geometry { name: "compact", height: 32, radius: 12.0 }
+        .Regular => Geometry { name: "regular", height: 36, radius: 14.0 }
+        .Roomy => Geometry { name: "roomy", height: 40, radius: 14.0 }
+        .Large => Geometry { name: "large", height: 48, radius: 18.0 }
+    }
+}
+
+/// A narrower page shows fewer surfaces and gives each a more generous corner.
+pub fn surface_radius(layout: Layout) -> u64 {
+    match layout {
+        .Compact => 24
+        .Regular => 20
+    }
+}
+
+priv fn write_surface_radius(mut css: str, layout: Layout) {
+    css.push("  --cell-radius-surface: ${surface_radius(layout).to_f64() / 16.0}rem;\n")
+    css.push("  --cell-radius-inner: calc(var(--cell-radius-surface) - var(--cell-step));\n")
+}
+
+priv fn write_geometry(mut css: str) {
+    let sizes: Vec<ControlSize> = [.Tiny, .Small, .Compact, .Regular, .Roomy, .Large]
+    for size in sizes {
+        let g = geometry(size)
+        css.push("  --cell-height-${g.name}: ${g.height.to_f64() / 16.0}rem;\n")
+        css.push("  --cell-radius-${g.name}: ${g.radius / 16.0}rem;\n")
+    }
+    css.push("""
+      --cell-step: 0.25rem;
+      --cell-gap: 0.375rem;
+      --cell-pair: 0.5rem;
+      --cell-pad-entry: 0.75rem;
+      --cell-pad-surface: 1rem;
+      --cell-column: 48rem;
+      --cell-page: 64rem;
+      --cell-radius-tag: 0.4375rem;
+      --cell-radius-tip: 0.625rem;
+      --cell-radius-tray: 1.125rem;
+      --cell-radius-menu: var(--cell-radius-regular);
+      --cell-radius-row: calc(var(--cell-radius-menu) - var(--cell-step));
+      --cell-radius-action: 9999px;
+
+    """)
+    write_surface_radius(mut css, .Compact)
+}
