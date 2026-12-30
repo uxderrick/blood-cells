@@ -64,6 +64,27 @@
       stop = tab
     }
 
+    // Reveal the first invalid field before the browser tries to focus it.
+    // Later errors must not switch panels away from that field.
+    root.addEventListener('invalid', event => {
+      if (event.defaultPrevented) return
+      const field = event.target
+      const tab = tabs.find((_, i) => panels[i].contains(field))
+      if (!tab || tab === selected) return
+      const form = field.form
+      if (form && [...form.elements].find(item => item.willValidate && !item.validity.valid) !== field) {
+        event.preventDefault()
+        return
+      }
+      choose(tab, 'validation')
+      if (selected !== tab) {
+        event.preventDefault()
+        return
+      }
+      entry(tab)
+      reveal(tab)
+    }, true)
+
     let cause = 'focus'
     strip.addEventListener('focusin', event => {
       const tab = event.target

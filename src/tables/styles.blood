@@ -173,7 +173,7 @@ priv fn table_styles() -> str {
       }
     }
     @media (hover: hover) {
-      :where([data-cell] [data-cell-table] th button[name=sort]:hover) { color: var(--cell-text); }
+      :where([data-cell] [data-cell-table] th button[name=sort]:hover) { background: var(--cell-action-hover); }
       :where([data-cell] [data-cell-table] > table > tbody > tr:hover) { --cell-row-fill: var(--cell-table-row-hover); }
       [data-cell] [data-cell-row-actions] > [data-cell-menu] > [data-cell-trigger]:enabled:hover {
         background: var(--cell-action-hover);
