@@ -1,40 +1,45 @@
 # Blood Cell
 
-Blood Cell is a web component library written in Blood. Its foundations give a page shared colours, type, spacing, corners, shadows, focus and motion.
-
-The foundations work today. The [39 controls in the plan](.agents/skills/blood-cell/references/components.md) are proposals.
+Blood Cell is a web component library written in Blood. Each builder returns a fragment of HTML. Use it in a page, a form or another component.
 
 ## Try it locally
 
-With Blood 0.0.28 installed, run this from the repository root.
+With Blood 0.0.28 installed, run `./check` at the repository root. The build writes component styles and optional browser files into `build/`. Open [examples/foundations.html](examples/foundations.html) to compare type, colour, corners and motion.
 
-```sh
-./check
+## Build a form
+
+```blood
+let form = blood_cell.submission(
+    id: "settings", label: "Project settings",
+    body: blood_cell.card(
+        title: "Project settings",
+        body: blood_cell.stack([
+            blood_cell.text_entry(id: "project", name: "project", label: "Project name", required: true),
+            blood_cell.check(id: "digest", name: "digest", label: "Send a weekly digest")
+        ]),
+        footer: [blood_cell.action(label: "Save", kind: .Submit)]
+    )
+)
+let markup = form.html()
 ```
 
-Open [examples/foundations.html](examples/foundations.html) in a browser. Try a different theme, tab through the form and reset your changes. The example uses native HTML and the generated stylesheet.
+Place the markup inside a container with `data-cell="auto"`. Choose `light` or `dark` to set a theme explicitly. Include `build/blood-cell-components.css` once. It already contains the foundations.
 
-## Use the foundations
+The form works without scripts. For searchable dropdowns, a group checkbox, interactive tabs and modal dialogs, load `build/blood-cell.js` with `defer` or choose [individual files](.agents/skills/blood-cell/references/components.md#browser-behaviour). The Blood package has no dependencies or host permissions.
 
-Keep `build/blood-cell.css` and `build/LICENSE` together when copying the styles into your project. Set `data-cell` on the document or a section. Choose `auto` to follow the device, or set `light` or `dark`.
+## Find a component
 
-```html
-<link rel="stylesheet" href="blood-cell.css">
-<main data-cell="auto">
-  <h1 data-cell-type="page">Project settings</h1>
-  <label for="project" data-cell-type="label">Project name</label>
-  <input id="project" data-cell-layer="entry" value="Field notes">
-</main>
-```
-
-In a Blood project, `blood_cell.stylesheet()` returns the same CSS. Generate it once when building the page. The library needs no host permissions, external fonts or browser scripts.
+- [Buttons, fields and choices](.agents/skills/blood-cell/references/components.md#forms)
+- [Dropdowns and menus](.agents/skills/blood-cell/references/components.md#dropdowns)
+- [Cards, tables, tabs and dialogs](.agents/skills/blood-cell/references/components.md#content)
+- [Type, colour, shape and motion](.agents/skills/blood-cell/references/foundations.md)
 
 ## Contribute
 
-Start with the [plan](PLAN.md) and the [contributor guide](AGENTS.md). Keep a change small enough to try in the example and add a test for the behaviour it promises.
+Start with the [plan](PLAN.md) and [contributor guide](AGENTS.md). Keep a change small enough to try on a page. Add tests for the behaviour it promises.
 
-[Foundations guide](.agents/skills/blood-cell/references/foundations.md) · [Build skill](.agents/skills/blood-cell/SKILL.md) · [Review skill](.agents/skills/blood-cell-review/SKILL.md)
+[Build skill](.agents/skills/blood-cell/SKILL.md) · [Review skill](.agents/skills/blood-cell-review/SKILL.md)
 
 ## License
 
-Blood Cell is open source under the [MIT License](LICENSE). Keep the copyright and permission notice with copies of the library, including the generated stylesheet.
+Blood Cell is open source under the [MIT License](LICENSE). Keep `build/LICENSE` with copies of the styles and scripts.

@@ -1,0 +1,114 @@
+namespace blood_cell
+
+test "a check has a visible label and a native reset value" {
+    let html = check(Check { id: "archive", name: "history", label: "Keep revisions" }).html()
+    assert html.contains("<label ")
+    assert html.contains("type=\"checkbox\" id=\"archive\" name=\"history\" value=\"on\">")
+    assert html.contains(">Keep revisions</span></label>")
+    assert !html.contains("aria-describedby")
+    assert !html.contains("aria-invalid")
+    assert !html.contains("tabindex")
+}
+
+test "the setting retains its value and keeps feedback separate from its name" {
+    let html = setting(Check {
+        id: "sync", name: "sync", label: "Sync files", value: "", checked: true, required: true,
+        note: "Wi-Fi only", error: "Try again",
+    }).html()
+    assert html.contains("type=\"checkbox\" role=\"switch\"")
+    assert html.contains("name=\"sync\"")
+    assert html.contains(" required value=\"\" checked>")
+    assert html.contains("aria-invalid=\"true\"")
+    assert html.contains("aria-describedby=\"sync-note sync-error\"")
+    assert html.contains("</label><span data-cell-note")
+    assert html.contains("id=\"sync-note\">Wi-Fi only")
+    assert html.contains("id=\"sync-error\">Try again")
+}
+
+test "a press action has one real input even when unavailable" {
+    let html = press_action(Check {
+        id: "pin", name: "pin", label: "Pin", disabled: true, checked: true, required: true,
+    }).html()
+    assert html.contains("data-cell-choice=\"press\"")
+    assert html.split("<input").len() == 2
+    assert html.contains(" disabled value=\"on\" checked>")
+    assert !html.contains("required")
+    assert !html.contains("aria-pressed")
+    assert !html.contains("aria-checked")
+}
+
+priv fn choice_fixture() -> ChoiceSet {
+    ChoiceSet {
+        id: "art", name: "media", legend: "Artwork", note: "Select a format",
+        items: [
+            Choice { label: "Drawing", value: "line", checked: true },
+            Choice { label: "Painting", value: "paint", checked: true },
+            Choice { label: "Photo", value: "photo", disabled: true },
+        ],
+    }
+}
+
+test "check sets use the same name for multiple answers and distinct ids" {
+    let html = check_set(choice_fixture()).html()
+    assert html.contains("id=\"art\" aria-describedby=\"art-note\"")
+    assert html.contains("<legend data-cell-type=\"label\">Artwork</legend>")
+    assert html.contains("id=\"art-note\">Select a format")
+    assert html.split("name=\"media\"").len() == 4
+    assert html.contains("id=\"art-0\" name=\"media\" value=\"line\" checked")
+    assert html.contains("id=\"art-1\" name=\"media\" value=\"paint\" checked")
+    assert html.contains("id=\"art-2\" name=\"media\" disabled value=\"photo\"")
+}
+
+test "one answer groups keep only the first default and leave movement to the browser" {
+    let options = choice_fixture()
+    options.required = true
+    for html in [single_choice(options).html(), press_group(options).html()] {
+        assert html.split("type=\"radio\"").len() == 4
+        assert html.split(" checked").len() == 2
+        assert html.contains("required value=\"line\" checked")
+        assert html.contains("required value=\"paint\">")
+        assert html.contains("disabled value=\"photo\">")
+        assert !html.contains("tabindex")
+    }
+}
+
+test "multiple segments can require just one named item and disable the whole group" {
+    let options = choice_fixture()
+    options.items[1].required = true
+    let html = multi_press_group(options).html()
+    assert html.contains("class=\"cell-segments\"")
+    assert html.split("type=\"checkbox\"").len() == 4
+    assert html.split(" checked").len() == 3
+    assert html.split(" required").len() == 2
+    assert html.contains("required value=\"paint\" checked")
+    options.disabled = true
+    let locked = multi_press_group(options).html()
+    assert locked.contains("disabled><legend")
+    assert !locked.contains(" required")
+}
+
+test "choices escape form values, labels and feedback exactly once" {
+    let html = check_set(ChoiceSet {
+        id: "a&b", name: "pick\"", legend: "Work <draft>", error: "Use A & B",
+        items: [Choice { label: "</span>", value: "a\" checked=\"true" }],
+    }).html()
+    assert html.contains("name=\"pick&quot;\"")
+    assert html.contains("value=\"a&quot; checked=&quot;true\"")
+    assert html.contains("Work &lt;draft&gt;")
+    assert html.contains("&lt;/span&gt;")
+    assert html.contains("aria-invalid=\"true\"")
+    assert html.contains("aria-describedby=\"a&amp;b-error\"")
+    assert html.contains("id=\"a&amp;b-error\">Use A &amp; B")
+}
+
+test "the optional parent check has no form name and never appears on radios" {
+    let choices = ChoiceSet {
+        id: "channels", name: "channel", legend: "Messages", all_label: "All & future",
+        items: [.{ value: "news", label: "News" }, .{ value: "notes", label: "Notes" }]
+    }
+    let html = check_set(choices).html()
+    assert html.contains("<template data-cell-all>")
+    assert html.contains("All &amp; future")
+    assert html.split("name=\"channel\"").len() == 3
+    assert !single_choice(choices).html().contains("data-cell-toggle-all")
+}

@@ -1,0 +1,68 @@
+namespace blood_cell
+
+/// A command in a dropdown. Use Submit inside a form to send its value,
+/// Reset to restore defaults or Button for an application event handler.
+pub struct Command {
+    pub label: str
+    pub value: str
+    pub kind: ActionKind = .Button
+    pub detail: str = ""
+    pub group: str = ""
+    pub destructive: bool = false
+    pub disabled: bool = false
+}
+
+/// A button and a light-dismissible group of native actions.
+pub struct ActionMenu {
+    pub id: str
+    pub label: str
+    pub items: Vec<Command>
+    pub name: str = "command"
+    pub form: str = ""
+    pub size: ControlSize = .Regular
+    pub disabled: bool = false
+}
+
+pub fn action_menu(options: ActionMenu) -> Fragment {
+    let id = escape(options.id)
+    let label = escape(options.label)
+    let size = attr("data-cell-size", geometry(options.size).name)
+    let out = "<div data-cell-menu$size><button type=\"button\" data-cell-trigger data-cell-type=\"label\" data-cell-layer=\"lift\""
+    out.push(" id=\"$id\" popovertarget=\"$id-actions\"")
+    out.push(flag("disabled", options.disabled || options.items.is_empty()))
+    out.push(">$label</button>")
+    out.push("<div id=\"$id-actions\" data-cell-panel popover=\"auto\" role=\"group\" aria-label=\"$label\">")
+    let previous = ""
+    let first = true
+    for item in options.items {
+        if item.group != previous {
+            if !item.group.is_empty() {
+                out.push("<div data-cell-section data-cell-type=\"note\">${escape(item.group)}</div>")
+            }
+            previous = item.group.clone()
+        }
+        let kind = match item.kind {
+            .Submit => "submit"
+            .Reset => "reset"
+            .Button => "button"
+        }
+        out.push("<button data-cell-command type=\"$kind\"")
+        out.push(optional_attr("name", options.name))
+        out.push(attr("value", item.value))
+        out.push(optional_attr("form", options.form))
+        out.push(flag("autofocus", first && !item.disabled))
+        out.push(flag("disabled", item.disabled || options.disabled))
+        out.push(flag("data-cell-destructive", item.destructive))
+        if item.kind is .Button {
+            out.push(" popovertarget=\"$id-actions\" popovertargetaction=\"hide\"")
+        }
+        out.push("><span>${escape(item.label)}</span>")
+        if !item.detail.is_empty() {
+            out.push("<span data-cell-note data-cell-type=\"note\">${escape(item.detail)}</span>")
+        }
+        out.push("</button>")
+        if !item.disabled { first = false }
+    }
+    out.push("</div></div>")
+    fragment(move out)
+}

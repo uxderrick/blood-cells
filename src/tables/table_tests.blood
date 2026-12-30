@@ -1,0 +1,101 @@
+namespace blood_cell
+
+test "a table associates its caption, column labels and row headings" {
+    let html = table(Table {
+        caption: "Projects",
+        columns: [
+            Column { label: "Project", row_heading: true },
+            Column { label: "Phase", align: .Center },
+            Column { label: "Files", align: .End }
+        ],
+        rows: [[text("Studio"), text("Ready"), text("42")]]
+    }).html()
+    assert html.contains("role=\"region\" tabindex=\"0\" aria-label=\"Projects\"")
+    assert html.contains("<caption data-cell-type=\"title\">Projects</caption>")
+    assert html.split("scope=\"col\"").len() == 4
+    assert html.contains("<th scope=\"row\">Studio</th>")
+    assert html.contains("<td data-cell-align=\"center\">Ready</td>")
+    assert html.contains("<td data-cell-align=\"end\">42</td>")
+    assert html.contains("data-cell-table=\"regular\"")
+    assert !html.contains("data-cell-striped")
+    assert !html.contains("data-cell-sticky")
+    assert !html.contains("<button")
+}
+
+test "cell fragments retain markup and plain values stay escaped" {
+    let html = table(Table {
+        caption: "\"A\" & B",
+        columns: [Column { label: "<Action>" }],
+        rows: [[group([text("<Draft>"), fragment("<button>View</button>")])]],
+        density: .Compact, striped: true, sticky: true
+    }).html()
+    assert html.contains("aria-label=\"&quot;A&quot; &amp; B\"")
+    assert html.contains("&lt;Action&gt;")
+    assert html.contains("<td>&lt;Draft&gt;<button>View</button></td>")
+    assert html.contains("data-cell-table=\"compact\"")
+    assert html.contains("data-cell-striped")
+    assert html.contains("data-cell-sticky")
+}
+
+test "an empty table keeps headings and spans the available columns" {
+    let html = table(Table {
+        caption: "Search results",
+        columns: [Column { label: "Title" }, Column { label: "Status" }],
+        rows: [], empty: "No matches for <title>.", density: .Roomy
+    }).html()
+    assert html.contains(">Status</th>")
+    assert html.contains("colspan=\"2\">No matches for &lt;title&gt;.</td>")
+    assert html.contains("data-cell-table=\"roomy\"")
+}
+
+test "sortable headings send the next order and announce the current order" {
+    let settings = Table {
+        caption: "Documents",
+        columns: [
+            Column { label: "Title", sort_key: "title" },
+            Column { label: "Files", sort_key: "files" },
+            Column { label: "Status" }
+        ],
+        rows: [[text("Draft"), text("4"), text("Open")]],
+        sort_form: "order", sorted_by: "files"
+    }
+    let html = table(settings).html()
+    assert html.split("aria-sort=").len() == 2
+    assert html.contains("aria-sort=\"ascending\"")
+    assert html.split("type=\"submit\" name=\"sort\" form=\"order\"").len() == 3
+    assert html.contains("value=\"title:asc\"")
+    assert html.contains("value=\"files:desc\"")
+    let reversed = table(Table { descending: true, ..settings }).html()
+    assert reversed.contains("aria-sort=\"descending\"")
+    assert reversed.contains("value=\"files:asc\"")
+}
+
+test "a preordered table needs no button or script" {
+    let html = table(Table {
+        caption: "Pages", columns: [Column { label: "Title", sort_key: "title" }],
+        sorted_by: "title", rows: []
+    }).html()
+    assert html.contains("aria-sort=\"ascending\"")
+    assert !html.contains("<button")
+    assert !html.contains("<script")
+    assert html.contains("No records yet.")
+}
+
+test "a malformed table explains how to fix its structure" {
+    assert table(Table { caption: " ", columns: [], rows: [] }).html().contains("caption")
+    assert table(Table { caption: "Records", columns: [], rows: [] }).html().contains("column")
+    let output = table(Table { caption: "Records", columns: [Column { label: "Title" }], rows: [[]] })
+    assert output.html().contains("one cell per column")
+}
+
+test "the sort form and key stay inside their attributes" {
+    let html = table(Table {
+        caption: "Documents",
+        columns: [Column { label: "Title", sort_key: "title\"&" }],
+        sort_form: "order\" autofocus=\"true",
+        rows: []
+    }).html()
+    assert html.contains("value=\"title&quot;&amp;:asc\"")
+    assert html.contains("form=\"order&quot; autofocus=&quot;true\"")
+    assert !html.contains(" autofocus=\"true\"")
+}

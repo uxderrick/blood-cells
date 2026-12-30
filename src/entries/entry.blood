@@ -1,0 +1,123 @@
+namespace blood_cell
+
+/// Choose a native input so the browser can supply the right keyboard.
+@derive(Copy, Eq)
+pub enum EntryKind { Text, Search, Email, Phone, Url, Password }
+
+/// A single line with a visible label. Give the control a unique id. Keep
+/// units in the label or note as the prefix and suffix are visual cues only.
+/// Omit a length limit by leaving it at zero. Passwords always start empty.
+pub struct TextEntry {
+    pub id: str
+    pub name: str
+    pub label: str
+    pub kind: EntryKind = .Text
+    pub size: ControlSize = .Regular
+    pub value: str = ""
+    pub placeholder: str = ""
+    pub prefix: str = ""
+    pub suffix: str = ""
+    pub note: str = ""
+    pub error: str = ""
+    pub disabled: bool = false
+    pub read_only: bool = false
+    pub required: bool = false
+    pub autofocus: bool = false
+    pub autocomplete: str = ""
+    pub input_mode: str = ""
+    pub pattern: str = ""
+    pub form: str = ""
+    pub min_length: u64 = 0
+    pub max_length: u64 = 0
+}
+
+/// A labelled block of text. Rows set its initial height. The reader can
+/// resize it vertically. Use zero for an omitted length limit.
+pub struct Multiline {
+    pub id: str
+    pub name: str
+    pub label: str
+    pub rows: u64 = 4
+    pub size: ControlSize = .Regular
+    pub value: str = ""
+    pub placeholder: str = ""
+    pub note: str = ""
+    pub error: str = ""
+    pub disabled: bool = false
+    pub read_only: bool = false
+    pub required: bool = false
+    pub autofocus: bool = false
+    pub autocomplete: str = ""
+    pub form: str = ""
+    pub min_length: u64 = 0
+    pub max_length: u64 = 0
+}
+
+priv fn entry_limits(min_length: u64, max_length: u64) -> str {
+    let limits = ""
+    if min_length > 0 { limits.push(" minlength=\"$min_length\"") }
+    if max_length > 0 { limits.push(" maxlength=\"$max_length\"") }
+    limits
+}
+
+priv fn entry_edge(value: str) -> str {
+    if value.is_empty() { return "" }
+    "<span data-cell-edge aria-hidden=\"true\">${escape(value)}</span>"
+}
+
+/// Render an input. An attached prefix or suffix shares its focus ring and
+/// activates the same control when pressed. Only the typed value is submitted.
+pub fn text_entry(options: TextEntry) -> Fragment {
+    let kind = match options.kind {
+        .Text => "text"
+        .Search => "search"
+        .Email => "email"
+        .Phone => "tel"
+        .Url => "url"
+        .Password => "password"
+    }
+    let sized = attr("data-cell-size", geometry(options.size).name)
+    let framed = !options.prefix.is_empty() || !options.suffix.is_empty()
+    let control = ""
+    if framed {
+        control.push("<label data-cell-frame data-cell-layer=\"entry\"$sized>")
+        control.push(entry_edge(options.prefix))
+    }
+    control.push("<input data-cell-entry type=\"$kind\"")
+    if !framed { control.push(" data-cell-layer=\"entry\"$sized") }
+    control.push(field_attrs(options.id, options.name, options.required && !options.read_only, options.disabled, options.note, options.error))
+    control.push(flag("readonly", options.read_only))
+    control.push(flag("autofocus", options.autofocus && !options.disabled))
+    if options.kind != .Password { control.push(attr("value", options.value)) }
+    control.push(optional_attr("placeholder", options.placeholder))
+    control.push(optional_attr("form", options.form))
+    control.push(optional_attr("autocomplete", options.autocomplete))
+    control.push(optional_attr("inputmode", options.input_mode))
+    control.push(optional_attr("pattern", options.pattern))
+    control.push(entry_limits(options.min_length, options.max_length))
+    control.push(">")
+    if framed {
+        control.push(entry_edge(options.suffix))
+        control.push("</label>")
+    }
+    field_wrap(options.id, options.label, fragment(move control), options.note, options.error)
+}
+
+/// Render the initial draft as text so the browser can restore it on reset.
+pub fn multiline(options: Multiline) -> Fragment {
+    let rows = if options.rows == 0 { 4 } else { options.rows }
+    let control = "<textarea data-cell-entry data-cell-layer=\"entry\" rows=\"$rows\""
+    control.push(attr("data-cell-size", geometry(options.size).name))
+    control.push(field_attrs(options.id, options.name, options.required && !options.read_only, options.disabled, options.note, options.error))
+    control.push(flag("readonly", options.read_only))
+    control.push(flag("autofocus", options.autofocus && !options.disabled))
+    control.push(optional_attr("placeholder", options.placeholder))
+    control.push(optional_attr("form", options.form))
+    control.push(optional_attr("autocomplete", options.autocomplete))
+    control.push(entry_limits(options.min_length, options.max_length))
+    // The HTML parser skips the first line feed after the opening tag.
+    control.push(">\n")
+    control.push(escape(options.value))
+    control.push("</textarea>")
+    field_wrap(options.id, options.label, fragment(move control), options.note, options.error)
+}

@@ -1,0 +1,46 @@
+namespace blood_cell
+
+test "a card can omit its header or compose a heading, status and footer" {
+    let plain = card(body: text("Read <this>")).html()
+    assert plain.contains("Read &lt;this&gt;")
+    assert !plain.contains("data-cell-card-head")
+    assert !plain.contains("data-cell-card-foot")
+    let full = card(title: "Review & edit", heading: .Three, compact: true, description: "New files",
+        aside: .Some(badge("In review", .Caution)), body: words("Ready", .Body),
+        footer: [text("Last updated today")]).html()
+    assert full.contains("<h3 data-cell-type=\"title\">Review &amp; edit</h3>")
+    assert full.contains("data-cell-badge=\"caution\"")
+    assert full.contains("data-cell-compact")
+    assert full.contains("<div data-cell-card-foot>Last updated today</div>")
+}
+
+test "text stays literal across multiple builders" {
+    let phrase = "<a href='url' title=\"caption\">&</a>"
+    let item = text(phrase)
+    let html = stack([row([item.clone(), badge("A & B")]), divider(), group([item.clone()])]).html()
+    assert !html.contains("<a ")
+    assert html.split("&lt;a href=&#39;url&#39; title=&quot;caption&quot;&gt;&amp;&lt;/a&gt;").len() == 3
+    assert html.contains("<hr data-cell-divider>")
+    assert html.contains("A &amp; B")
+    assert !html.contains("&amp;amp;")
+}
+
+test "multiple disclosures share a native name and preserve open state" {
+    let html = group([
+        disclosure(label: "One", family: "options", body: text("1"), open: true),
+        disclosure(label: "Two", family: "options", body: text("2"))
+    ]).html()
+    assert html.split("name=\"options\"").len() == 3
+    assert html.split(" open>").len() == 2
+    assert html.split("<summary ").len() == 3
+}
+
+test "a form has a name, a method and a real fieldset" {
+    let html = submission(id: "record", label: "Edit & save", body:
+        field_group("Preferences", [text("A")], true)).html()
+    assert html.starts_with("<form method=\"post\" id=\"record\" aria-label=\"Edit &amp; save\">")
+    assert html.contains("<fieldset data-cell-field-group disabled>")
+    assert html.contains("<legend data-cell-type=\"label\">Preferences</legend>")
+    assert html.ends_with("</fieldset></form>")
+    assert submission(id: "q", label: "Look up", method: .Get, body: text("")).html().contains("method=\"get\"")
+}

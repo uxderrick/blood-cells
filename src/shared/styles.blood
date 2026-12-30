@@ -1,0 +1,44 @@
+namespace blood_cell
+
+/// Choose just the rule sets the page needs.
+@derive(Copy, Eq)
+pub enum Family { Content, Actions, Entries, Choices, Pickers, Tables, Tabs, Modal }
+
+/// Include foundations once, then append each requested family once.
+pub fn styles_for(families: Vec<Family>) -> str {
+    let css = stylesheet()
+    if families.is_empty() { return css }
+    css.push("@layer blood-cell {\n")
+    css.push("""
+    [data-cell] [data-cell-field] {
+      display: grid;
+      gap: var(--cell-gap);
+      min-inline-size: 0;
+      grid-template-columns: minmax(0, 1fr);
+    }
+    [data-cell] :is([data-cell-note], [data-cell-error]):not([hidden]) { display: block; }
+    [data-cell] [data-cell-note] { color: var(--cell-quiet); }
+    [data-cell] [data-cell-error] { color: var(--cell-error); }
+
+    """)
+    let sizes: Vec<ControlSize> = [.Tiny, .Small, .Compact, .Regular, .Roomy, .Large]
+    for size in sizes {
+        let name = geometry(size).name
+        css.push("[data-cell] [data-cell-size=$name] { --cell-height: var(--cell-height-$name); --cell-radius: var(--cell-radius-$name); }\n")
+    }
+    if families.contains(.Content) { css.push(content_styles()) }
+    if families.contains(.Actions) { css.push(action_styles()) }
+    if families.contains(.Entries) { css.push(entry_styles()) }
+    if families.contains(.Choices) { css.push(choice_styles()) }
+    if families.contains(.Pickers) { css.push(picker_styles()) }
+    if families.contains(.Tables) { css.push(table_styles()) }
+    if families.contains(.Tabs) { css.push(tab_styles()) }
+    if families.contains(.Modal) { css.push(modal_styles()) }
+    css.push("\n}\n")
+    css
+}
+
+/// The complete style asset for a page using all the component families.
+pub fn component_stylesheet() -> str {
+    styles_for([.Content, .Actions, .Entries, .Choices, .Pickers, .Tables, .Tabs, .Modal])
+}

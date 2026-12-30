@@ -1,0 +1,58 @@
+namespace blood_cell
+
+test "a modal has a visible name, description and explicit dismissal" {
+    let html = modal(Modal {
+        id: "rename", title: "Rename project", description: "Use a short name.",
+        body: text("Details"), close_label: "Cancel rename"
+    }).html()
+    assert html.contains("<dialog data-cell-modal open id=\"rename\"")
+    assert html.contains("aria-labelledby=\"rename-title\"")
+    assert html.contains("id=\"rename-title\">Rename project</h2>")
+    assert html.contains("aria-describedby=\"rename-description\"")
+    assert html.contains("id=\"rename-description\">Use a short name.</p>")
+    assert html.contains("aria-label=\"Cancel rename\"")
+    assert html.ends_with("Details</dialog>")
+}
+
+test "two independent openers reach the same inline panel" {
+    let html = group([
+        modal_opener(ModalOpener { target: "edit", label: "Rename" }),
+        modal_opener(ModalOpener { target: "edit", label: "Edit title" }),
+        modal(Modal { id: "edit", title: "Rename project", body: text("Draft") })
+    ]).html()
+    assert html.split("href=\"#edit\"").len() == 3
+    assert html.split("id=\"edit\"").len() == 2
+    assert html.contains("data-cell-modal-close href=\"#\" aria-label=\"Close\"")
+    assert !html.contains("aria-describedby")
+    assert !html.contains("<script")
+}
+
+test "a modal contains the supplied form without changing its submission" {
+    let form = submission(Submission {
+        id: "save", label: "Save name", body: group([
+            text_entry(TextEntry { id: "project", name: "project", label: "Project name", autofocus: true }),
+            action(Action { label: "Save", kind: .Submit }),
+            action(Action { label: "Reset", kind: .Reset })
+        ])
+    })
+    let html = modal(Modal { id: "change", title: "Change name", body: form }).html()
+    assert html.split("<form ").len() == 2
+    assert html.contains("<form method=\"post\"")
+    assert html.contains("autofocus")
+    assert html.contains("type=\"submit\"")
+    assert html.contains("type=\"reset\"")
+}
+
+test "modal text and references escape punctuation as data" {
+    let html = group([
+        modal_opener(ModalOpener { target: "a\"b", label: "<Edit>" }),
+        modal(Modal {
+            id: "a\"b", title: "A & B", description: "<Text>", body: text("<Title>"), close_label: " "
+        })
+    ]).html()
+    assert html.contains("href=\"#a&quot;b\">&lt;Edit&gt;</a>")
+    assert html.contains("id=\"a&quot;b-title\">A &amp; B</h2>")
+    assert html.contains("&lt;Text&gt;</p>")
+    assert html.contains("&lt;Title&gt;</dialog>")
+    assert html.contains("aria-label=\"Close\"")
+}

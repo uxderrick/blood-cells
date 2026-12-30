@@ -2,11 +2,21 @@
 
 Blood Cell is a web component library written in Blood. People and agents should be able to build and check a settings page offline using only the installed package and a browser.
 
-**The visual foundations are in place.** Interactive controls are proposals. [Component choices](.agents/skills/blood-cell/references/components.md) lists all 39 by phase and explains when to choose each one.
+**The core builders are ready to try.** [Component choices](.agents/skills/blood-cell/references/components.md) lists the available functions, options and fallbacks.
+
+| Family | Available |
+| --- | --- |
+| Actions | Buttons, button groups, glyphs and busy states |
+| Fields | Labels, help, errors, inputs, multiline text, groups and form submission |
+| Choices | Checks and check sets, single choice, switches, press actions and segments |
+| Dropdowns | Native selects, searchable single and multiple choices, grouped commands |
+| Content | Text roles, badges, cards, disclosures, dividers and layout helpers |
+| Tables | Captioned tables, density, row headings, sticky headers, sort requests and empty states |
+| Navigation | Tab sets, modal dialogs and their openers |
 
 ## Foundations
 
-The workspace uses Blood 0.0.28. The public package `blood_cell` has no dependencies and requests no host access. Edit the definitions in `src/foundations/`. The emitter in `tools/` writes `build/blood-cell.css`. Run `./check` to check, test, lint, build and generate the stylesheet. Inspect [the specimen](examples/foundations.html) after generating it.
+The workspace uses Blood 0.0.28. The public package `blood_cell` has no dependencies and requests no host access. Edit the definitions in `src/foundations/`. Run `./check` to build the foundation and component styles and optional scripts. Inspect [the foundations](examples/foundations.html) for individual roles.
 
 Use a soft shadow to lift content, an inset fill for fields and a solid fill for the main action. Round the ends of text buttons. Give a list opener the shape of a field. Keep one raised surface per control. Focus and error cues must survive when shadows disappear.
 
@@ -22,7 +32,7 @@ At a 16 px root, regular fields have a 14 px radius. Surfaces use 24 px corners 
 
 Use original artwork for built-in marks. Let an application supply its own icons as content.
 
-## First page
+## First page acceptance criteria
 
 Build a small settings page in a separate project. Install the package as a consumer would. Pin the compiler, renderer and any browser assets together.
 
@@ -39,7 +49,7 @@ Before expanding, try cancelling a change while tabbing away, reopening a dialog
 
 Use native browser behaviour wherever it fits. If Blood cannot express a required browser action, measure a small optional adapter in the working page. Keep the feature experimental until we agree on the trade-off and can meet the full behaviour.
 
-## How controls should work
+## Behaviour to preserve and extend
 
 Make the common case brief. Expose parts for custom content and layout while keeping the same behaviour and appearance. Use `snake_case` for files, builders and fields, and `UpperCamelCase` for types and variants.
 
@@ -52,18 +62,11 @@ Make the common case brief. Expose parts for custom content and layout while kee
 
 Keep source, tests and style rules together under `src/`. Share a helper once two controls need it. Keep examples outside the shipped code. Verify what a clean consumer build actually includes.
 
-### A proposed tab set
+### Browser support
 
-Choose a tab set for panels in one place. Use links for separate addresses and choice controls for form answers. These names are a sketch for the first implementation.
+The builders produce HTML in Blood. Native form controls keep their own submission and reset behaviour. Optional browser files handle filtering, group selection, tab focus and modal dismissal. They run once on the initial document. Keep application state, data fetching and table ordering with the page.
 
-| Part or option | Promise |
-| --- | --- |
-| `tab_set` | Require an accessible name from a heading or a label. |
-| `initial_key`, `selected_key` | Start on the first eligible item by default, or follow the caller’s selection. |
-| `selection_changed` | Report the requested key, direction and cause. Test cancellation and fallback when an item disappears or becomes unavailable. |
-| `tab_strip` | Start horizontal, with `wrap_focus` on and `select_on_focus` off. Use Up and Down when vertical. |
-| `tab_button`, `tab_page` | Match by `option_key`. Keep focus visible and inactive panels out of the tab order. |
-| `selection_mark` | Follow the chosen item after resize, font loading, reordering and direction changes. |
+Use the tab set to test cancelled changes, focus movement, a disabled item and two independent instances. The current set accepts an initial key. Caller-controlled selection and changing the list after mounting remain future work.
 
 ## Guide and agent workflow
 
@@ -95,7 +98,14 @@ Score the first attempt separately from repairs. Record successful builds, corre
 | 4 · Lists and selection | Typeahead, text composition, live results and multiple selection follow consistent rules. |
 | 5 · Specialised interactions | Interrupted gestures, locale, paste, autofill, masking, limits and touch keyboards pass for the relevant controls. |
 
-Once these phases pass, try composing a settings layout and a sortable table from the verified parts. Add a public control only when the example reveals a gap.
+### Other proposals
+
+Keep these ideas separate from the installed API. Add a control only when a working example reveals a gap.
+
+- Forms and feedback may later include Portrait, Gauge and Task progress. Numeric feedback describes a single reading or one task.
+- Navigation and overlays may include Confirmation, Site navigation, Floating panel, Link preview, Scroll region, Notice, Action bar and Hint.
+- Lists may include Suggestions, Context actions, Choice list and Menu strip.
+- Sliding panel, Number entry, Code entry, Secret entry and Range control remain outside the core set.
 
 One contributor can own rendering, behaviour and integration tests. The other can own visual roles, examples, keyboard checks and agent tasks. Agree on the first page together and swap reviews before starting each phase.
 

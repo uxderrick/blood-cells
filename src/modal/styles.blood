@@ -1,0 +1,80 @@
+namespace blood_cell
+
+priv fn modal_styles() -> str {
+    """
+    [data-cell] [data-cell-modal-open] {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-block-size: var(--cell-height-regular);
+      max-inline-size: 100%;
+      padding-inline: var(--cell-pad-surface);
+      text-decoration: none;
+      cursor: pointer;
+    }
+    [data-cell] [data-cell-modal] {
+      position: static;
+      margin-block: var(--cell-pad-surface);
+      inline-size: min(25rem, 100%);
+      padding: var(--cell-pad-surface);
+      color: var(--cell-ink);
+      overflow-wrap: anywhere;
+      scroll-margin-block: var(--cell-pad-surface);
+    }
+    [data-cell] [data-cell-modal][open]:not(:target, :modal) { display: none; }
+    [data-cell] [data-cell-modal]:modal {
+      position: fixed;
+      margin: auto;
+      max-inline-size: calc(100% - 2 * var(--cell-pad-surface));
+      max-block-size: calc(100dvh - 2 * var(--cell-pad-surface));
+      overflow: auto;
+      overscroll-behavior: contain;
+      box-shadow: var(--cell-shadow-dialog);
+    }
+    [data-cell] [data-cell-modal]::backdrop { background: var(--cell-veil); }
+    [data-cell] [data-cell-modal] > header {
+      display: grid;
+      gap: var(--cell-step);
+      align-items: center;
+      grid-template-columns: minmax(0, 1fr) auto;
+      margin-block-end: var(--cell-pad-surface);
+    }
+    [data-cell] [data-cell-modal] > header > :is(h2, p) { margin: 0; }
+    [data-cell] [data-cell-modal] > header > p { grid-column: 1 / -1; color: var(--cell-quiet); }
+    [data-cell] [data-cell-modal-close] {
+      position: relative;
+      display: grid;
+      place-items: center;
+      align-self: start;
+      margin-block: calc(-1 * var(--cell-gap));
+      margin-inline-end: calc(-1 * var(--cell-pair));
+      inline-size: var(--cell-height-regular);
+      block-size: var(--cell-height-regular);
+      padding: 0;
+      border: 0;
+      border-radius: var(--cell-radius-action);
+      font: inherit;
+      font-size: 1.25rem;
+      line-height: 1;
+      color: var(--cell-quiet);
+      background: transparent;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    @media (pointer: coarse) {
+      [data-cell] [data-cell-modal-open] { min-block-size: 2.75rem; }
+      [data-cell] [data-cell-modal-close]::after {
+        content: "";
+        position: absolute;
+        inset: calc(-1 * var(--cell-step));
+      }
+    }
+    @media (hover: hover) {
+      [data-cell] [data-cell-modal-close]:hover { color: var(--cell-ink); background: var(--cell-wash); }
+    }
+    @media (forced-colors: active), (prefers-contrast: more) {
+      [data-cell] [data-cell-modal]:modal { box-shadow: none; }
+    }
+
+    """
+}

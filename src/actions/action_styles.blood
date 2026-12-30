@@ -1,0 +1,85 @@
+namespace blood_cell
+
+priv fn action_styles() -> str {
+    """
+    [data-cell] [data-cell-actions] {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--cell-pair);
+    }
+    [data-cell] [data-cell-actions][data-cell-vertical] {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    [data-cell] [data-cell-action] {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      vertical-align: middle;
+      gap: var(--cell-gap);
+      min-block-size: var(--cell-height);
+      max-inline-size: 100%;
+      padding-block: 0;
+      padding-inline: calc(var(--cell-height) / 2 - var(--cell-step));
+      border-radius: var(--cell-radius-action);
+      cursor: pointer;
+      overflow-wrap: anywhere;
+      transition: background-color var(--cell-respond) var(--cell-ease), translate var(--cell-reveal) var(--cell-ease);
+    }
+    [data-cell] [data-cell-action][data-cell-icon-only] {
+      inline-size: var(--cell-height);
+      padding-inline: 0;
+    }
+    [data-cell] [data-cell-action] svg {
+      flex: none;
+      inline-size: clamp(0.75rem, calc(var(--cell-height) * 0.45), 1.25rem);
+      block-size: auto;
+    }
+    [data-cell] [data-cell-action]:dir(rtl) [data-cell-forward] { scale: -1 1; }
+    :where([data-cell] [data-cell-action][data-cell-layer=quiet]) { background: transparent; }
+    :where([data-cell] [data-cell-action][data-cell-layer=tinted]) {
+      background-color: color-mix(in oklab, var(--cell-accent) 20%, transparent);
+    }
+    :where([data-cell] [data-cell-action][data-cell-layer=destructive]) {
+      background-color: var(--cell-error);
+      color: var(--cell-on-solid);
+    }
+    @media (hover: hover) {
+      [data-cell] [data-cell-action][data-cell-layer=quiet]:enabled:hover { background-color: var(--cell-wash); }
+      [data-cell] [data-cell-action][data-cell-layer=tinted]:enabled:hover {
+        background-color: color-mix(in oklab, var(--cell-accent) 30%, transparent);
+      }
+      [data-cell] [data-cell-action][data-cell-layer=solid]:enabled:hover {
+        background-color: color-mix(in oklab, var(--cell-solid) 91%, var(--cell-on-solid));
+      }
+      [data-cell] [data-cell-action][data-cell-layer=accent]:enabled:hover {
+        background-color: color-mix(in oklab, var(--cell-accent) 90%, var(--cell-on-accent));
+      }
+      [data-cell] [data-cell-action][data-cell-layer=destructive]:enabled:hover {
+        background-color: color-mix(in oklab, var(--cell-error) 88%, var(--cell-ink));
+      }
+    }
+    [data-cell] [data-cell-action]:disabled { cursor: not-allowed; }
+    [data-cell] [data-cell-action][aria-busy=true] { cursor: progress; opacity: 1; }
+    [data-cell] [data-cell-action][aria-busy=true] > * { opacity: 0; }
+    [data-cell] [data-cell-action][aria-busy=true]::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      margin: auto;
+      inline-size: 1em;
+      block-size: 1em;
+      border: 2px solid currentColor;
+      clip-path: polygon(0 0, 100% 0, 50% 50%, 100% 100%, 0 100%);
+      border-radius: 50%;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      [data-cell] [data-cell-action]:enabled:active { translate: 0 1px; }
+      [data-cell] [data-cell-action][aria-busy=true]::after { animation: cell-turn 800ms linear infinite; }
+    }
+    @keyframes cell-turn { to { rotate: 1turn; } }
+
+    """
+}

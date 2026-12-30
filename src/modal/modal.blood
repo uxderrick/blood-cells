@@ -1,0 +1,45 @@
+namespace blood_cell
+
+/// Each opener can refer to the same modal by its document ID.
+pub struct ModalOpener {
+    pub target: str
+    pub label: str
+}
+
+/// Give the dialog a unique ID and a visible title. The body accepts any
+/// fragment, including a submission with its own fields and actions.
+pub struct Modal {
+    pub id: str
+    pub title: str
+    pub body: Fragment
+    pub description: str = ""
+    pub close_label: str = "Close"
+}
+
+/// The link reaches the inline panel even without the optional dialog script.
+pub fn modal_opener(options: ModalOpener) -> Fragment {
+    let target = escape(options.target)
+    let label = escape(options.label)
+    fragment("<a data-cell-modal-open=\"$target\" data-cell-layer=\"lift\" data-cell-type=\"label\" href=\"#$target\">$label</a>")
+}
+
+/// Place the modal after its openers. Load modal.js with defer to promote
+/// the panel into the browser's top layer. Set autofocus on the field that
+/// should receive focus first. Dismissal restores the form's initial values.
+pub fn modal(options: Modal) -> Fragment {
+    let id = escape(options.id)
+    let label = if options.close_label.trim().is_empty() { "Close" } else { escape(options.close_label) }
+    let html = "<dialog data-cell-modal open id=\"$id\" data-cell-layer=\"surface\" aria-labelledby=\"$id-title\""
+    if !options.description.is_empty() {
+        html.push(" aria-describedby=\"$id-description\"")
+    }
+    html.push("><header><h2 data-cell-type=\"title\" id=\"$id-title\">${escape(options.title)}</h2>")
+    html.push("<a data-cell-modal-close href=\"#\" aria-label=\"$label\"><span aria-hidden=\"true\">×</span></a>")
+    if !options.description.is_empty() {
+        html.push("<p id=\"$id-description\">${escape(options.description)}</p>")
+    }
+    html.push("</header>")
+    html.push(options.body.markup)
+    html.push("</dialog>")
+    fragment(move html)
+}

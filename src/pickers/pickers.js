@@ -1,0 +1,231 @@
+// Optional behaviour. The native select remains the only source of form values.
+(() => {
+  if (!("showPopover" in HTMLElement.prototype)) return
+
+  function placeOnOpen(trigger, panel, picker) {
+    let events
+    function position() {
+      const box = trigger.getBoundingClientRect()
+      const width = document.documentElement.clientWidth
+      const height = document.documentElement.clientHeight
+      const below = height - box.bottom - 12
+      const above = box.top - 12
+      const up = below < 220 && above > below
+      panel.setAttribute("data-cell-placed", "")
+      panel.style.width = picker ? Math.max(box.width, 240) + "px" : "max-content"
+      panel.style.maxHeight = Math.max(100, Math.min(416, up ? above : below)) + "px"
+      const left = getComputedStyle(trigger).direction === "rtl" ? box.right - panel.offsetWidth : box.left
+      panel.style.left = Math.max(8, Math.min(left, width - panel.offsetWidth - 8)) + "px"
+      panel.style.top = Math.max(8, Math.min(up ? box.top - panel.offsetHeight - 4 : box.bottom + 4,
+        height - panel.offsetHeight - 8)) + "px"
+    }
+    panel.addEventListener("toggle", () => {
+      events?.abort()
+      if (!panel.matches(":popover-open")) return
+      position()
+      events = new AbortController()
+      const signal = events.signal
+      window.addEventListener("resize", position, { signal })
+      window.addEventListener("scroll", event => {
+        if (!panel.contains(event.target)) position()
+      }, { capture: true, signal })
+    })
+    return position
+  }
+
+  function enhance(select, shell) {
+    const content = shell.content.cloneNode(true)
+    const trigger = content.querySelector("[data-cell-trigger]")
+    const summary = content.querySelector("[data-cell-value]")
+    const panel = content.querySelector("[data-cell-panel]")
+    const filter = content.querySelector("[data-cell-filter]")
+    const list = content.querySelector("[data-cell-options]")
+    const empty = content.querySelector("[data-cell-no-match]")
+    const validation = content.querySelector("[data-cell-validation]")
+    const label = select.labels[0]
+    const place = placeOnOpen(trigger, panel, true)
+    const multiple = select.multiple
+    let visible = []
+    let current
+    let records = []
+
+    for (const key of ["aria-describedby", "aria-invalid"]) {
+      if (select.hasAttribute(key)) trigger.setAttribute(key, select.getAttribute(key))
+    }
+    if (select.required) list.setAttribute("aria-required", "true")
+    trigger.disabled = select.disabled
+    label.id = select.id + "-label"
+    label.htmlFor = trigger.id
+    select.hidden = true
+    shell.replaceWith(content)
+
+    function update() {
+      const labels = Array.from(select.selectedOptions, option => option.label)
+      summary.textContent = labels.join(", ") || summary.dataset.placeholder || label.textContent
+      for (const { option, element } of records) {
+        element.setAttribute("aria-selected", String(option.selected))
+      }
+      validation.hidden = true
+      validation.textContent = ""
+      if (!select.hasAttribute("aria-invalid")) trigger.removeAttribute("aria-invalid")
+    }
+
+    function choose(option) {
+      if (option.matches(":disabled") || select.matches(":disabled")) return
+      const changed = multiple || !option.selected
+      option.selected = multiple ? !option.selected : true
+      if (!multiple) {
+        panel.hidePopover()
+        trigger.focus({ preventScroll: true })
+      }
+      else filter.focus({ preventScroll: true })
+      if (changed) {
+        select.dispatchEvent(new Event("input", { bubbles: true }))
+        select.dispatchEvent(new Event("change", { bubbles: true }))
+      }
+    }
+
+    // Create the result rows only when someone opens the picker.
+    function build() {
+      records = []
+      const groups = new Map()
+      const rows = document.createDocumentFragment()
+      for (const option of select.options) {
+        if (select.required && !multiple && !option.value) continue
+        const parent = option.parentElement
+        if (parent !== select && !groups.has(parent)) {
+          const group = document.createElement("div")
+          group.setAttribute("role", "group")
+          group.setAttribute("aria-label", parent.label)
+          const title = document.createElement("div")
+          title.setAttribute("aria-hidden", "true")
+          title.dataset.cellSection = ""
+          title.dataset.cellType = "note"
+          title.textContent = parent.label
+          group.append(title)
+          groups.set(parent, group)
+          rows.append(group)
+        }
+        const element = document.createElement("div")
+        element.id = list.id + "-" + option.index
+        element.setAttribute("role", "option")
+        element.setAttribute("aria-disabled", String(option.matches(":disabled")))
+        const title = document.createElement("span")
+        title.textContent = option.label
+        element.append(title)
+        const detail = option.dataset.cellDetail || ""
+        if (detail) {
+          const line = document.createElement("span")
+          line.dataset.cellType = "note"
+          line.dataset.cellNote = ""
+          line.textContent = detail
+          element.append(line)
+        }
+        const group = groups.get(parent)
+        const query = [option.label, detail, group ? parent.label : ""].join(" ").toLowerCase()
+        records.push({ element, option, group, query })
+        const target = group || rows
+        target.append(element)
+      }
+      list.replaceChildren(rows)
+      update()
+    }
+
+    function highlight(record) {
+      current?.element.removeAttribute("data-cell-active")
+      current = record
+      if (!current) {
+        filter.removeAttribute("aria-activedescendant")
+        return
+      }
+      current.element.dataset.cellActive = ""
+      filter.setAttribute("aria-activedescendant", current.element.id)
+      if (panel.matches(":popover-open")) current.element.scrollIntoView({ block: "nearest" })
+    }
+
+    function search() {
+      const term = filter.value.trim().toLowerCase()
+      visible = []
+      let count = 0
+      for (const group of list.querySelectorAll("[role=group]")) group.hidden = true
+      for (const record of records) {
+        record.element.hidden = !record.query.includes(term)
+        if (record.element.hidden) continue
+        if (record.group) record.group.hidden = false
+        count++
+        if (!record.option.matches(":disabled")) visible.push(record)
+      }
+      empty.hidden = count > 0
+      if (panel.matches(":popover-open")) place()
+      highlight(visible.find(record => record.option.selected) || visible[0])
+    }
+
+    panel.addEventListener("beforetoggle", event => {
+      if (event.newState !== "open") return
+      filter.value = ""
+      build()
+      search()
+    })
+    panel.addEventListener("toggle", () => {
+      if (!panel.matches(":popover-open")) return
+      current?.element.scrollIntoView({ block: "nearest" })
+    })
+    filter.addEventListener("input", search)
+    filter.addEventListener("keydown", event => {
+      if (event.isComposing || event.altKey || event.metaKey || event.ctrlKey) return
+      const step = event.key === "ArrowDown" ? 1 : event.key === "ArrowUp" ? -1 : 0
+      if (step) {
+        event.preventDefault()
+        if (visible.length) highlight(visible[(visible.indexOf(current) + step + visible.length) % visible.length])
+      } else if (event.key === "Enter") {
+        event.preventDefault()
+        if (current) choose(current.option)
+      } else if (event.key === "Escape") {
+        event.preventDefault()
+        panel.hidePopover()
+        trigger.focus()
+      }
+    })
+    list.addEventListener("mousedown", event => event.preventDefault())
+    list.addEventListener("click", event => {
+      const row = event.target.closest("[role=option]")
+      const record = visible.find(item => item.element === row)
+      if (record) choose(record.option)
+    })
+    select.addEventListener("change", update)
+    select.form?.addEventListener("reset", () => {
+      if (panel.matches(":popover-open")) panel.hidePopover()
+      setTimeout(update, 0)
+    })
+    select.addEventListener("invalid", event => {
+      event.preventDefault()
+      validation.textContent = select.validationMessage
+      validation.hidden = false
+      trigger.setAttribute("aria-invalid", "true")
+      if (!select.form || select.form.querySelector(":invalid:not(fieldset)") === select) trigger.focus()
+    })
+    update()
+  }
+
+  for (const shell of document.querySelectorAll("[data-cell] template[data-cell-search]")) {
+    enhance(shell.previousElementSibling, shell)
+  }
+  for (const menu of document.querySelectorAll("[data-cell] [data-cell-menu]")) {
+    const trigger = menu.querySelector("[data-cell-trigger]")
+    const panel = menu.querySelector("[data-cell-panel]")
+    placeOnOpen(trigger, panel, false)
+    panel.addEventListener("click", event => {
+      if (event.target.closest("[data-cell-command]:enabled")) panel.hidePopover()
+    })
+    panel.addEventListener("keydown", event => {
+      const items = [...panel.querySelectorAll("[data-cell-command]:enabled")]
+      if (!items.length) return
+      const index = items.indexOf(document.activeElement)
+      const next = new Map([["Home", 0], ["End", items.length - 1],
+        ["ArrowDown", (index + 1) % items.length], ["ArrowUp", (index + items.length - 1) % items.length]])
+      if (!next.has(event.key)) return
+      event.preventDefault()
+      items[next.get(event.key)].focus()
+    })
+  }
+})()

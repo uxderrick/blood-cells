@@ -1,0 +1,30 @@
+namespace blood_cell
+
+test "foundation pages stay independent of components" {
+    let base = stylesheet()
+    assert styles_for([]) == base
+    assert !base.contains("[data-cell-action]")
+    let actions = styles_for([.Actions])
+    assert actions == styles_for([.Actions, .Actions])
+    assert actions.starts_with(base)
+    assert actions.contains("[data-cell-action]")
+    assert !actions.contains("[data-cell-table]")
+    assert !actions.contains("[data-cell-picker]")
+    assert styles_for([.Content, .Tables]) == styles_for([.Tables, .Content])
+}
+
+test "the complete sheet has every family and every control size" {
+    let css = component_stylesheet()
+    for part in ["card", "action", "entry", "choice", "picker", "table", "tabs", "modal"] {
+        assert css.contains("[data-cell-$part]")
+    }
+    for size in ["tiny", "small", "compact", "regular", "roomy", "large"] {
+        assert css.contains("[data-cell-size=$size]")
+        assert css.contains("var(--cell-height-$size)")
+        assert css.contains("var(--cell-radius-$size)")
+    }
+    assert css.split("{").len() == css.split("}").len()
+    assert !css.contains("@import")
+    assert !css.contains("url(")
+    assert !css.contains(":root")
+}
