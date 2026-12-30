@@ -101,7 +101,7 @@ One contributor can own rendering, behaviour and integration tests. The other ca
 
 ## Before release
 
-- Decide package ownership, distribution terms and supported browsers. Publish original or cleared assets and retain required notices.
+- Agree on the supported browsers. Publish original or cleared assets. Include the [MIT License](LICENSE) with the package and stylesheet, and check the release files for personal details.
 - Give every public option a documented default or requirement, a test and an example. Check names across source, diagnostics, metadata, guides and skills. Build the examples from the release package.
 - Test keyboard, pointer, touch, screen readers, right-to-left layouts, long labels, 320 px width, 200% zoom, reduced motion, forced colours and both themes.
 - Measure an empty page, one control, the rename flow and a long list. Report compressed HTML, CSS, scripts, WebAssembly and fonts separately. Distinguish shared, initial and deferred costs. Aim for zero library script and WebAssembly on static pages and ordinary native forms.

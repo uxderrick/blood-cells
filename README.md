@@ -16,7 +16,7 @@ Open [examples/foundations.html](examples/foundations.html) in a browser. Try a 
 
 ## Use the foundations
 
-Copy `build/blood-cell.css` alongside your page. Set `data-cell` on the document or a section. Choose `auto` to follow the device, or set `light` or `dark`.
+Keep `build/blood-cell.css` and `build/LICENSE` together when copying the styles into your project. Set `data-cell` on the document or a section. Choose `auto` to follow the device, or set `light` or `dark`.
 
 ```html
 <link rel="stylesheet" href="blood-cell.css">
@@ -29,4 +29,12 @@ Copy `build/blood-cell.css` alongside your page. Set `data-cell` on the document
 
 In a Blood project, `blood_cell.stylesheet()` returns the same CSS. Generate it once when building the page. The library needs no host permissions, external fonts or browser scripts.
 
-[Foundations guide](.agents/skills/blood-cell/references/foundations.md) · [Plan](PLAN.md) · [Contributor guide](AGENTS.md) · [Build skill](.agents/skills/blood-cell/SKILL.md) · [Review skill](.agents/skills/blood-cell-review/SKILL.md)
+## Contribute
+
+Start with the [plan](PLAN.md) and the [contributor guide](AGENTS.md). Keep a change small enough to try in the example and add a test for the behaviour it promises.
+
+[Foundations guide](.agents/skills/blood-cell/references/foundations.md) · [Build skill](.agents/skills/blood-cell/SKILL.md) · [Review skill](.agents/skills/blood-cell-review/SKILL.md)
+
+## License
+
+Blood Cell is open source under the [MIT License](LICENSE). Keep the copyright and permission notice with copies of the library, including the generated stylesheet.

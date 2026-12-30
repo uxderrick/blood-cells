@@ -2,7 +2,7 @@
 
 Start with a container marked `data-cell="auto"`. This gives it a canvas, readable text and a visible keyboard outline. Use `light` or `dark` to keep one appearance. A nested container can choose its own theme. The stylesheet uses `light-dark()`, `oklch()` and cascade layers.
 
-Load the CSS once. In the library checkout, `./check` writes `build/blood-cell.css`. Inside a Blood build, call `blood_cell.stylesheet()` and save the result as an asset.
+Load the CSS once. In the library checkout, `./check` writes `build/blood-cell.css` with `build/LICENSE` beside it. Inside a Blood build, call `blood_cell.stylesheet()` and save the result as an asset. Include the package license when distributing that asset.
 
 ```html
 <section data-cell="auto" aria-labelledby="heading">

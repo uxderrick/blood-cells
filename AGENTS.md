@@ -20,7 +20,7 @@ Blood Cell is a web library written in Blood. Keep the public package small enou
 
 Keep `blood_cell` free of host access. The writer needs only standard output. Search for the existing role before introducing a value. Keep public names, examples and tests together. Use `snake_case` for functions and files and `UpperCamelCase` for types and variants.
 
-Write the code, names, examples and instructions in our own words. Keep private comparisons, borrowed names, external branding and local paths out of the tree. Preserve standard web terms and any required notices.
+Write the code, names, examples and instructions in our own words. Use fictional projects and generic roles in examples. Keep personal names, account handles, email addresses, private comparisons, external branding and local paths out of public files and generated assets. Preserve standard web terms. Use “Blood Cell contributors” for collective credit. Ship the [license](LICENSE) with the source and generated assets.
 
 ## Verify the change
 

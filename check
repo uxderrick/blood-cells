@@ -9,4 +9,5 @@ mkdir -p build
 blood build cell_css.main -o build/cell_css
 build/cell_css > build/blood-cell.css
 test -s build/blood-cell.css
+cp LICENSE build/LICENSE
 printf 'Wrote build/blood-cell.css (%s bytes)\n' "$(wc -c < build/blood-cell.css | tr -d ' ')"
