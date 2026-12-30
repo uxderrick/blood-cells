@@ -9,6 +9,7 @@ pub fn stylesheet() -> str {
     write_depth(mut css)
     write_motion(mut css, false)
     css.push("""
+      --cell-scroll-thumb: color-mix(in srgb, var(--cell-text) 48%, transparent);
       --cell-action-hover: var(--cell-menu-item-hover);
       --cell-choice: var(--cell-secondary-action);
       --cell-choice-hover: var(--cell-secondary-action-hover);
@@ -29,6 +30,9 @@ pub fn stylesheet() -> str {
       font-family: system-ui, sans-serif;
       font-variant-numeric: tabular-nums;
       overflow-wrap: anywhere;
+    }
+    @media (forced-colors: none) and (prefers-contrast: no-preference) {
+      [data-cell] { scrollbar-color: var(--cell-scroll-thumb) transparent; }
     }
     @media (color-gamut: p3) {
       @supports (color: color(display-p3 1 0 0)) {
