@@ -1,0 +1,47 @@
+namespace specimen
+
+priv fn intro() -> Page {
+    Page {
+        id: "overview", title: "Blood Cell",
+        intro: "Web components for Blood. Build with native controls, then add just the interactions your page needs.",
+        caption: "Project settings", sample: sample_overview(),
+        tip: "Edit the project name and change who can open it. Save to see the values your form would send.",
+        options: [
+            "Build|Choose a component in the index. Copy the Blood example into your page.",
+            "Render|Combine fragments and call .html() once to get the markup.",
+            "Style|Load blood-cell-components.css and set data-cell on the page.",
+            "Enhance|Defer blood-cell.js for custom dropdowns, group selection, tabs and dialogs."
+        ]
+    }
+}
+
+priv fn sample_overview() -> blood_cell.Fragment {
+    let details = blood_cell.stack([
+        blood_cell.text_entry(
+            id: "project-name", name: "project", label: "Project name",
+            value: "Field notes", required: true
+        ),
+        blood_cell.option_picker(
+            id: "visibility", name: "visibility", label: "Access",
+            items: [
+                .{ label: "Invited people", value: "invited" },
+                .{ label: "Entire workspace", value: "workspace" },
+                .{ label: "Anyone with the link", value: "link" }
+            ]
+        ),
+        blood_cell.setting(
+            id: "activity", name: "activity",
+            label: "Weekly activity summary", checked: true
+        )
+    ])
+    blood_cell.submission(
+        id: "settings", label: "Project settings",
+        body: blood_cell.card(
+            body: details,
+            footer: [
+                blood_cell.action(label: "Reset", look: .Text, kind: .Reset),
+                blood_cell.action(label: "Save changes", kind: .Submit)
+            ]
+        )
+    )
+}

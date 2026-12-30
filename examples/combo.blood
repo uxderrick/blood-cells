@@ -1,0 +1,42 @@
+namespace specimen
+
+priv fn combo_pages() -> Vec<Page> {
+    [
+        Page {
+            id: "combo_box", title: "Combo box",
+            intro: "Choose a suggestion or write your own answer.",
+            caption: "Choose a book cover", sample: sample_combo_box(),
+            tip: "Type co to filter the list. Use Down and Enter to choose Cotton, or type another material and press Tab.",
+            options: [
+                "suggestions|A list of words or phrases to offer while typing.",
+                "value|The text shown initially and restored on reset.",
+                "name|The form sends the text in the field under this name.",
+                "required|Requires an answer. Text outside the list is valid."
+            ]
+        }
+    ]
+}
+
+priv fn combo_variants(id: str) -> Vec<Variant> {
+    match id {
+        "combo_box" => [variant("combo_box_initial", "Editable starting value", sample_combo_box_initial())]
+        _ => []
+    }
+}
+
+priv fn sample_combo_box() -> blood_cell.Fragment {
+    blood_cell.combo_box(
+        id: "material", name: "material", label: "Cover material",
+        placeholder: "Choose or type a material",
+        suggestions: ["Canvas", "Cotton", "Linen", "Recycled paper"]
+    )
+}
+
+priv fn sample_combo_box_initial() -> blood_cell.Fragment {
+    blood_cell.combo_box(
+        id: "alt-combo-room", name: "room", label: "Meeting room",
+        value: "Studio 2", required: true,
+        suggestions: ["Gallery", "Reading room", "Studio 1", "Studio 2"],
+        note: "Add a floor or entrance to help visitors find the room."
+    )
+}

@@ -1,0 +1,156 @@
+namespace specimen
+
+priv fn block_pages() -> Vec<Page> {
+    [
+        Page {
+            id: "card", title: "Card",
+            intro: "Keep a subject and the work it needs together.",
+            caption: "A project under review", sample: sample_card(),
+            tip: "Choose the heading level that follows the surrounding page.",
+            options: [
+                "title|Names the subject. Leave it empty to omit the heading.",
+                "body|Holds the main content.",
+                "aside|Places a small item beside the heading.",
+                "footer|Groups actions below the body.",
+                "compact|Reduces padding and gaps. Off by default."
+            ]
+        },
+        Page {
+            id: "badge", title: "Badge",
+            intro: "Show the state of an item in a few words.",
+            caption: "Publication stages", sample: sample_badge(),
+            tip: "Make each label clear even when all the badges look the same.",
+            options: [
+                "label|Names the state in plain text.",
+                "tone|Choose Neutral, Notice, Confirm, Caution or Error.",
+                "Default|Neutral when you omit the tone."
+            ]
+        },
+        Page {
+            id: "disclosure", title: "Disclosure",
+            intro: "Let readers open an explanation where they need it.",
+            caption: "Questions about a print order", sample: sample_disclosure(),
+            tip: "Focus a question and press Enter or Space. A shared family keeps one answer open at a time.",
+            options: [
+                "label|Names the control that opens and closes the section.",
+                "body|Holds the details revealed on opening.",
+                "open|Starts closed unless set to true.",
+                "family|Give related sections the same name to link them."
+            ]
+        },
+        Page {
+            id: "divider", title: "Divider",
+            intro: "Mark a change of topic within a block of content.",
+            caption: "From order details to delivery", sample: sample_divider(),
+            tip: "Use spacing alone when the next line continues the same thought.",
+            options: [
+                "Arguments|None.",
+                "Output|A horizontal rule with the native separator role.",
+                "Spacing|The surrounding layout sets the gap on either side."
+            ]
+        },
+        Page {
+            id: "dialog", title: "Dialog",
+            intro: "Bring a short task into focus without leaving the page.",
+            caption: "Rename a project", sample: sample_dialog(),
+            tip: "Press Escape to discard the draft and return to the opener.",
+            options: [
+                "id|Give the dialog a unique name in the document.",
+                "target|Set the opener’s target to the dialog ID.",
+                "title|Names the dialog for everyone.",
+                "body|Holds the content and any form controls.",
+                "close_label|Names the dismiss button. Defaults to Close."
+            ]
+        },
+        Page {
+            id: "metric", title: "Metric",
+            intro: "Keep digits aligned when comparing amounts.",
+            caption: "Print costs for two editions", sample: sample_metric(),
+            tip: "Use the same precision and type role for amounts people compare.",
+            options: [
+                "value|Pass the number as a formatted string.",
+                "role|Sets the type style. Defaults to Body.",
+                "Formatting|Include currency, separators and units in the value."
+            ]
+        }
+    ]
+}
+
+priv fn sample_card() -> blood_cell.Fragment {
+    let checklist = blood_cell.stack([
+        blood_cell.check(id: "guide-captions", name: "captions",
+            label: "Verify photo captions", checked: true),
+        blood_cell.check(id: "guide-links", name: "links",
+            label: "Test the download links")
+    ])
+    blood_cell.card(
+        title: "Field guide", description: "Pocket edition",
+        aside: .Some(blood_cell.badge("In review", .Caution)),
+        body: blood_cell.disclosure(
+            label: "Review checklist", open: true, body: checklist
+        )
+    )
+}
+
+priv fn sample_badge() -> blood_cell.Fragment {
+    blood_cell.row([
+        blood_cell.badge("Draft"),
+        blood_cell.badge("In review", .Caution),
+        blood_cell.badge("Approved", .Confirm)
+    ])
+}
+
+priv fn sample_disclosure() -> blood_cell.Fragment {
+    blood_cell.stack([
+        blood_cell.disclosure(
+            label: "When will I get a proof?", family: "print-order",
+            body: blood_cell.text("Your proof arrives within two working days.")
+        ),
+        blood_cell.disclosure(
+            label: "Can I change the paper?", family: "print-order",
+            body: blood_cell.text("You can choose a new stock until you approve the proof.")
+        )
+    ])
+}
+
+priv fn sample_divider() -> blood_cell.Fragment {
+    blood_cell.stack([
+        blood_cell.words("Pocket edition · 250 copies", .Label),
+        blood_cell.divider(),
+        blood_cell.text("Collect from the studio on Friday.")
+    ])
+}
+
+priv fn sample_dialog() -> blood_cell.Fragment {
+    let form = blood_cell.submission(
+        id: "rename-form", label: "Change name",
+        body: blood_cell.stack([
+            blood_cell.text_entry(
+                id: "draft", name: "draft", label: "Project name",
+                value: "Field notes", required: true, autofocus: true,
+                min_length: 3, note: "Use at least three characters."
+            ),
+            blood_cell.action(label: "Save name", kind: .Submit)
+        ])
+    )
+    blood_cell.group([
+        blood_cell.row([
+            blood_cell.words("Field notes", .Title),
+            blood_cell.modal_opener(target: "rename", label: "Rename project")
+        ]),
+        blood_cell.modal(id: "rename", title: "Rename project", body: form)
+    ])
+}
+
+priv fn sample_metric() -> blood_cell.Fragment {
+    blood_cell.stack([
+        blood_cell.row([
+            blood_cell.metric("€1,180.00", .Title),
+            blood_cell.text("Pocket edition")
+        ]),
+        blood_cell.row([
+            blood_cell.metric("€1,865.00", .Title),
+            blood_cell.text("Hardcover edition")
+        ])
+    ])
+}

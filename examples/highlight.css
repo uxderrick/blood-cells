@@ -1,0 +1,49 @@
+pre:has(> code.highlighted) {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  overflow: auto;
+  overscroll-behavior-inline: contain;
+  white-space: pre;
+  overflow-wrap: normal;
+  word-break: normal;
+  direction: ltr;
+  text-align: left;
+  tab-size: 4;
+}
+
+code.highlighted {
+  display: block;
+  inline-size: max-content;
+  min-inline-size: 100%;
+  counter-reset: line;
+  color: light-dark(#30323a, #e6e5e2);
+  line-height: 1.65;
+  font-variant-numeric: tabular-nums;
+  font-variant-ligatures: none;
+}
+
+.highlighted .code-number {
+  display: inline-block;
+  counter-increment: line;
+  inline-size: 2ch;
+  margin-inline-end: 2.25ch;
+  color: light-dark(#70747c, #979b9f);
+  text-align: right;
+  user-select: none;
+}
+.highlighted:has(> .code-number:nth-child(100 of .code-number)) .code-number { inline-size: 3ch }
+.highlighted .code-number::before { content: counter(line) }
+
+.highlighted [data-code=keyword] { color: var(--cell-error) }
+.highlighted [data-code=function] { color: var(--cell-notice) }
+.highlighted [data-code=string] { color: light-dark(#124e88, #99ccff) }
+.highlighted [data-code=type], .highlighted [data-code=escape] { color: light-dark(#754090, #dbadf1) }
+.highlighted [data-code=value] { color: var(--cell-confirm) }
+.highlighted [data-code=operator] { color: light-dark(#a63847, #ff9aab) }
+.highlighted [data-code=comment] { color: var(--cell-supporting-text) }
+
+@media (prefers-contrast: more) {
+  code.highlighted, .highlighted [data-code], .highlighted .code-number { color: var(--cell-text) }
+  .highlighted :is([data-code=keyword], [data-code=function]) { font-weight: 500 }
+  .highlighted [data-code=comment] { font-style: italic }
+}

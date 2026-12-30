@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 48" fill="#ea4c19">
+  <title>Blood Cell</title>
+  <style>
+    svg { fill: oklch(63.2% 0.202 36.5) }
+    @media (color-gamut: p3) {
+      @supports (color: color(display-p3 1 0 0)) {
+        svg { fill: color(display-p3 0.8678 0.3179 0.1334) }
+      }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      g {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: pulse 2.1s cubic-bezier(.44,0,.24,1) var(--delay, 0s) 2;
+      }
+      @keyframes pulse {
+        0%, 62%, 100% { transform: scale(1) }
+        15% { transform: scale(.79,.86) }
+        31% { transform: scale(1.06,1.02) }
+        45% { transform: scale(.97) }
+      }
+    }
+  </style>
+  <g><ellipse cx="13" cy="14" rx="8.7" ry="14.3" transform="rotate(-39 13 14)"/></g>
+  <g style="--delay:.09s"><ellipse cx="31.6" cy="13" rx="5.2" ry="9.5" transform="rotate(8 31.6 13)"/></g>
+  <g style="--delay:.18s"><ellipse cx="39.1" cy="26.2" rx="2.96" ry="5.45" transform="rotate(23 39.1 26.2)"/></g>
+  <g style="--delay:.27s"><ellipse cx="33.2" cy="37" rx="2.8" ry="4.65" transform="rotate(36 33.2 37)"/></g>
+  <g style="--delay:.36s"><ellipse cx="23" cy="42.3" rx="3.7" ry="5.55" transform="rotate(60 23 42.3)"/></g>
+  <g style="--delay:.45s"><ellipse cx="11" cy="33.9" rx="10" ry="7.1" transform="rotate(-8 11 33.9)"/></g>
+  <g style="--delay:.54s"><ellipse cx="27.5" cy="29.5" rx="4.85" ry="5.9" transform="rotate(26 27.5 29.5)"/></g>
+</svg>

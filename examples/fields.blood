@@ -1,0 +1,121 @@
+namespace specimen
+
+priv fn field_pages() -> Vec<Page> {
+    [
+        Page {
+            id: "date_picker", title: "Date picker",
+            intro: "Choose a calendar day using the browser’s date control.",
+            caption: "Book a studio visit", sample: sample_date_picker(),
+            tip: "The browser displays dates in the reader’s format. The form sends the year, month and day as YYYY-MM-DD.",
+            options: [
+                "value|The day shown initially and restored on reset.",
+                "min|The earliest valid day.",
+                "max|The latest valid day.",
+                "step|The number of days between valid dates. Defaults to one."
+            ]
+        },
+        Page {
+            id: "number_field", title: "Number field",
+            intro: "Enter a quantity or adjust it in regular steps.",
+            caption: "Set a print run", sample: sample_number_field(),
+            tip: "Use a text input for codes and identifiers that need to keep their leading zeros.",
+            options: [
+                "value|The starting quantity.",
+                "min|The lowest allowed value.",
+                "max|The highest allowed value.",
+                "step|The interval between valid values. Use any to allow any fraction."
+            ]
+        },
+        Page {
+            id: "input_group", title: "Input group",
+            intro: "Show fixed text beside the part someone can edit.",
+            caption: "Choose a portfolio address", sample: sample_input_group(),
+            tip: "Only the editable text is submitted. Include important units in the label so everyone can hear them.",
+            options: [
+                "prefix|Text before the editable value.",
+                "suffix|Text after the editable value.",
+                "value|The part someone can change."
+            ]
+        },
+        Page {
+            id: "field_group", title: "Field group",
+            intro: "Give several related fields a shared heading.",
+            caption: "Plan an exhibition", sample: sample_field_group(),
+            tip: "Use the legend for the shared question. Give each field its own short label.",
+            options: [
+                "legend|The visible name for the group.",
+                "fields|Controls in reading order.",
+                "disabled|Disables the whole group and excludes its values from submission."
+            ]
+        }
+    ]
+}
+
+priv fn field_variants(id: str) -> Vec<Variant> {
+    match id {
+        "date_picker" => [variant("date_picker_error", "Outside the booking window", sample_date_picker_error())]
+        "number_field" => [variant("number_field_fraction", "Quarter steps", sample_number_field_fraction())]
+        "input_group" => [variant("input_group_suffix", "Unit after the value", sample_input_group_suffix())]
+        "field_group" => [variant("field_group_disabled", "Disabled group", sample_field_group_disabled())]
+        _ => []
+    }
+}
+
+priv fn sample_date_picker() -> blood_cell.Fragment {
+    blood_cell.date_picker(
+        id: "visit-day", name: "visit", label: "Visit date", required: true,
+        value: "2027-05-08", min: "2027-05-01", max: "2027-05-31", step: "7",
+        note: "The studio opens on Saturdays in May."
+    )
+}
+
+priv fn sample_date_picker_error() -> blood_cell.Fragment {
+    blood_cell.date_picker(
+        id: "visit-early", name: "visit", label: "Visit date",
+        value: "2027-04-30", min: "2027-05-01",
+        error: "Choose 1 May 2027 or later."
+    )
+}
+
+priv fn sample_number_field() -> blood_cell.Fragment {
+    blood_cell.number_field(
+        id: "print-copies", name: "copies", label: "Copies",
+        value: "100", min: "25", max: "500", step: "25",
+        note: "Order in packs of 25, up to 500 copies."
+    )
+}
+
+priv fn sample_number_field_fraction() -> blood_cell.Fragment {
+    blood_cell.number_field(
+        id: "fabric-length", name: "length", label: "Fabric length in metres",
+        value: "1.75", min: "0.25", step: "0.25"
+    )
+}
+
+priv fn sample_input_group() -> blood_cell.Fragment {
+    blood_cell.text_entry(
+        id: "portfolio-path", name: "path", label: "Portfolio address",
+        prefix: "work /", value: "printmaking"
+    )
+}
+
+priv fn sample_input_group_suffix() -> blood_cell.Fragment {
+    blood_cell.text_entry(
+        id: "poster-width", name: "width", label: "Width in centimetres",
+        value: "42", suffix: "cm", input_mode: "decimal"
+    )
+}
+
+priv fn sample_field_group() -> blood_cell.Fragment {
+    blood_cell.field_group("Exhibition dates", [
+        blood_cell.date_picker(id: "show-opens", name: "opens", label: "Opening day"),
+        blood_cell.date_picker(id: "show-closes", name: "closes", label: "Closing day")
+    ])
+}
+
+priv fn sample_field_group_disabled() -> blood_cell.Fragment {
+    blood_cell.field_group("Confirmed order", [
+        blood_cell.text_entry(id: "order-stock", name: "paper", label: "Paper", value: "Cream"),
+        blood_cell.number_field(id: "order-count", name: "count", label: "Copies", value: "250")
+    ], true)
+}

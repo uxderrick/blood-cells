@@ -1,0 +1,124 @@
+namespace specimen
+
+priv fn feedback_pages() -> Vec<Page> {
+    [
+        Page {
+            id: "accordion", title: "Accordion",
+            intro: "Let readers browse related sections by title.",
+            caption: "Plan a studio visit", sample: sample_accordion(),
+            tip: "Use Tab to reach a title and Enter or Space to open it. Open another section to close the first.",
+            options: [
+                "id|Give the accordion a unique id so its sections stay independent of other groups.",
+                "label|Name the group for assistive technology.",
+                "items|Provide a label and a body for each section.",
+                "open|Expand an item at first. In single mode the first available open item wins.",
+                "multiple|Allow several sections to stay open. Defaults to false."
+            ]
+        },
+        Page {
+            id: "alert", title: "Alert",
+            intro: "Explain a change and what someone can do next.",
+            caption: "A change of entrance", sample: sample_alert(),
+            tip: "Leave announcements off for static guidance. Use Status for routine updates and Alert for urgent changes.",
+            options: [
+                "title|State the main point in a few words.",
+                "text|Add details or a next step. Leave empty for a title alone.",
+                "intent|Choose Neutral, Notice, Confirm, Caution or Error. Defaults to Notice.",
+                "announce|Choose Off, Status or Alert. Defaults to Off.",
+                "actions|Place controls after the message, outside the announcement."
+            ]
+        }
+    ]
+}
+
+priv fn feedback_variants(id: str) -> Vec<Variant> {
+    match id {
+        "accordion" => [
+            variant("accordion_compare", "Compare two spaces", sample_accordion_compare()),
+            variant("accordion_unavailable", "One unavailable section", sample_accordion_unavailable())
+        ]
+        "alert" => [
+            variant("alert_status", "Quiet confirmation", sample_alert_status()),
+            variant("alert_reset", "With a reset action", sample_alert_reset()),
+            variant("alert_urgent", "Urgent interruption", sample_alert_urgent())
+        ]
+        _ => []
+    }
+}
+
+priv fn sample_accordion() -> blood_cell.Fragment {
+    blood_cell.accordion(
+        id: "feedback-visit", label: "Studio visit",
+        items: [
+            .{ label: "Opening hours", open: true,
+               body: blood_cell.text("Tuesday to Saturday, 10 am to 6 pm. Last entry is at 5 pm.") },
+            .{ label: "Getting here",
+               body: blood_cell.text("Follow the path beside the canal to the blue gate.") },
+            .{ label: "What to bring",
+               body: blood_cell.text("Bring your booking code. We provide tools and aprons.") }
+        ]
+    )
+}
+
+priv fn sample_accordion_compare() -> blood_cell.Fragment {
+    blood_cell.accordion(
+        id: "feedback-rooms", label: "Studio spaces", multiple: true,
+        items: [
+            .{ label: "North room", open: true,
+               body: blood_cell.text("Six desks by tall windows. Best for drawing.") },
+            .{ label: "Courtyard room", open: true,
+               body: blood_cell.text("Two large worktables and a sink. Seats twelve.") }
+        ]
+    )
+}
+
+priv fn sample_accordion_unavailable() -> blood_cell.Fragment {
+    blood_cell.accordion(
+        id: "feedback-sessions", label: "Weekend sessions",
+        items: [
+            .{ label: "Morning workshop",
+               body: blood_cell.text("Make a set of small prints from a single block.") },
+            .{ label: "Afternoon workshop · Sold out",
+               body: blood_cell.text(""), disabled: true }
+        ]
+    )
+}
+
+priv fn sample_alert() -> blood_cell.Fragment {
+    blood_cell.alert(
+        title: "The front entrance is closed",
+        text: "Use the courtyard gate for all workshops this week."
+    )
+}
+
+priv fn sample_alert_status() -> blood_cell.Fragment {
+    blood_cell.alert(
+        title: "Your place is reserved", intent: .Confirm, announce: .Status
+    )
+}
+
+priv fn sample_alert_reset() -> blood_cell.Fragment {
+    let notice = blood_cell.alert(
+        title: "The group name appears on every pass", intent: .Caution,
+        text: "Check the spelling before you print.",
+        actions: [blood_cell.action(label: "Restore original name", kind: .Reset, look: .Secondary)]
+    )
+    blood_cell.submission(
+        id: "feedback-passes", label: "Visitor passes",
+        body: blood_cell.stack([
+            blood_cell.text_entry(
+                id: "feedback-group", name: "group", label: "Group name",
+                value: "Saturday drawing club"
+            ),
+            notice
+        ])
+    )
+}
+
+priv fn sample_alert_urgent() -> blood_cell.Fragment {
+    blood_cell.alert(
+        title: "Your reservation expired",
+        text: "Choose an available session to reserve a new place.",
+        intent: .Error, announce: .Alert
+    )
+}

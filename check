@@ -6,16 +6,23 @@ blood check
 blood test
 blood lint
 mkdir -p build
-blood build cell_css.main -o build/cell_css
-build/cell_css > build/blood-cell.css
+bin=$(mktemp -d "${TMPDIR:-/tmp}/blood-cell.XXXXXXXX")
+trap 'rm -f "$bin/cell_css" "$bin/components_css" "$bin/specimen"; rmdir "$bin"' EXIT
+blood build cell_css.main -o "$bin/cell_css"
+"$bin/cell_css" > build/blood-cell.css
 test -s build/blood-cell.css
 cp LICENSE build/LICENSE
 printf 'Wrote build/blood-cell.css (%s bytes)\n' "$(wc -c < build/blood-cell.css | tr -d ' ')"
-blood build cell_css.components.main -o build/components_css
-build/components_css > build/blood-cell-components.css
+blood build cell_css.components.main -o "$bin/components_css"
+"$bin/components_css" > build/blood-cell-components.css
+blood build specimen.main -o "$bin/specimen"
+cat examples/*.blood | "$bin/specimen" > build/index.html
 cp src/choices/choices.js src/pickers/pickers.js src/tabs/tabs.js src/modal/modal.js build/
 cat build/pickers.js build/tabs.js build/modal.js build/choices.js > build/blood-cell.js
-for asset in build/blood-cell-components.css build/blood-cell.js; do
+mkdir -p build/fonts
+cp examples/fonts/*.woff2 examples/fonts/OFL.txt build/fonts/
+cp examples/fonts.css examples/guide.css examples/guide.js examples/highlight.css examples/highlight.js examples/mark.svg build/
+for asset in build/blood-cell-components.css build/blood-cell.js build/index.html; do
     test -s "$asset"
     printf 'Wrote %s (%s bytes)\n' "$asset" "$(wc -c < "$asset" | tr -d ' ')"
 done

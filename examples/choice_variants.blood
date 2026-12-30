@@ -1,0 +1,69 @@
+namespace specimen
+
+priv fn choice_variants(id: str) -> Vec<Variant> {
+    match id {
+        "checkbox" => [variant("checkbox_required", "Required confirmation", sample_checkbox_required())]
+        "checkbox_group" => [variant("checkbox_group_alerts", "Independent alerts", sample_checkbox_group_alerts())]
+        "radio_group" => [variant("radio_group_quality", "One unavailable option", sample_radio_group_quality())]
+        "switch" => [variant("switch_offline", "Locked preference", sample_switch_offline())]
+        "toggle" => [variant("toggle_snap", "Pressed by default", sample_toggle_snap())]
+        "toggle_group" => [variant("toggle_group_fade", "No initial selection", sample_toggle_group_fade())]
+        _ => []
+    }
+}
+
+priv fn sample_checkbox_required() -> blood_cell.Fragment {
+    blood_cell.check(
+        id: "alt-choice-review", name: "review", label: "I reviewed the final cut",
+        required: true, error: "Confirm your review before publishing."
+    )
+}
+
+priv fn sample_checkbox_group_alerts() -> blood_cell.Fragment {
+    blood_cell.check_set(
+        id: "alt-choice-alerts", name: "alerts", legend: "Notify me about",
+        note: "Leave both unchecked to mute this recording.",
+        items: [
+            .{ label: "New comments", value: "comments", checked: true },
+            .{ label: "New versions", value: "versions", checked: true }
+        ]
+    )
+}
+
+priv fn sample_radio_group_quality() -> blood_cell.Fragment {
+    blood_cell.single_choice(
+        id: "alt-choice-quality", name: "quality", legend: "Download quality",
+        note: "The original file is still uploading.",
+        items: [
+            .{ label: "Standard", value: "standard", checked: true },
+            .{ label: "High", value: "high" },
+            .{ label: "Original", value: "original", disabled: true }
+        ]
+    )
+}
+
+priv fn sample_switch_offline() -> blood_cell.Fragment {
+    blood_cell.setting(
+        id: "alt-choice-offline", name: "offline", label: "Keep an offline copy",
+        disabled: true, note: "Free up space to download this recording."
+    )
+}
+
+priv fn sample_toggle_snap() -> blood_cell.Fragment {
+    blood_cell.press_action(
+        id: "alt-choice-snap", name: "snap", label: "Snap to markers",
+        checked: true, note: "Clip edges line up with nearby markers."
+    )
+}
+
+priv fn sample_toggle_group_fade() -> blood_cell.Fragment {
+    blood_cell.press_group(
+        id: "alt-choice-fade", name: "fade", legend: "Fade duration",
+        required: true, note: "Choose a duration before exporting.",
+        items: [
+            .{ label: "1 second", value: "1" },
+            .{ label: "3 seconds", value: "3" },
+            .{ label: "5 seconds", value: "5" }
+        ]
+    )
+}

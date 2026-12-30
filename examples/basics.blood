@@ -1,0 +1,114 @@
+namespace specimen
+
+priv fn basic_pages() -> Vec<Page> {
+    [
+        Page {
+            id: "empty_state", title: "Empty state",
+            intro: "Explain why a collection is empty and how to fill it.",
+            caption: "A new reading list", sample: sample_empty_state(),
+            tip: "Show an empty state once loading finishes. Explain a failed request separately.",
+            options: [
+                "title|Name what is missing.",
+                "description|Suggest a useful next step.",
+                "actions|Offer controls below the description. Defaults to an empty list."
+            ]
+        },
+        Page {
+            id: "item", title: "Item",
+            intro: "Pair a short description with a status or a control.",
+            caption: "A saved article", sample: sample_item(),
+            tip: "Give any control beside the title its own clear label.",
+            options: [
+                "title|Identify the subject.",
+                "description|Add a line of supporting text.",
+                "aside|Place a fragment beside the text. Omit it for a simple row."
+            ]
+        },
+        Page {
+            id: "kbd", title: "Keyboard key",
+            intro: "Show which key to press within a sentence.",
+            caption: "Close a dialog", sample: sample_kbd(),
+            tip: "Describe a shortcut only when it works. The label itself adds no keyboard behaviour.",
+            options: [
+                "key|Pass the name or symbol printed on one key.",
+                "Output|A native kbd element that sits inline with text."
+            ]
+        },
+        Page {
+            id: "progress", title: "Progress",
+            intro: "Show how much work a task has completed.",
+            caption: "Saving articles for offline reading", sample: sample_progress(),
+            tip: "Leave value out until you know the total. Zero means the task has a known starting point.",
+            options: [
+                "label|Name the task above the bar.",
+                "value|Pass a completed count with Some or omit it for unknown progress.",
+                "max|Set the total in the same units. Defaults to 100 and must be at least one."
+            ]
+        }
+    ]
+}
+
+priv fn basic_variants(id: str) -> Vec<Variant> {
+    match id {
+        "empty_state" => [variant("empty_state_help", "With a first step", sample_empty_state_help())]
+        "item" => [variant("item_setting", "With a preference", sample_item_setting())]
+        "kbd" => [variant("kbd_pair", "Two keys together", sample_kbd_pair())]
+        "progress" => [variant("progress_unknown", "Unknown total", sample_progress_unknown())]
+        _ => []
+    }
+}
+
+priv fn sample_empty_state() -> blood_cell.Fragment {
+    blood_cell.empty_state(
+        title: "No saved articles",
+        description: "Choose Save on an article to read it later."
+    )
+}
+
+priv fn sample_empty_state_help() -> blood_cell.Fragment {
+    blood_cell.empty_state(
+        title: "No bookmarks",
+        actions: [blood_cell.disclosure(
+            label: "How to add a bookmark",
+            body: blood_cell.text("Select a passage and choose Bookmark.")
+        )]
+    )
+}
+
+priv fn sample_item() -> blood_cell.Fragment {
+    blood_cell.item(
+        title: "The night garden", description: "8 min read",
+        aside: .Some(blood_cell.badge("Saved", .Confirm))
+    )
+}
+
+priv fn sample_item_setting() -> blood_cell.Fragment {
+    blood_cell.item(
+        title: "Reading list", description: "Keep a copy on this device.",
+        aside: .Some(blood_cell.setting(
+            id: "basic-offline", name: "offline", label: "Save offline"
+        ))
+    )
+}
+
+priv fn sample_kbd() -> blood_cell.Fragment {
+    blood_cell.group([
+        blood_cell.text("Press "), blood_cell.kbd("Escape"),
+        blood_cell.text(" to close the dialog.")
+    ])
+}
+
+priv fn sample_kbd_pair() -> blood_cell.Fragment {
+    blood_cell.row([
+        blood_cell.kbd("Shift"), blood_cell.text("+"), blood_cell.kbd("Tab"),
+        blood_cell.text("Move to the previous control")
+    ])
+}
+
+priv fn sample_progress() -> blood_cell.Fragment {
+    blood_cell.progress(label: "Saving articles", value: .Some(7), max: 12)
+}
+
+priv fn sample_progress_unknown() -> blood_cell.Fragment {
+    blood_cell.progress(label: "Finding articles")
+}
