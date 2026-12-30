@@ -37,13 +37,15 @@ Use `blood_cell.metric("1,408.00", .Title)` for a total. It preserves the format
 | `secondary-action` | Another available step, such as Save draft |
 | `featured-action` | A highlighted invitation, such as Start a trial |
 
+Primary actions use `oklch(63.2% 0.202 36.5)`. Displays with a P3 gamut get a richer fill. Both use dark labels.
+
 Set page colours with `--cell-page`, `--cell-text` and `--cell-supporting-text`. Pair each action fill with its text colour, such as `--cell-primary-action-text`. To change one interaction, override its role, such as `--cell-menu-item-hover` or `--cell-table-row-hover`.
 
 `blood_cell.swatch(.Field)` returns the name and both theme values. Run `blood show blood_cell.Tone` for the full set. Keep errors in words beside the field and leave the focus outline visible.
 
 ## Space and shape
 
-Use `--cell-gap` (6 px) between a label and its field, `--cell-pair` (8 px) between a choice and its label, and `--cell-pad-card` (16 px) inside a card.
+Use `--cell-gap` (6 px) between a label and its field, `--cell-pair` (8 px) between a choice and its label, `--cell-pad-field` (10 px) inside a field and `--cell-pad-card` (14 px) inside a card.
 
 | Size | Tiny | Small | Compact | Regular | Roomy | Large |
 | --- | --- | --- | --- | --- | --- | --- |

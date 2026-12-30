@@ -13,7 +13,7 @@
     header, .line, .actions { justify-content: space-between; gap: var(--cell-pair) }
     header { padding-block: 1.25rem; border-block-end: 1px solid var(--cell-divider) }
     .brand { gap: var(--cell-pair) }
-    .brand svg { color: var(--cell-featured-action); inline-size: 1.75rem }
+    .brand svg { color: var(--cell-primary-action); inline-size: 1.75rem }
     .picker { padding: var(--cell-step); border: 0; border-radius: var(--cell-radius-action); background: var(--cell-control-group) }
     .picker label { position: relative; justify-content: center; inline-size: 2.25rem; block-size: 2rem;
       border-radius: var(--cell-radius-action); color: var(--cell-supporting-text); cursor: pointer }
@@ -51,7 +51,7 @@
     .movement h2 { margin: 0 }
     .motion { display: grid; gap: var(--cell-gap); margin-block-start: var(--cell-pair) }
     .track { flex: 1; background: var(--cell-control-group); border-radius: var(--cell-radius-action) }
-    .track i { display: block; inline-size: 1.5rem; block-size: 0.75rem; background: var(--cell-featured-action);
+    .track i { display: block; inline-size: 1.5rem; block-size: 0.75rem; background: var(--cell-primary-action);
       border-radius: inherit; margin-inline-start: 0; transition: margin-inline-start var(--time) var(--cell-ease) }
     .movement:has(input:checked) .track i { margin-inline-start: calc(100% - 1.5rem) }
     .timing { inline-size: 4rem; text-align: end }
@@ -141,7 +141,7 @@
         <figure><i class="chip paper" style="background:var(--cell-control-group)"></i><figcaption>Control group</figcaption></figure>
         <figure><i class="chip" style="background:var(--cell-supporting-text)"></i><figcaption>Supporting text</figcaption></figure>
         <figure><i class="chip" style="background:var(--cell-text)"></i><figcaption>Text</figcaption></figure>
-        <figure><i class="chip" style="background:var(--cell-featured-action)"></i><figcaption>Featured action</figcaption></figure>
+        <figure><i class="chip" style="background:var(--cell-primary-action)"></i><figcaption>Primary action</figcaption></figure>
         <figure><i class="chip" style="background:var(--cell-confirm)"></i><figcaption>Confirm</figcaption></figure>
         <figure><i class="chip" style="background:var(--cell-notice)"></i><figcaption>Notice</figcaption></figure>
         <figure><i class="chip" style="background:var(--cell-error)"></i><figcaption>Error</figcaption></figure>
