@@ -1,14 +1,15 @@
 * { box-sizing: border-box }
 body, h1, h2, h3, p, pre, dl, dd, fieldset:not(.sample *) { margin: 0 }
 [hidden] { display: none !important }
-html { --bar-height: 3.25rem; --section-top: calc(var(--bar-height) + 1.5rem); scroll-padding-block-start: var(--section-top); scrollbar-gutter: stable }
+html { --bar-height: 3.25rem; --section-top: calc(var(--bar-height) + 2rem); scroll-padding-block-start: var(--section-top); scrollbar-gutter: stable }
+body { container-type: inline-size }
 a:not(.sample *) { color: inherit; text-decoration: none }
 :where(.tool, .tools button, .find input) { border: 0; background: none; font: inherit; color: inherit; padding: 0 }
 :where(.tool, .tools button) { cursor: pointer }
 .marks, .sr, .skip:not(:focus) { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden }
 .skip:focus { position: fixed; inset: .5rem auto auto .5rem; background: var(--cell-card); padding: .5rem; z-index: 4 }
-:is(.tool, .prompt, .find, #theme) svg {
-  inline-size: 1.0625rem; block-size: 1.0625rem; flex: none;
+:where(.tool, .prompt, .find, #theme) svg {
+  inline-size: 1rem; block-size: 1rem; flex: none;
   fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round
 }
 .frame { max-inline-size: 69rem; padding-inline: 1.25rem; margin-inline: auto }
@@ -31,19 +32,22 @@ a:not(.sample *) { color: inherit; text-decoration: none }
   display: grid; align-items: center; grid-template-columns: 1fr minmax(0, 19rem) 1fr;
   min-block-size: var(--bar-height); gap: .625rem
 }
-.identity { gap: .5rem; white-space: nowrap }
+.identity { gap: .5rem; white-space: nowrap; padding-inline-start: .5rem }
 #theme { grid-column: 3 }
 .brand { gap: .4rem; font-size: 1.0625rem; line-height: 1; font-weight: 500; letter-spacing: -.022em }
-.brand img { width: 1.375rem; height: 1.5rem }
+.brand .cell-mark { width: 1.375rem; height: 1.5rem }
 #theme { margin-inline-start: auto; border: 0; min-inline-size: 0; border-radius: 2rem }
 #theme label { display: grid; place-items: center; position: relative; border-radius: 2rem; width: 2rem; height: 1.75rem }
 #theme input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer }
 #theme label:has(:focus-visible) { outline: var(--cell-outline); outline-offset: 1px }
 #browse, #open-search, #contents, .find, .tools, .setup-line .copy { display: none }
+/* Reserve the toolbar before the examples are wired up. */
+.loading:not(.ready) .toolbar .tools { display: flex; visibility: hidden }
+.loading:not(.ready) .example ~ section { display: none }
 .ready .tools, .ready .find, .ready .setup-line .copy { display: flex }
 .layout {
   display: grid; align-items: start; grid-template-columns: 10.25rem minmax(0, 1fr);
-  column-gap: clamp(1.5rem, 18vw - 8.25rem, 4.5rem); padding-block-start: 2rem
+  column-gap: clamp(1.5rem, 18vw - 8.25rem, 4.5rem); padding-block-start: calc(var(--section-top) - var(--bar-height))
 }
 /* Keep the reading space at the end of a page inside the sticky grid row. */
 main { padding-block-end: 5rem }
@@ -71,9 +75,9 @@ main { padding-block-end: 5rem }
 nav p { color: var(--cell-supporting-text); font-size: .78125rem; font-weight: 500; margin: 0 0 .5rem }
 #index p { padding-inline: .5rem }
 #index div + div { margin-block-start: 1.35rem }
-nav a { display: block; width: fit-content; padding: .365rem .5rem; border-radius: .5rem; margin-block: .08rem }
+nav a { display: block; padding: .365rem .5rem; border-radius: .5rem; margin-block: .08rem }
 #index a[aria-current] { background: var(--cell-control-group); color: var(--cell-text); font-weight: 500 }
-#contents a { color: var(--cell-supporting-text); padding-inline: 0; padding-block: .28rem }
+#contents a { width: fit-content; color: var(--cell-supporting-text); padding-inline: 0; padding-block: .28rem }
 #contents a.sub { margin-inline-start: .625rem; font-size: .8125rem }
 #contents a[aria-current] { color: var(--cell-text); font-weight: 500 }
 .find {
@@ -82,14 +86,14 @@ nav a { display: block; width: fit-content; padding: .365rem .5rem; border-radiu
 }
 .find input { width: 100%; min-width: 0; outline: none; color: var(--cell-text) }
 .find input::placeholder { color: var(--cell-supporting-text); opacity: 1 }
-.find:focus-within { outline: var(--cell-outline) }
+.find:has(input:focus-visible) { outline: var(--cell-outline) }
 .find input:focus-visible { outline: none }
 .find kbd {
   display: inline-flex; gap: .16rem; align-items: center; padding-inline: .32rem; margin-inline-end: -.25rem;
   font: 500 .75rem/1 Geist, system-ui, sans-serif; height: 1.25rem; border-radius: .35rem;
   background: var(--cell-card); box-shadow: var(--cell-shadow-edge); white-space: nowrap; cursor: text
 }
-.find kbd svg { width: .875rem; height: .875rem; stroke-width: 2 }
+.find kbd svg { width: 1rem; height: 1rem; stroke-width: 2 }
 .find kbd.mac span, .find kbd:not(.mac) svg { display: none }
 .find:focus-within kbd { display: none }
 .results {
@@ -105,6 +109,11 @@ main, main > article, .example, .example-body, .sample, .stage, .setup-line pre 
 main:focus { outline: none }
 main > article + article { margin-block-start: 3.5rem }
 .ready main > article { margin-block-start: 0 }
+@media screen {
+  html:not(.ready) main > article + article {
+    content-visibility: auto; contain-intrinsic-block-size: auto 90rem
+  }
+}
 article > h1, article > section > h2, .setup-bar h2 {
   font-weight: 500; letter-spacing: -.016em; line-height: 1.14; font-size: 1.5rem
 }
@@ -117,7 +126,7 @@ section > p + p { margin-block-start: .625rem }
 section > p > a { color: var(--cell-link); text-decoration: underline; text-underline-offset: .15em }
 .example { background: var(--cell-control-group); border-radius: 1rem; margin-block-start: 1.875rem }
 .toolbar, .setup-bar { justify-content: space-between; gap: .375rem .625rem; flex-wrap: wrap }
-.toolbar { padding: .375rem .4375rem .375rem .875rem; min-height: 2.75rem }
+.toolbar { padding-block: .375rem; padding-inline: .875rem .4375rem; min-height: 2.75rem }
 .toolbar :is(h2,h3) { font-size: .875rem; font-weight: 500 }
 .tools { gap: .25rem; margin-inline-start: auto }
 .segment { background: var(--cell-field); border-radius: .625rem; padding: .15rem; color: var(--cell-supporting-text) }
@@ -146,7 +155,7 @@ section > p > a { color: var(--cell-link); text-decoration: underline; text-unde
 #typography .sample > div { justify-items: center }
 #table .sample { width: min(100%, 35rem) }
 #table .stage { padding-block: clamp(1.5rem, 3.5vw, 3rem); background: var(--cell-page) }
-@media (max-width: 28rem) {
+@container (max-width: 28rem) {
   #table .stage { padding-inline: .5rem }
   #table-example [data-cell-table] { --cell-col-pad: .3125rem }
   #table-example th[scope=row] { min-inline-size: 0 }
@@ -158,14 +167,13 @@ section > p > a { color: var(--cell-link); text-decoration: underline; text-unde
 #sizes .sample { width: min(100%, 26rem) }
 .setup-bar { margin-block-end: 1rem }
 .prompt { background: var(--cell-control-group); gap: .375rem; margin-inline-start: .125rem; min-height: 1.9375rem }
-.prompt svg { width: .9375rem }
 .setup-line { padding: .375rem; gap: .25rem; flex-wrap: wrap }
 .ready .setup-line { flex-wrap: nowrap }
 .setup-line > div { flex: 1; min-inline-size: 0 }
 .setup-line pre { padding: .5rem; white-space: pre-wrap; overflow-wrap: anywhere }
 .instruction { font-size: .8125rem; color: var(--cell-supporting-text); margin-block-start: .625rem }
 pre, code { font-size: .8125rem; line-height: 1.6; font-variant-numeric: tabular-nums }
-pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 4; padding: .875rem; direction: ltr; text-align: left }
+pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 4; padding: .875rem; direction: ltr; text-align: start }
 /* Let the live preview size both views, even when a field wraps or a panel opens. */
 .example-body { position: relative }
 .stage[inert] { visibility: hidden }
@@ -176,20 +184,27 @@ pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 4; pa
 dl > div { display: grid; grid-template-columns: minmax(6.5rem,25%) 1fr; gap: 1rem; padding-block: .7rem; border-block-end: 1px solid var(--cell-divider) }
 #feedback:not(:empty) { position: fixed; inset-block-end: 1.25rem; inset-inline-start: 50%; transform: translateX(-50%); background: var(--cell-featured-action); color: var(--cell-featured-action-text); padding: .5rem .875rem; border-radius: .875rem; z-index: 5 }
 @media (hover: hover) {
-  #index a:hover, .tool:hover, .prompt:hover { color: var(--cell-text); background: var(--cell-action-hover) }
+  .find:hover { background: var(--cell-field-hover) }
+  .brand:hover, .skip:hover { color: var(--cell-supporting-text) }
+  section > p > a:hover { color: var(--cell-text); text-decoration-thickness: 2px }
+  #theme label:has(input:hover:not(:checked)) { color: var(--cell-text) }
+  #index a:hover, .tool:enabled:hover, .prompt:hover { color: var(--cell-text); background: var(--cell-action-hover) }
   #contents a:hover, .segment button:hover { color: var(--cell-text) }
 }
-@media (min-width: 59rem) {
-  .ready .layout { grid-template-columns: 10rem minmax(0,1fr) 8rem }
+@container (min-width: 59rem) {
+  :is(.loading, .ready) .layout { grid-template-columns: 10rem minmax(0,1fr) 8rem }
   .ready #contents { display: block }
 }
-@media (max-width: 45rem) {
+@container (max-width: 45rem) {
   .frame { padding-inline: 1rem }
   .layout { grid-template-columns: minmax(0,1fr); padding-block: 1.25rem 4rem; gap: 1rem }
-  .ready #browse { display: flex; margin-inline-start: -.5rem }
+  .identity { padding-inline-start: 0 }
+  #browse svg { width: 1.25rem; height: 1.25rem }
+  .loading:not(.ready) #browse { visibility: hidden }
+  :is(.loading, .ready) #browse { display: flex; margin-inline-start: -.5rem }
   main { padding-block-end: 0 }
   #index { position: static; max-block-size: 64dvh; margin-block-end: 1rem }
-  .ready #index:not(.open) { display: none }
+  :is(.loading, .ready) #index:not(.open) { display: none }
   .ready #index.open {
     position: fixed; inset: var(--bar-height) 1rem auto; z-index: 3; margin: 0; padding: .875rem;
     background: var(--cell-menu); box-shadow: var(--cell-shadow-menu); border-radius: var(--cell-radius-menu)
@@ -218,7 +233,7 @@ dl > div { display: grid; grid-template-columns: minmax(6.5rem,25%) 1fr; gap: 1r
   .setup-bar h2 { font-size: 1.3125rem }
   #sizes .sample > div { grid-template-columns: repeat(2, minmax(0,1fr)) }
 }
-@media (max-width: 22rem) {
+@container (max-width: 22rem) {
   #table-example [data-cell-avatar] { inline-size: 1.25rem; block-size: 1.25rem }
   #table-example [data-cell-row] { gap: .375rem }
   #table-example [data-cell-table] { --cell-col-pad: .25rem }
@@ -226,10 +241,18 @@ dl > div { display: grid; grid-template-columns: minmax(6.5rem,25%) 1fr; gap: 1r
   .brand { font-size: 1rem }
   #theme label { width: 1.75rem }
 }
-@media (max-width: 18rem) {
+@container (max-width: 18rem) {
   .brand span { display: none }
+  .frame { padding-inline: .5rem }
+  .mast .tool, .ready #open-search, #theme label { width: min(1.75rem, 12vw) }
+  .mast svg, .brand .cell-mark, #open-search svg { width: min(1rem, 9vw) }
+  .tools { flex-wrap: wrap }
+  .stage { padding-inline: .375rem }
+  .toolbar { padding-inline: .375rem }
+  #sizes .sample > div, dl > div { grid-template-columns: minmax(0, 1fr) }
+  dl > div { gap: .25rem }
 }
-@media (max-width: 24rem) {
+@container (max-width: 24rem) {
   .toolbar :is(h2,h3) { width: 100% }
   .toolbar .tools { width: 100% }
   .toolbar .segment { margin-inline-end: auto }
@@ -275,7 +298,7 @@ main > article { scroll-margin-block-start: .5rem }
 }
 [data-scale=compact] .measures b[data-regular]::before { content: attr(data-compact) }
 [data-scale=regular] .measures b[data-regular]::before { content: attr(data-regular) }
-@media (max-width: 34rem) {
+@container (max-width: 34rem) {
   .type-tools { flex-wrap: wrap; justify-content: flex-end }
   .type-tools input { flex-basis: 100%; font-size: 1rem }
   .measures { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem }

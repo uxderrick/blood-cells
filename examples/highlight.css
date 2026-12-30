@@ -7,7 +7,7 @@ pre:has(> code.highlighted) {
   overflow-wrap: normal;
   word-break: normal;
   direction: ltr;
-  text-align: left;
+  text-align: start;
   tab-size: 4;
 }
 
@@ -28,7 +28,7 @@ code.highlighted {
   inline-size: 2ch;
   margin-inline-end: 2.25ch;
   color: light-dark(#70747c, #979b9f);
-  text-align: right;
+  text-align: end;
   user-select: none;
 }
 .highlighted:has(> .code-number:nth-child(100 of .code-number)) .code-number { inline-size: 3ch }
