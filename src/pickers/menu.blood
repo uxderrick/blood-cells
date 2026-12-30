@@ -27,7 +27,7 @@ pub fn action_menu(options: ActionMenu) -> Fragment {
     let id = escape(options.id)
     let label = escape(options.label)
     let size = attr("data-cell-size", geometry(options.size).name)
-    let out = "<div data-cell-menu$size><button type=\"button\" data-cell-trigger data-cell-type=\"label\" data-cell-layer=\"lift\""
+    let out = "<div data-cell-menu$size><button type=\"button\" data-cell-trigger data-cell-type=\"label\" data-cell-layer=\"secondary-action\""
     out.push(" id=\"$id\" popovertarget=\"$id-actions\"")
     out.push(flag("disabled", options.disabled || options.items.is_empty()))
     out.push(">$label</button>")

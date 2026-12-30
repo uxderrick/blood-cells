@@ -3,9 +3,9 @@ namespace blood_cell
 /// Choose a colour by its job. A fill and its label always travel together.
 @derive(Copy, Eq)
 pub enum Tone {
-    Canvas, Surface, Well, Rule, Ink, Quiet,
-    Solid, OnSolid, Accent, OnAccent, Link,
-    Entry, EntryHover, Lift, LiftHover, Wash, Veil,
+    Page, Card, ControlGroup, Divider, Text, SupportingText,
+    PrimaryAction, PrimaryActionText, FeaturedAction, FeaturedActionText, Link,
+    Field, FieldHover, SecondaryAction, SecondaryActionHover, MenuItemHover, ModalBackdrop,
     Focus, Error, Notice, Confirm, Caution
 }
 
@@ -23,25 +23,25 @@ priv fn pair(move name: str, move light: str, move dark: str) -> Swatch {
 /// Read a role for rendering outside the stylesheet, such as a theme preview.
 pub fn swatch(tone: Tone) -> Swatch {
     match tone {
-        .Canvas => pair("canvas", "oklch(0.988 0.003 106.5)", "oklch(0.153 0.006 107.1)")
-        .Surface => pair("surface", "white", "oklch(0.228 0.013 107.4)")
-        .Well => pair("well", "oklch(0.966 0.005 106.5)", "oklch(0.19 0.009 107.2)")
-        .Rule => pair("rule", "oklch(0.93 0.007 106.5)", "oklch(1 0 0 / 10%)")
-        .Ink => pair("ink", "oklch(0.153 0.006 107.1)", "oklch(0.988 0.003 106.5)")
-        .Quiet => pair("quiet", "oklch(0.5 0.031 107.3)", "oklch(0.737 0.021 106.9)")
-        .Solid => pair("solid", "oklch(0.145 0 0)", "oklch(0.93 0.007 106.5)")
-        .OnSolid => pair("on-solid", "oklch(0.988 0.003 106.5)", "oklch(0.228 0.013 107.4)")
-        .Accent => pair("accent", "oklch(0.756 0.142 79.5)", "oklch(0.756 0.142 79.5)")
-        .OnAccent => pair("on-accent", "oklch(0.145 0 0)", "oklch(0.145 0 0)")
+        .Page => pair("page", "oklch(0.988 0.003 106.5)", "oklch(0.153 0.006 107.1)")
+        .Card => pair("card", "white", "oklch(0.228 0.013 107.4)")
+        .ControlGroup => pair("control-group", "oklch(0.966 0.005 106.5)", "oklch(0.19 0.009 107.2)")
+        .Divider => pair("divider", "oklch(0.93 0.007 106.5)", "oklch(1 0 0 / 10%)")
+        .Text => pair("text", "oklch(0.153 0.006 107.1)", "oklch(0.988 0.003 106.5)")
+        .SupportingText => pair("supporting-text", "oklch(0.5 0.031 107.3)", "oklch(0.737 0.021 106.9)")
+        .PrimaryAction => pair("primary-action", "oklch(0.145 0 0)", "oklch(0.93 0.007 106.5)")
+        .PrimaryActionText => pair("primary-action-text", "oklch(0.988 0.003 106.5)", "oklch(0.228 0.013 107.4)")
+        .FeaturedAction => pair("featured-action", "oklch(0.756 0.142 79.5)", "oklch(0.756 0.142 79.5)")
+        .FeaturedActionText => pair("featured-action-text", "oklch(0.145 0 0)", "oklch(0.145 0 0)")
         .Link => pair("link", "oklch(0.47 0.094 70.2)", "oklch(0.862 0.121 79.5)")
 
-        // Translucent fills sit directly on a canvas, a well or a surface.
-        .Entry => pair("entry", "oklch(0.153 0.006 107.1 / 5%)", "oklch(0.988 0.003 106.5 / 8.5%)")
-        .EntryHover => pair("entry-hover", "oklch(0.153 0.006 107.1 / 8%)", "oklch(0.988 0.003 106.5 / 12%)")
-        .Lift => pair("lift", "white", "oklch(0.988 0.003 106.5 / 12%)")
-        .LiftHover => pair("lift-hover", "oklch(0.954 0.0003 107.1)", "oklch(0.988 0.003 106.5 / 16%)")
-        .Wash => pair("wash", "oklch(0.153 0.006 107.1 / 5%)", "oklch(0.988 0.003 106.5 / 8%)")
-        .Veil => pair("veil", "oklch(0 0 0 / 16%)", "oklch(0 0 0 / 72%)")
+        // Place translucent fills directly on the page, a card or a control group.
+        .Field => pair("field", "oklch(0.153 0.006 107.1 / 5%)", "oklch(0.988 0.003 106.5 / 8.5%)")
+        .FieldHover => pair("field-hover", "oklch(0.153 0.006 107.1 / 8%)", "oklch(0.988 0.003 106.5 / 12%)")
+        .SecondaryAction => pair("secondary-action", "white", "oklch(0.988 0.003 106.5 / 12%)")
+        .SecondaryActionHover => pair("secondary-action-hover", "oklch(0.954 0.0003 107.1)", "oklch(0.988 0.003 106.5 / 16%)")
+        .MenuItemHover => pair("menu-item-hover", "oklch(0.153 0.006 107.1 / 5%)", "oklch(0.988 0.003 106.5 / 8%)")
+        .ModalBackdrop => pair("modal-backdrop", "oklch(0 0 0 / 16%)", "oklch(0 0 0 / 72%)")
 
         .Focus => pair("focus", "oklch(0.602 0.122 74.7)", "oklch(0.81 0.138 79.5)")
         .Error => pair("error", "oklch(0.493 0.192 25.1)", "oklch(0.78 0.128 22.1)")
@@ -53,9 +53,9 @@ pub fn swatch(tone: Tone) -> Swatch {
 
 priv fn tones() -> Vec<Tone> {
     [
-        .Canvas, .Surface, .Well, .Rule, .Ink, .Quiet,
-        .Solid, .OnSolid, .Accent, .OnAccent, .Link,
-        .Entry, .EntryHover, .Lift, .LiftHover, .Wash, .Veil,
+        .Page, .Card, .ControlGroup, .Divider, .Text, .SupportingText,
+        .PrimaryAction, .PrimaryActionText, .FeaturedAction, .FeaturedActionText, .Link,
+        .Field, .FieldHover, .SecondaryAction, .SecondaryActionHover, .MenuItemHover, .ModalBackdrop,
         .Focus, .Error, .Notice, .Confirm, .Caution
     ]
 }

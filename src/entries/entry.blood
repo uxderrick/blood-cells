@@ -80,11 +80,11 @@ pub fn text_entry(options: TextEntry) -> Fragment {
     let framed = !options.prefix.is_empty() || !options.suffix.is_empty()
     let control = ""
     if framed {
-        control.push("<label data-cell-frame data-cell-layer=\"entry\"$sized>")
+        control.push("<label data-cell-frame data-cell-layer=\"field\"$sized>")
         control.push(entry_edge(options.prefix))
     }
     control.push("<input data-cell-entry type=\"$kind\"")
-    if !framed { control.push(" data-cell-layer=\"entry\"$sized") }
+    if !framed { control.push(" data-cell-layer=\"field\"$sized") }
     control.push(field_attrs(options.id, options.name, options.required && !options.read_only, options.disabled, options.note, options.error))
     control.push(flag("readonly", options.read_only))
     control.push(flag("autofocus", options.autofocus && !options.disabled))
@@ -106,7 +106,7 @@ pub fn text_entry(options: TextEntry) -> Fragment {
 /// Render the initial draft as text so the browser can restore it on reset.
 pub fn multiline(options: Multiline) -> Fragment {
     let rows = if options.rows == 0 { 4 } else { options.rows }
-    let control = "<textarea data-cell-entry data-cell-layer=\"entry\" rows=\"$rows\""
+    let control = "<textarea data-cell-entry data-cell-layer=\"field\" rows=\"$rows\""
     control.push(attr("data-cell-size", geometry(options.size).name))
     control.push(field_attrs(options.id, options.name, options.required && !options.read_only, options.disabled, options.note, options.error))
     control.push(flag("readonly", options.read_only))

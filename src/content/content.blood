@@ -6,7 +6,13 @@ pub fn words(value: str, role: TypeRole) -> Fragment {
     fragment("<span data-cell-type=\"$name\">${escape(value)}</span>")
 }
 
-/// A label that describes a state in words as well as colour.
+/// Preserve the caller's formatting and give each digit equal width.
+pub fn metric(value: str, role: TypeRole = .Body) -> Fragment {
+    let name = type_style(role, .Compact).name
+    fragment("<span data-cell-metric data-cell-type=\"$name\">${escape(value)}</span>")
+}
+
+/// A short status with a colour cue.
 @derive(Copy, Eq)
 pub enum BadgeTone { Neutral, Notice, Confirm, Caution, Error }
 
@@ -40,7 +46,7 @@ pub fn row(parts: Vec<Fragment>) -> Fragment {
 @derive(Copy, Eq)
 pub enum Heading { Two, Three, Four, Five, Six }
 
-/// A surface for one subject. The header and footer disappear when empty.
+/// Group content about one subject. The header and footer disappear when empty.
 pub struct Card {
     pub body: Fragment
     pub title: str = ""
@@ -52,7 +58,7 @@ pub struct Card {
 }
 
 pub fn card(options: Card) -> Fragment {
-    let out = "<div data-cell-card data-cell-layer=\"surface\""
+    let out = "<div data-cell-card data-cell-layer=\"card\""
     out.push(flag("data-cell-compact", options.compact))
     out.push(">")
     if !options.title.is_empty() || !options.description.is_empty() || options.aside.is_some() {

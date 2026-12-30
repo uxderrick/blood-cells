@@ -5,7 +5,7 @@ priv fn tab_styles() -> str {
     [data-cell] [data-cell-tabs] {
       display: flex;
       flex-direction: column;
-      gap: var(--cell-pad-surface);
+      gap: var(--cell-pad-card);
       min-inline-size: 0;
     }
     [data-cell] [data-cell-tab-strip] {
@@ -16,7 +16,7 @@ priv fn tab_styles() -> str {
       padding: var(--cell-step);
       gap: var(--cell-step);
       border-radius: var(--cell-radius-regular);
-      background-color: var(--cell-well);
+      background-color: var(--cell-control-group);
       overflow-x: auto;
       scrollbar-width: thin;
     }
@@ -29,21 +29,21 @@ priv fn tab_styles() -> str {
       max-inline-size: 100%;
       min-block-size: var(--cell-height-compact);
       border-radius: calc(var(--cell-radius-regular) - var(--cell-step));
-      padding-inline: var(--cell-pad-entry);
-      color: var(--cell-quiet);
+      padding-inline: var(--cell-pad-field);
+      color: var(--cell-supporting-text);
       cursor: pointer;
       overflow-wrap: anywhere;
       transition: color var(--cell-respond) var(--cell-ease), background-color var(--cell-respond) var(--cell-ease);
     }
     [data-cell] [data-cell-tab][role=tab] { text-decoration: none; user-select: none; }
     [data-cell] [data-cell-tab][aria-selected=true] {
-      background-color: var(--cell-lift);
-      box-shadow: var(--cell-shadow-lift);
-      color: var(--cell-ink);
+      background-color: var(--cell-active-tab);
+      box-shadow: var(--cell-shadow-button);
+      color: var(--cell-text);
     }
     [data-cell] [data-cell-tab][aria-disabled=true] { opacity: 0.55; cursor: not-allowed; }
     [data-cell] [data-cell-tab]:focus-visible { outline-offset: -2px; }
-    [data-cell] [data-cell-tab-panel] { min-inline-size: 0; scroll-margin-block-start: var(--cell-pad-surface); }
+    [data-cell] [data-cell-tab-panel] { min-inline-size: 0; scroll-margin-block-start: var(--cell-pad-card); }
     [data-cell] [data-cell-tab-heading] { margin: 0 0 var(--cell-pair); }
     [data-cell] [data-cell-tab-vertical]:has(> [role=tablist]) {
       flex-direction: row;
@@ -54,7 +54,7 @@ priv fn tab_styles() -> str {
     [data-cell] [data-cell-tab-vertical] > [data-cell-tab-strip] > [data-cell-tab] { justify-content: flex-start; }
     [data-cell] [data-cell-tab-vertical] > [role=tabpanel] { flex: 1 1 16rem; }
     @media (hover: hover) {
-      [data-cell] [data-cell-tab]:not([aria-disabled]):hover { color: var(--cell-ink); }
+      [data-cell] [data-cell-tab]:not([aria-disabled]):hover { color: var(--cell-text); }
     }
     @media (pointer: coarse), (width < 48rem) {
       [data-cell] [data-cell-tab] { min-block-size: calc(var(--cell-height-roomy) + var(--cell-step)); }

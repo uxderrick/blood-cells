@@ -1,5 +1,10 @@
 namespace blood_cell
 
+test "metrics keep exact formatting and accept a type role" {
+    assert metric("1,408.00").html() == "<span data-cell-metric data-cell-type=\"body\">1,408.00</span>"
+    assert metric("< 0.1%", .Title).html() == "<span data-cell-metric data-cell-type=\"title\">&lt; 0.1%</span>"
+}
+
 test "a card can omit its header or compose a heading, status and footer" {
     let plain = card(body: text("Read <this>")).html()
     assert plain.contains("Read &lt;this&gt;")

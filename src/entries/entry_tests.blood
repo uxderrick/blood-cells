@@ -25,7 +25,7 @@ test "entry edges frame one native value and cannot add markup" {
     }).html()
     assert html.contains("data-cell-size=\"compact\"")
     assert html.contains("data-cell-frame")
-    assert html.split("data-cell-layer=\"entry\"").len() == 2
+    assert html.split("data-cell-layer=\"field\"").len() == 2
     assert html.contains("&lt;home&gt;</span><input")
     assert html.contains("&amp; more</span>")
     assert html.contains("value=\"work\"")

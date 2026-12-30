@@ -8,39 +8,40 @@ priv fn modal_styles() -> str {
       justify-content: center;
       min-block-size: var(--cell-height-regular);
       max-inline-size: 100%;
-      padding-inline: var(--cell-pad-surface);
+      padding-inline: var(--cell-pad-card);
       text-decoration: none;
       cursor: pointer;
     }
     [data-cell] [data-cell-modal] {
       position: static;
-      margin-block: var(--cell-pad-surface);
+      background-color: var(--cell-dialog);
+      margin-block: var(--cell-pad-card);
       inline-size: min(25rem, 100%);
-      padding: var(--cell-pad-surface);
-      color: var(--cell-ink);
+      padding: var(--cell-pad-card);
+      color: var(--cell-text);
       overflow-wrap: anywhere;
-      scroll-margin-block: var(--cell-pad-surface);
+      scroll-margin-block: var(--cell-pad-card);
     }
     [data-cell] [data-cell-modal][open]:not(:target, :modal) { display: none; }
     [data-cell] [data-cell-modal]:modal {
       position: fixed;
       margin: auto;
-      max-inline-size: calc(100% - 2 * var(--cell-pad-surface));
-      max-block-size: calc(100dvh - 2 * var(--cell-pad-surface));
+      max-inline-size: calc(100% - 2 * var(--cell-pad-card));
+      max-block-size: calc(100dvh - 2 * var(--cell-pad-card));
       overflow: auto;
       overscroll-behavior: contain;
       box-shadow: var(--cell-shadow-dialog);
     }
-    [data-cell] [data-cell-modal]::backdrop { background: var(--cell-veil); }
+    [data-cell] [data-cell-modal]::backdrop { background: var(--cell-modal-backdrop); }
     [data-cell] [data-cell-modal] > header {
       display: grid;
       gap: var(--cell-step);
       align-items: center;
       grid-template-columns: minmax(0, 1fr) auto;
-      margin-block-end: var(--cell-pad-surface);
+      margin-block-end: var(--cell-pad-card);
     }
     [data-cell] [data-cell-modal] > header > :is(h2, p) { margin: 0; }
-    [data-cell] [data-cell-modal] > header > p { grid-column: 1 / -1; color: var(--cell-quiet); }
+    [data-cell] [data-cell-modal] > header > p { grid-column: 1 / -1; color: var(--cell-supporting-text); }
     [data-cell] [data-cell-modal-close] {
       position: relative;
       display: grid;
@@ -56,7 +57,7 @@ priv fn modal_styles() -> str {
       font: inherit;
       font-size: 1.25rem;
       line-height: 1;
-      color: var(--cell-quiet);
+      color: var(--cell-supporting-text);
       background: transparent;
       text-decoration: none;
       cursor: pointer;
@@ -70,7 +71,7 @@ priv fn modal_styles() -> str {
       }
     }
     @media (hover: hover) {
-      [data-cell] [data-cell-modal-close]:hover { color: var(--cell-ink); background: var(--cell-wash); }
+      [data-cell] [data-cell-modal-close]:hover { color: var(--cell-text); background: var(--cell-action-hover); }
     }
     @media (forced-colors: active), (prefers-contrast: more) {
       [data-cell] [data-cell-modal]:modal { box-shadow: none; }

@@ -4,9 +4,9 @@ namespace blood_cell
 @derive(Copy, Eq)
 pub enum ActionKind { Button, Submit, Reset }
 
-/// The main command is solid. Reserve the destructive fill for loss of data.
+/// Use Primary for the next step and Destructive for actions that discard data.
 @derive(Copy, Eq)
-pub enum ActionLook { Solid, Lift, Accent, Tinted, Quiet, Destructive }
+pub enum ActionLook { Primary, Secondary, Featured, Suggested, Text, Destructive }
 
 /// A small built-in mark. The arrow follows the direction of the text.
 @derive(Copy, Eq)
@@ -17,7 +17,7 @@ pub enum ActionGlyph { None, Plus, Close, Check, Arrow }
 pub struct Action {
     pub label: str
     pub kind: ActionKind = .Button
-    pub look: ActionLook = .Solid
+    pub look: ActionLook = .Primary
     pub size: ControlSize = .Regular
     pub glyph: ActionGlyph = .None
     pub icon_only: bool = false
@@ -57,12 +57,12 @@ pub fn action(options: Action) -> Fragment {
         .Reset => "reset"
     }
     let layer = match options.look {
-        .Solid => "solid"
-        .Lift => "lift"
-        .Accent => "accent"
-        .Tinted => "tinted"
-        .Quiet => "quiet"
-        .Destructive => "destructive"
+        .Primary => "primary-action"
+        .Secondary => "secondary-action"
+        .Featured => "featured-action"
+        .Suggested => "suggested-action"
+        .Text => "text-action"
+        .Destructive => "destructive-action"
     }
     let text = match options.size {
         .Tiny => "key"

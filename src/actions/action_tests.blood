@@ -4,7 +4,7 @@ test "an ordinary action is a button even inside a form" {
     let html = action(Action { label: "Save & close <all>" }).html()
     assert html.starts_with("<button ")
     assert html.contains("type=\"button\"")
-    assert html.contains("data-cell-layer=\"solid\"")
+    assert html.contains("data-cell-layer=\"primary-action\"")
     assert html.contains("data-cell-size=\"regular\"")
     assert html.contains("<span>Save &amp; close &lt;all&gt;</span>")
     assert !html.contains(" disabled")
@@ -15,14 +15,14 @@ test "an ordinary action is a button even inside a form" {
 test "submitters preserve explicit empty and escaped values" {
     let save = action(Action {
         label: "Save", kind: .Submit, name: "intent", value: "draft\" & final",
-        form: "details", id: "save", look: .Accent, size: .Large
+        form: "details", id: "save", look: .Featured, size: .Large
     }).html()
     assert save.contains("type=\"submit\"")
     assert save.contains("name=\"intent\"")
     assert save.contains("value=\"draft&quot; &amp; final\"")
     assert save.contains("form=\"details\"")
     assert save.contains("id=\"save\"")
-    assert save.contains("data-cell-layer=\"accent\"")
+    assert save.contains("data-cell-layer=\"featured-action\"")
     assert save.contains("data-cell-size=\"large\"")
     let clear = action(Action { label: "Clear", kind: .Submit, name: "intent" }).html()
     assert clear.contains("value=\"\"")
@@ -36,12 +36,12 @@ test "busy actions keep the label and glyph in the layout" {
     assert busy.contains("<span>Add</span>")
     let disabled = action(Action { label: "Discard", disabled: true, look: .Destructive }).html()
     assert disabled.contains(" disabled")
-    assert disabled.contains("data-cell-layer=\"destructive\"")
+    assert disabled.contains("data-cell-layer=\"destructive-action\"")
     assert !disabled.contains("aria-busy")
 }
 
 test "a glyph alone keeps its name and a missing glyph restores visible text" {
-    let close = action(Action { label: "Close \"details\"", glyph: .Close, icon_only: true, look: .Quiet }).html()
+    let close = action(Action { label: "Close \"details\"", glyph: .Close, icon_only: true, look: .Text }).html()
     assert close.contains("aria-label=\"Close &quot;details&quot;\"")
     assert close.contains("aria-hidden=\"true\"")
     assert close.contains("data-cell-icon-only")
@@ -57,8 +57,8 @@ test "action groups preserve the order and purpose of each command" {
     let html = action_group(ActionGroup {
         label: "Draft & review", vertical: true,
         actions: [
-            Action { label: "Clear", kind: .Reset, look: .Lift },
-            Action { label: "Accept", glyph: .Check, look: .Tinted }
+            Action { label: "Clear", kind: .Reset, look: .Secondary },
+            Action { label: "Accept", glyph: .Check, look: .Suggested }
         ]
     }).html()
     assert html.contains("role=\"group\"")
@@ -67,7 +67,7 @@ test "action groups preserve the order and purpose of each command" {
     let parts = html.split("<button ")
     assert parts.len() == 3
     assert parts[1].contains("type=\"reset\"")
-    assert parts[1].contains("data-cell-layer=\"lift\"")
-    assert parts[2].contains("data-cell-layer=\"tinted\"")
+    assert parts[1].contains("data-cell-layer=\"secondary-action\"")
+    assert parts[2].contains("data-cell-layer=\"suggested-action\"")
     assert !html.contains("tabindex")
 }

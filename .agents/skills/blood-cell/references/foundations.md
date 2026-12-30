@@ -1,26 +1,10 @@
-# Blood Cell foundations
+# Foundations
 
-Start with a container marked `data-cell="auto"`. This gives it a canvas, readable text and a visible keyboard outline. Use `light` or `dark` to keep one appearance. A nested container can choose its own theme. The stylesheet uses `light-dark()`, `oklch()` and cascade layers.
-
-Load the CSS once. In the library checkout, `./check` writes `build/blood-cell.css` with `build/LICENSE` beside it. Inside a Blood build, call `blood_cell.stylesheet()` and save the result as an asset. Include the package license when distributing that asset.
-
-```html
-<section data-cell="auto" aria-labelledby="heading">
-  <h2 id="heading" data-cell-type="title">Rename project</h2>
-  <label for="name" data-cell-type="label">Project name</label>
-  <input id="name" data-cell-layer="entry" aria-describedby="reason"
-         aria-invalid="true" value="Field notes">
-  <p id="reason" data-cell-type="note" style="color: var(--cell-error)">
-    This name is taken. Choose another.
-  </p>
-</section>
-```
-
-The page owns the error message, validity and submitted value. Keep the error connected to the field and clear it when the input becomes valid.
+Wrap a page or section in `data-cell="auto"` to follow the device theme. Set `light` or `dark` on any nested scope. Load `blood-cell.css` for foundations alone. The component stylesheet already includes them.
 
 ## Type
 
-Choose the element for its meaning and set `data-cell-type` on it for appearance. The numbers give size and line height at a 16 px root. Regular starts at 48 rem. The stylesheet uses relative sizes, unitless leading and the device font.
+Choose a heading level by its place in the document. Use `data-cell-type` to set its size. At a 16 px root, the values below are size and line height in pixels. Regular layouts start at 48 rem.
 
 | Role | Compact | Regular | Weight | Use |
 | --- | --- | --- | --- | --- |
@@ -36,49 +20,52 @@ Choose the element for its meaning and set `data-cell-type` on it for appearance
 | `hero` | 30 / 36 | 48 / 57.6 | 500 | A lead statement |
 | `banner` | 32 / 36 | 72 / 72 | 500 | A few words at a large size |
 
-Read a role in Blood with `blood_cell.type_style(.Page, .Compact)`. The result includes `size`, `line`, `weight` and `tracking`. Inputs with the entry layer keep a minimum font size of 16 px on small screens and coarse pointers.
+Body text uses Regular (400). Medium (500) is the heaviest default. Read a role with `blood_cell.type_style(.Page, .Compact)`.
+
+Use `blood_cell.metric("1,408.00", .Title)` for a total. It preserves the formatted value. Tabular figures keep digits aligned in metrics, tables, times, outputs and numeric fields. In a column of amounts, use the same decimal precision and `align: .End`.
 
 ## Colour and depth
 
-Use `data-cell-layer` on an element inside the scope. It sets the fill and shape. A native input or button keeps its usual behaviour.
+`data-cell-layer` sets a fill, corners and depth on a native element.
 
 | Layer | Use |
 | --- | --- |
-| `surface` | A raised group of related content. Give its children room with `--cell-pad-surface`. |
-| `well` | A quiet inset area inside a surface. |
-| `entry` | An input or list opener. Use a visible label. |
-| `lift` | A secondary action. Hover brings secondary text up to full contrast. |
-| `solid` | The main action. |
-| `accent` | An action that needs the accent colour. |
+| `card` | One subject, such as a project and its settings |
+| `control-group` | A shared background for related choices |
+| `field` | A text input or list opener |
+| `primary-action` | The main step, such as Save |
+| `secondary-action` | Another available step, such as Save draft |
+| `featured-action` | A highlighted invitation, such as Start a trial |
 
-The custom properties share the `--cell-` prefix. Use `ink` for text and `quiet` for supporting copy on a canvas, surface or well. Pair `solid` with `on-solid` and `accent` with `on-accent`. Reserve `rule` for subtle separators. Underline links and use `link` for their text.
+Set page colours with `--cell-page`, `--cell-text` and `--cell-supporting-text`. Pair each action fill with its text colour, such as `--cell-primary-action-text`. To change one interaction, override its role, such as `--cell-menu-item-hover` or `--cell-table-row-hover`.
 
-Use `notice`, `confirm`, `caution` and `error` with words that explain the outcome. Keep `focus` visible when a field is invalid. The stylesheet restores edges for increased contrast and forced colours. Print uses light paper and removes depth.
-
-For previews, `blood_cell.swatch(.Ink)` gives the role name and both CSS colours. Inspect the complete list with `blood show blood_cell.Tone`. The shadows use `--cell-shadow-` followed by `entry`, `surface`, `lift`, `menu`, `dialog`, `edge` or `scroll`.
+`blood_cell.swatch(.Field)` returns the name and both theme values. Run `blood show blood_cell.Tone` for the full set. Keep errors in words beside the field and leave the focus outline visible.
 
 ## Space and shape
 
-Use `--cell-step` (4 px) for an inset, `--cell-gap` (6 px) between a label and its control, and `--cell-pair` (8 px) between a choice and its label. Entry padding is 12 px and surface padding is 16 px. Limit a single column with `--cell-column` and a full page with `--cell-page`.
-
-`blood_cell.geometry(.Small)` gives the height and matching radius. Apply the corresponding `--cell-height-small` and `--cell-radius-small` together. Use minimum heights so text can grow.
+Use `--cell-gap` (6 px) between a label and its field, `--cell-pair` (8 px) between a choice and its label, and `--cell-pad-card` (16 px) inside a card.
 
 | Size | Tiny | Small | Compact | Regular | Roomy | Large |
 | --- | --- | --- | --- | --- | --- | --- |
 | Height | 24 | 28 | 32 | 36 | 40 | 48 |
 | Radius | 8 | 10.5 | 12 | 14 | 14 | 18 |
 
-`blood_cell.surface_radius(.Compact)` returns 24. Regular surfaces use 20. The inner corner subtracts one step from the outer corner.
+`blood_cell.geometry(.Small)` pairs a minimum height with a field radius. Buttons have round ends. `blood_cell.card_radius(.Compact)` returns 24. Regular cards use 20. Subtract one step (4 px) for an inner corner.
 
 ## Motion
 
-Use `--cell-direct` for a position that follows a pointer, `--cell-reveal` for a popup, `--cell-respond` for a change of state, `--cell-expand` for content opening in place and `--cell-slide` for a longer movement. Their durations are 0, 100, 150, 200 and 450 ms. Use `--cell-ease` for entry, `--cell-ease-move` for movement in place and `--cell-ease-slide` for a sliding layer.
+| Follow a pointer | Reveal a menu | Change state | Expand a section | Slide a panel |
+| --- | --- | --- | --- | --- |
+| `--cell-direct` | `--cell-reveal` | `--cell-respond` | `--cell-expand` | `--cell-slide` |
+| 0 ms | 100 ms | 150 ms | 200 ms | 450 ms |
 
-All five durations become zero with reduced motion. `blood_cell.duration_ms(.Respond, true)` returns zero too. Complete state changes even when no transition event fires.
+With reduced motion, every duration is zero. Complete the action even if no transition event fires.
 
 ## Use a local copy
 
-In a separate folder, copy the library's `package.blood` and `src/` into `library/`. Make a sibling `app/`. Put both packages in the new folder's `workspace.blood`.
+Copy `package.blood` and `src/` into `library/`. Create `app/` beside it. Add these three files.
+
+`workspace.blood`
 
 ```blood
 Workspace {
@@ -87,7 +74,7 @@ Workspace {
 }
 ```
 
-In `app/package.blood`, point the app at the local package.
+`app/package.blood`
 
 ```blood
 Package {
@@ -98,7 +85,7 @@ Package {
 }
 ```
 
-Use `app/main.blood` to check that the package generates a stylesheet and returns the expected page size.
+`app/main.blood`
 
 ```blood
 namespace app
@@ -106,8 +93,8 @@ namespace app
 pub fn main() -> u8 {
     let css = blood_cell.stylesheet()
     let page = blood_cell.type_style(.Page, .Compact)
-    if css.contains("--cell-ink:") && page.size == 22 { 0 } else { 1 }
+    if css.contains("--cell-text:") && page.size == 22 { 0 } else { 1 }
 }
 ```
 
-Run `blood check` and `blood run app.main` in the new folder. A successful run exits with zero and prints nothing.
+Run `blood check` and `blood run app.main` from the workspace. Both should exit with zero.

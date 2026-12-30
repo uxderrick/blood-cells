@@ -40,16 +40,16 @@ priv fn choice_styles() -> str {
       inline-size: 1rem;
       block-size: 1rem;
       margin-block-start: 0.125rem;
-      background: var(--cell-lift);
-      border: 1px solid var(--cell-quiet);
+      background: var(--cell-choice);
+      border: 1px solid var(--cell-supporting-text);
       border-radius: var(--cell-step);
       box-shadow: var(--cell-shadow-edge);
       transition: background-color var(--cell-reveal) var(--cell-ease);
     }
     [data-cell] :checked + .cell-choice-mark {
-      background: var(--cell-solid);
-      color: var(--cell-on-solid);
-      border-color: var(--cell-solid);
+      background: var(--cell-selected-choice);
+      color: var(--cell-selected-choice-text);
+      border-color: var(--cell-selected-choice);
       box-shadow: none;
     }
     [data-cell] [data-cell-choice=check] :checked + span::before {
@@ -61,9 +61,9 @@ priv fn choice_styles() -> str {
       transform: translateY(-0.0625rem) rotate(45deg);
     }
     [data-cell] [data-cell-choice=check] :indeterminate + span {
-      background: var(--cell-solid);
-      color: var(--cell-on-solid);
-      border-color: var(--cell-solid);
+      background: var(--cell-selected-choice);
+      color: var(--cell-selected-choice-text);
+      border-color: var(--cell-selected-choice);
     }
     [data-cell] [data-cell-choice=check] :indeterminate + span::before {
       content: "";
@@ -95,15 +95,15 @@ priv fn choice_styles() -> str {
       inline-size: 0.875rem;
       block-size: 0.875rem;
       border-radius: var(--cell-step);
-      background: var(--cell-quiet);
+      background: var(--cell-supporting-text);
       transition: translate var(--cell-respond) var(--cell-ease);
     }
     [data-cell] [data-cell-choice=switch] :checked + span::before {
-      translate: var(--cell-pad-entry);
+      translate: var(--cell-pad-field);
       background: currentColor;
     }
     [data-cell] [data-cell-choice=switch]:dir(rtl) :checked + span::before {
-      translate: calc(-1 * var(--cell-pad-entry));
+      translate: calc(-1 * var(--cell-pad-field));
     }
     [data-cell] .cell-segments {
       display: flex;
@@ -111,9 +111,9 @@ priv fn choice_styles() -> str {
       inline-size: fit-content;
       gap: var(--cell-step);
       padding: var(--cell-step);
-      background: var(--cell-entry);
+      background: var(--cell-field);
       border-radius: var(--cell-radius-regular);
-      box-shadow: var(--cell-shadow-entry);
+      box-shadow: var(--cell-shadow-field);
     }
     [data-cell] [data-cell-choice=press] {
       padding: 0;
@@ -123,26 +123,26 @@ priv fn choice_styles() -> str {
       display: grid;
       flex: auto;
       place-items: center;
-      padding: var(--cell-step) var(--cell-pad-entry);
-      border: 1px solid var(--cell-rule);
+      padding: var(--cell-step) var(--cell-pad-field);
+      border: 1px solid var(--cell-divider);
       border-radius: var(--cell-radius-row);
-      background: var(--cell-entry);
+      background: var(--cell-field);
       text-align: center;
-      color: var(--cell-quiet);
+      color: var(--cell-supporting-text);
     }
     [data-cell] .cell-segments [data-cell-choice] > span {
       background: transparent;
       border-color: transparent;
     }
     [data-cell] [data-cell-choice=press] :checked + span {
-      background: var(--cell-lift);
-      box-shadow: var(--cell-shadow-lift);
-      border-color: var(--cell-rule);
-      color: var(--cell-ink);
+      background: var(--cell-active-segment);
+      box-shadow: var(--cell-shadow-button);
+      border-color: var(--cell-divider);
+      color: var(--cell-text);
     }
     [data-cell] :not(.cell-segments) > [data-cell-choice=press] :checked + span {
-      background: var(--cell-solid);
-      color: var(--cell-on-solid);
+      background: var(--cell-selected-choice);
+      color: var(--cell-selected-choice-text);
       box-shadow: none;
     }
     [data-cell] [data-cell-choice] :focus-visible + span {
@@ -159,8 +159,8 @@ priv fn choice_styles() -> str {
     }
     @media (hover: hover) and (forced-colors: none) {
       [data-cell] [data-cell-choice]:hover :enabled:not(:checked) + span {
-        background: var(--cell-lift-hover);
-        color: var(--cell-ink);
+        background: var(--cell-choice-hover);
+        color: var(--cell-text);
       }
     }
     @media (pointer: coarse) {

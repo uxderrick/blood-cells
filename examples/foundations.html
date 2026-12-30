@@ -11,14 +11,14 @@
     body { max-inline-size: 58rem; margin-inline: auto; padding: 0 clamp(1rem, 4vw, 2rem) 4rem }
     header, .brand, .line, .actions, .picker, .picker label { display: flex; align-items: center }
     header, .line, .actions { justify-content: space-between; gap: var(--cell-pair) }
-    header { padding-block: 1.25rem; border-block-end: 1px solid var(--cell-rule) }
+    header { padding-block: 1.25rem; border-block-end: 1px solid var(--cell-divider) }
     .brand { gap: var(--cell-pair) }
-    .brand svg { color: var(--cell-accent); inline-size: 1.75rem }
-    .picker { padding: var(--cell-step); border: 0; border-radius: var(--cell-radius-action); background: var(--cell-well) }
+    .brand svg { color: var(--cell-featured-action); inline-size: 1.75rem }
+    .picker { padding: var(--cell-step); border: 0; border-radius: var(--cell-radius-action); background: var(--cell-control-group) }
     .picker label { position: relative; justify-content: center; inline-size: 2.25rem; block-size: 2rem;
-      border-radius: var(--cell-radius-action); color: var(--cell-quiet); cursor: pointer }
+      border-radius: var(--cell-radius-action); color: var(--cell-supporting-text); cursor: pointer }
     .picker input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: inherit }
-    .picker label:has(:checked) { color: var(--cell-ink); background: var(--cell-lift); box-shadow: var(--cell-shadow-lift) }
+    .picker label:has(:checked) { color: var(--cell-text); background: var(--cell-active-segment); box-shadow: var(--cell-shadow-button) }
     .picker label:has(:focus-visible) { outline: var(--cell-outline); outline-offset: 1px }
     html:has(#light:checked) { color-scheme: light }
     html:has(#dark:checked) { color-scheme: dark }
@@ -26,32 +26,32 @@
     main { display: grid; gap: 2.75rem; padding-block-start: 2.75rem }
     h1 { margin-block-end: var(--cell-gap) }
     h2 { margin-block-end: 1rem }
-    .muted, .sample span:last-child, figcaption, .timing { color: var(--cell-quiet) }
+    .muted, .sample span:last-child, figcaption, .timing { color: var(--cell-supporting-text) }
     .columns { display: grid; gap: 2.5rem; grid-template-columns: minmax(0, 1fr) }
     .sample { display: grid; grid-template-columns: 1fr max-content; gap: var(--cell-pair); align-items: center;
-      padding-block: 0.875rem; border-block-start: 1px solid var(--cell-rule) }
+      padding-block: 0.875rem; border-block-start: 1px solid var(--cell-divider) }
     .sample span:last-child, .timing { font-size: 0.8125rem }
     .wide { display: none }
-    .stack { padding: var(--cell-pad-surface); display: grid; gap: 1rem }
+    .stack { padding: var(--cell-pad-card); display: grid; gap: 1rem }
     .field { display: grid; gap: var(--cell-gap) }
     .field input { inline-size: 100%; min-inline-size: 0; transition: background-color var(--cell-respond) var(--cell-ease) }
     .actions { flex-wrap: wrap }
     .actions label, .move { display: flex; align-items: center; gap: var(--cell-pair); cursor: pointer }
-    [type=checkbox] { inline-size: 1.125rem; block-size: 1.125rem; margin: 0; accent-color: var(--cell-solid) }
-    button { min-block-size: var(--cell-height-regular); padding-inline: var(--cell-pad-surface); cursor: pointer }
+    [type=checkbox] { inline-size: 1.125rem; block-size: 1.125rem; margin: 0; accent-color: var(--cell-selected-choice) }
+    button { min-block-size: var(--cell-height-regular); padding-inline: var(--cell-pad-card); cursor: pointer }
     .palette { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem var(--cell-pair) }
     .chip { display: block; block-size: 4.5rem; border-radius: var(--cell-radius-regular); margin-block-end: var(--cell-pair) }
-    .paper { box-shadow: inset 0 0 0 1px var(--cell-rule) }
+    .paper { box-shadow: inset 0 0 0 1px var(--cell-divider) }
     .sizes { display: grid; grid-template-columns: repeat(3, 1fr); align-items: end; gap: 1rem; text-align: center }
     @media (min-width: 32rem) and (max-width: 47.99rem), (min-width: 53rem) {
       .sizes { grid-template-columns: repeat(6, 1fr); gap: var(--cell-pair) }
     }
-    .sizes i { display: block; background: var(--cell-entry); margin-block-end: var(--cell-gap) }
+    .sizes i { display: block; background: var(--cell-field); margin-block-end: var(--cell-gap) }
     .sizes, .motion { min-block-size: 5.5rem }
     .movement h2 { margin: 0 }
     .motion { display: grid; gap: var(--cell-gap); margin-block-start: var(--cell-pair) }
-    .track { flex: 1; background: var(--cell-well); border-radius: var(--cell-radius-action) }
-    .track i { display: block; inline-size: 1.5rem; block-size: 0.75rem; background: var(--cell-accent);
+    .track { flex: 1; background: var(--cell-control-group); border-radius: var(--cell-radius-action) }
+    .track i { display: block; inline-size: 1.5rem; block-size: 0.75rem; background: var(--cell-featured-action);
       border-radius: inherit; margin-inline-start: 0; transition: margin-inline-start var(--time) var(--cell-ease) }
     .movement:has(input:checked) .track i { margin-inline-start: calc(100% - 1.5rem) }
     .timing { inline-size: 4rem; text-align: end }
@@ -111,24 +111,25 @@
         <div class="sample"><span data-cell-type="title">Recent activity</span><span>Title · 17 / 24</span></div>
         <div class="sample"><span data-cell-type="body">Your draft is ready.</span><span>Body · 14 / 21</span></div>
         <div class="sample"><span data-cell-type="note">Edited a minute ago</span><span>Note · 13 / 19</span></div>
+        <div class="sample"><span data-cell-metric data-cell-type="label">1,408.00</span><span>Label · 14 / 20</span></div>
         <div class="sample"><span data-cell-type="key">Shift + Enter</span><span>Key · 12 / 16</span></div>
       </section>
       <section>
-        <h2 data-cell-type="title">Surface and fields</h2>
-        <form class="stack" data-cell-layer="surface" aria-label="Field preview">
+        <h2 data-cell-type="title">Card and fields</h2>
+        <form class="stack" data-cell-layer="card" aria-label="Field preview">
           <button type="submit" disabled hidden>Submit</button>
           <div class="field">
             <label for="project" data-cell-type="label">Project name</label>
-            <input id="project" data-cell-layer="entry" value="Field notes" aria-describedby="hint">
+            <input id="project" data-cell-layer="field" value="Field notes" aria-describedby="hint">
             <p id="hint" data-cell-type="note" class="muted">Only this preview changes.</p>
           </div>
           <div class="field">
             <label for="access" data-cell-type="label">Access</label>
-            <select id="access" data-cell-layer="entry"><option>Invited people</option><option>Everyone on the team</option></select>
+            <select id="access" data-cell-layer="field"><option>Invited people</option><option>Everyone on the team</option></select>
           </div>
           <div class="actions">
             <label><input type="checkbox" checked>Show activity</label>
-            <button type="reset" data-cell-type="label" data-cell-layer="solid">Reset</button>
+            <button type="reset" data-cell-type="label" data-cell-layer="primary-action">Reset</button>
           </div>
         </form>
       </section>
@@ -136,11 +137,11 @@
     <section>
       <h2 data-cell-type="title">Colour</h2>
       <div class="palette" data-cell-type="note">
-        <figure><i class="chip paper" style="background:var(--cell-surface)"></i><figcaption>Surface</figcaption></figure>
-        <figure><i class="chip paper" style="background:var(--cell-well)"></i><figcaption>Well</figcaption></figure>
-        <figure><i class="chip" style="background:var(--cell-quiet)"></i><figcaption>Quiet</figcaption></figure>
-        <figure><i class="chip" style="background:var(--cell-ink)"></i><figcaption>Ink</figcaption></figure>
-        <figure><i class="chip" style="background:var(--cell-accent)"></i><figcaption>Accent</figcaption></figure>
+        <figure><i class="chip paper" style="background:var(--cell-card)"></i><figcaption>Card</figcaption></figure>
+        <figure><i class="chip paper" style="background:var(--cell-control-group)"></i><figcaption>Control group</figcaption></figure>
+        <figure><i class="chip" style="background:var(--cell-supporting-text)"></i><figcaption>Supporting text</figcaption></figure>
+        <figure><i class="chip" style="background:var(--cell-text)"></i><figcaption>Text</figcaption></figure>
+        <figure><i class="chip" style="background:var(--cell-featured-action)"></i><figcaption>Featured action</figcaption></figure>
         <figure><i class="chip" style="background:var(--cell-confirm)"></i><figcaption>Confirm</figcaption></figure>
         <figure><i class="chip" style="background:var(--cell-notice)"></i><figcaption>Notice</figcaption></figure>
         <figure><i class="chip" style="background:var(--cell-error)"></i><figcaption>Error</figcaption></figure>

@@ -3,15 +3,15 @@ namespace blood_cell
 priv fn table_styles() -> str {
     """
     :where([data-cell] [data-cell-table]) {
-      --cell-row-pad: var(--cell-pad-entry);
-      --cell-col-pad: var(--cell-pad-surface);
+      --cell-row-pad: var(--cell-pad-field);
+      --cell-col-pad: var(--cell-pad-card);
       overflow: auto;
       max-inline-size: 100%;
       min-inline-size: 0;
       isolation: isolate;
     }
     :where([data-cell] [data-cell-table=compact]) { --cell-row-pad: var(--cell-gap); }
-    :where([data-cell] [data-cell-table=roomy]) { --cell-row-pad: var(--cell-pad-surface); }
+    :where([data-cell] [data-cell-table=roomy]) { --cell-row-pad: var(--cell-pad-card); }
     :where([data-cell] [data-cell-table] > table) {
       inline-size: 100%;
       border-spacing: 0;
@@ -21,24 +21,23 @@ priv fn table_styles() -> str {
     }
     :where([data-cell] [data-cell-table] > table > caption) {
       text-align: start;
-      padding: var(--cell-pad-surface);
+      padding: var(--cell-pad-card);
     }
     :where([data-cell] [data-cell-table] > table > * > tr > :is(th, td)) {
       text-align: start;
       padding: var(--cell-row-pad) var(--cell-col-pad);
     }
-    :where([data-cell] [data-cell-table] th) { font-weight: 500; }
     :where([data-cell] [data-cell-table] th[scope=row]) { min-inline-size: 8rem; }
     :where([data-cell] [data-cell-table] th[scope=col]) {
       min-inline-size: 4rem;
       padding-block: 0;
       height: var(--cell-height-roomy);
-      color: var(--cell-quiet);
-      background: var(--cell-well);
+      color: var(--cell-supporting-text);
+      background: var(--cell-table-heading);
     }
     :where([data-cell] [data-cell-table] [data-cell-align=end]) { text-align: end; }
     :where([data-cell] [data-cell-table] [data-cell-align=center]) { text-align: center; }
-    :where([data-cell] [data-cell-table] th[aria-sort]) { color: var(--cell-ink); }
+    :where([data-cell] [data-cell-table] th[aria-sort]) { color: var(--cell-text); }
     :where([data-cell] [data-cell-table] th:has(> button[name=sort])) { padding-inline: 0; }
     :where([data-cell] [data-cell-table] th button[name=sort]) {
       border: 0;
@@ -58,22 +57,22 @@ priv fn table_styles() -> str {
       margin-inline-start: var(--cell-gap);
     }
     :where([data-cell] [data-cell-table] > table > tbody > tr + tr > *) {
-      border-block-start: 1px solid var(--cell-rule);
+      border-block-start: 1px solid var(--cell-divider);
     }
     :where([data-cell] [data-cell-table][data-cell-striped] > table > tbody > tr:nth-child(even)) {
-      background: var(--cell-canvas);
+      background: var(--cell-page);
     }
     :where([data-cell] [data-cell-table] td[data-cell-empty]) {
-      color: var(--cell-quiet);
-      padding-block: calc(2 * var(--cell-pad-surface));
+      color: var(--cell-supporting-text);
+      padding-block: calc(2 * var(--cell-pad-card));
       text-align: center;
     }
     @media (hover: hover) {
-      :where([data-cell] [data-cell-table] th button[name=sort]:hover) { color: var(--cell-ink); }
-      :where([data-cell] [data-cell-table] > table > tbody > tr:hover) { background: var(--cell-wash); }
+      :where([data-cell] [data-cell-table] th button[name=sort]:hover) { color: var(--cell-text); }
+      :where([data-cell] [data-cell-table] > table > tbody > tr:hover) { background: var(--cell-table-row-hover); }
     }
     @media (width < 48rem) {
-      :where([data-cell] [data-cell-table]) { --cell-col-pad: var(--cell-pad-entry); }
+      :where([data-cell] [data-cell-table]) { --cell-col-pad: var(--cell-pad-field); }
     }
     @media screen {
       :where([data-cell] [data-cell-table][data-cell-sticky]) {

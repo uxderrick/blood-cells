@@ -12,9 +12,9 @@ test "each colour has one property and two usable appearances" {
         let paint = if c.light == c.dark { c.light.clone() } else { "light-dark(${c.light}, ${c.dark})" }
         assert css.contains("$key$paint;")
     }
-    assert swatch(.OnAccent).light == swatch(.OnAccent).dark
-    assert swatch(.Ink).light == swatch(.Canvas).dark
-    assert swatch(.Ink).dark == swatch(.Canvas).light
+    assert swatch(.FeaturedActionText).light == swatch(.FeaturedActionText).dark
+    assert swatch(.Text).light == swatch(.Page).dark
+    assert swatch(.Text).dark == swatch(.Page).light
 }
 
 test "all type roles have scoped rules at both widths" {
@@ -26,6 +26,7 @@ test "all type roles have scoped rules at both widths" {
         assert small.name == wide.name
         assert small.size <= wide.size
         assert small.weight == wide.weight
+        assert small.weight == 400 || small.weight == 500
         assert small.tracking == wide.tracking
         let selector = "[data-cell] [data-cell-type=${small.name}]"
         let count = if small.size == wide.size { 1 } else { 2 }
@@ -34,6 +35,9 @@ test "all type roles have scoped rules at both widths" {
 }
 
 test "page titles adapt while labels stay compact" {
+    assert type_style(.Body, .Regular).weight == 400
+    assert type_style(.Label, .Compact).weight == 500
+    assert type_style(.Banner, .Regular).weight == 500
     assert type_style(.Body, .Regular).line == 21.0
     assert type_style(.Label, .Regular).line == 20.0
     assert type_style(.Title, .Regular).size == 17
@@ -43,6 +47,16 @@ test "page titles adapt while labels stay compact" {
     assert type_style(.Page, .Compact).line == 28.0
     assert type_style(.Page, .Regular).line == 34.0
     assert type_style(.Note, .Compact).size == 13
+}
+
+test "figures stay aligned in readings, fields and tables" {
+    let css = stylesheet()
+    let rules = css.split("[data-cell-metric]")[1].split("}")[0]
+    assert rules.contains("time, output, th, td")
+    assert rules.contains("input[type=number]")
+    assert rules.contains("[inputmode=numeric]")
+    assert rules.contains("[inputmode=decimal]")
+    assert rules.contains("font-variant-numeric: tabular-nums;")
 }
 
 test "control corners follow height and preserve half steps" {
@@ -57,9 +71,9 @@ test "control corners follow height and preserve half steps" {
         assert css.contains("--cell-height-${g.name}: ${heights[i].to_f64() / 16.0}rem;")
         assert css.contains("--cell-radius-${g.name}: ${radii[i] / 16.0}rem;")
     }
-    assert surface_radius(.Compact) == 24
-    assert surface_radius(.Regular) == 20
-    assert css.contains("calc(var(--cell-radius-surface) - var(--cell-step))")
+    assert card_radius(.Compact) == 24
+    assert card_radius(.Regular) == 20
+    assert css.contains("calc(var(--cell-radius-card) - var(--cell-step))")
 }
 
 test "reduced motion makes every transition immediate" {
@@ -96,9 +110,9 @@ test "a document scope leaves the root size alone" {
 }
 
 test "a hovered raised control uses full contrast for its secondary text" {
-    let rules = stylesheet().split("[data-cell-layer=lift]:enabled:hover {")
+    let rules = stylesheet().split("[data-cell-layer=secondary-action]:enabled:hover {")
     assert rules.len() == 2
-    assert rules[1].split("}")[0].contains("--cell-quiet: var(--cell-ink);")
+    assert rules[1].split("}")[0].contains("--cell-supporting-text: var(--cell-text);")
 }
 
 test "every variable read by the sheet has a definition" {
