@@ -9,13 +9,24 @@ pub fn stylesheet() -> str {
     write_depth(mut css)
     write_motion(mut css, false)
     css.push("""
+      --cell-action-hover: var(--cell-menu-item-hover);
+      --cell-choice: var(--cell-secondary-action);
+      --cell-choice-hover: var(--cell-secondary-action-hover);
+      --cell-selected-choice: var(--cell-primary-action);
+      --cell-selected-choice-text: var(--cell-primary-action-text);
+      --cell-active-segment: var(--cell-secondary-action);
+      --cell-active-tab: var(--cell-secondary-action);
+      --cell-table-heading: var(--cell-control-group);
+      --cell-table-row-hover: var(--cell-menu-item-hover);
+      --cell-menu: var(--cell-card);
+      --cell-dialog: var(--cell-card);
       --cell-ease: cubic-bezier(0.22, 1, 0.36, 1);
       --cell-ease-slide: cubic-bezier(0.32, 0.72, 0, 1);
       --cell-ease-move: cubic-bezier(0.4, 0, 0.2, 1);
       --cell-outline: 2px solid var(--cell-focus);
       color-scheme: light dark;
-      background-color: var(--cell-canvas);
-      color: var(--cell-ink);
+      background-color: var(--cell-page);
+      color: var(--cell-text);
       font-family: system-ui, sans-serif;
       font-variant-numeric: tabular-nums;
       overflow-wrap: anywhere;
@@ -27,11 +38,18 @@ pub fn stylesheet() -> str {
       font: inherit;
     }
 
+    :where([data-cell] :is(h1, h2, h3, h4, h5, h6, strong, b, th, legend, optgroup)) {
+      font-weight: 500;
+    }
+    [data-cell] :is([data-cell-metric], time, output, th, td, input[type=number], [inputmode=numeric], [inputmode=decimal]) {
+      font-variant-numeric: tabular-nums;
+    }
+
     """)
     write_type(mut css, .Compact)
     write_layers(mut css)
     css.push("@media (min-width: 48rem) {\n[data-cell] {\n")
-    write_surface_radius(mut css, .Regular)
+    write_card_radius(mut css, .Regular)
     css.push("}\n")
     write_type(mut css, .Regular)
     css.push("}\n@media (prefers-reduced-motion: reduce), print {\n[data-cell] {\n")
@@ -47,44 +65,44 @@ priv fn write_layers(mut css: str) {
     :where([data-cell] [data-cell-layer]) {
       box-sizing: border-box;
       border: 0;
-      color: var(--cell-ink);
+      color: var(--cell-text);
     }
-    :where([data-cell] [data-cell-layer=surface]) {
-      background-color: var(--cell-surface);
-      border-radius: var(--cell-radius-surface);
-      box-shadow: var(--cell-shadow-surface);
+    :where([data-cell] [data-cell-layer=card]) {
+      background-color: var(--cell-card);
+      border-radius: var(--cell-radius-card);
+      box-shadow: var(--cell-shadow-card);
     }
-    :where([data-cell] [data-cell-layer=well]) {
-      background-color: var(--cell-well);
-      border-radius: var(--cell-radius-inner);
+    :where([data-cell] [data-cell-layer=control-group]) {
+      background-color: var(--cell-control-group);
+      border-radius: var(--cell-radius-card-inner);
     }
-    :where([data-cell] [data-cell-layer=entry]) {
-      background-color: var(--cell-entry);
+    :where([data-cell] [data-cell-layer=field]) {
+      background-color: var(--cell-field);
       border-radius: var(--cell-radius-regular);
-      box-shadow: var(--cell-shadow-entry);
-      padding-inline: var(--cell-pad-entry);
+      box-shadow: var(--cell-shadow-field);
+      padding-inline: var(--cell-pad-field);
       min-block-size: var(--cell-height-regular);
     }
-    :where([data-cell] [data-cell-layer=lift]) {
-      background-color: var(--cell-lift);
+    :where([data-cell] [data-cell-layer=secondary-action]) {
+      background-color: var(--cell-secondary-action);
       border-radius: var(--cell-radius-action);
-      box-shadow: var(--cell-shadow-lift);
+      box-shadow: var(--cell-shadow-button);
     }
-    :where([data-cell] [data-cell-layer=solid]) {
-      background-color: var(--cell-solid);
-      color: var(--cell-on-solid);
+    :where([data-cell] [data-cell-layer=primary-action]) {
+      background-color: var(--cell-primary-action);
+      color: var(--cell-primary-action-text);
       border-radius: var(--cell-radius-action);
     }
-    :where([data-cell] [data-cell-layer=accent]) {
-      background-color: var(--cell-accent);
-      color: var(--cell-on-accent);
+    :where([data-cell] [data-cell-layer=featured-action]) {
+      background-color: var(--cell-featured-action);
+      color: var(--cell-featured-action-text);
       border-radius: var(--cell-radius-action);
     }
     @media (hover: hover) {
-      [data-cell] [data-cell-layer=entry]:enabled:hover { background-color: var(--cell-entry-hover); }
-      [data-cell] [data-cell-layer=lift]:enabled:hover {
-        --cell-quiet: var(--cell-ink);
-        background-color: var(--cell-lift-hover);
+      [data-cell] [data-cell-layer=field]:enabled:hover { background-color: var(--cell-field-hover); }
+      [data-cell] [data-cell-layer=secondary-action]:enabled:hover {
+        --cell-supporting-text: var(--cell-text);
+        background-color: var(--cell-secondary-action-hover);
       }
     }
     [data-cell] [data-cell-layer]:disabled { opacity: 0.55; }
@@ -102,15 +120,15 @@ priv fn write_layers(mut css: str) {
 priv fn write_preferences(mut css: str) {
     css.push("""
     @media (pointer: coarse), (width < 48rem) {
-      [data-cell] :is(input, select, textarea)[data-cell-layer=entry] {
+      [data-cell] :is(input, select, textarea)[data-cell-layer=field] {
         font-size: max(1rem, 16px);
       }
     }
     @media (prefers-contrast: more) {
       [data-cell] {
-        --cell-quiet: var(--cell-ink);
-        --cell-rule: var(--cell-ink);
-        --cell-outline: 3px solid var(--cell-ink);
+        --cell-supporting-text: var(--cell-text);
+        --cell-divider: var(--cell-text);
+        --cell-outline: 3px solid var(--cell-text);
       }
     }
     @media (forced-colors: active), (prefers-contrast: more), print {

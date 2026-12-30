@@ -4,13 +4,13 @@ namespace blood_cell
 // upper edge on small raised items and a deeper drop under large ones.
 priv fn write_depth(mut css: str) {
     css.push("""
-      --cell-shadow-entry: inset 0 2px 5px -3px light-dark(oklch(0.3 0.04 79.5 / 16%), rgb(0 0 0 / 40%));
-      --cell-shadow-surface:
+      --cell-shadow-field: inset 0 2px 5px -3px light-dark(oklch(0.3 0.04 79.5 / 16%), rgb(0 0 0 / 40%));
+      --cell-shadow-card:
         0 1px 3px -1px light-dark(oklch(0.3 0.04 79.5 / 7%), transparent),
         0 10px 32px -12px light-dark(oklch(0.3 0.04 79.5 / 15%), transparent),
         0 10px 28px -14px light-dark(transparent, rgb(0 0 0 / 45%)),
         inset 0 16px 14px -15px light-dark(rgb(255 255 255 / 90%), transparent);
-      --cell-shadow-lift:
+      --cell-shadow-button:
         0 1px 2px -0.5px light-dark(oklch(0.3 0.04 79.5 / 12%), transparent),
         0 4px 14px -4px light-dark(oklch(0.3 0.04 79.5 / 17%), transparent),
         0 4px 14px -6px light-dark(transparent, rgb(0 0 0 / 40%)),

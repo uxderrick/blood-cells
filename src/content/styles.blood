@@ -6,10 +6,10 @@ priv fn content_styles() -> str {
       display: grid;
       min-inline-size: 0;
       grid-template-columns: minmax(0, 1fr);
-      gap: var(--cell-pad-surface);
+      gap: var(--cell-pad-card);
     }
-    [data-cell] [data-cell-card] { padding: var(--cell-pad-surface); }
-    [data-cell] [data-cell-card][data-cell-compact] { padding: var(--cell-pad-entry); gap: var(--cell-pad-entry); }
+    [data-cell] [data-cell-card] { padding: var(--cell-pad-card); }
+    [data-cell] [data-cell-card][data-cell-compact] { padding: var(--cell-pad-field); gap: var(--cell-pad-field); }
     [data-cell] :is([data-cell-card-head], [data-cell-card-foot], [data-cell-row]) {
       display: flex;
       align-items: center;
@@ -25,7 +25,7 @@ priv fn content_styles() -> str {
     }
     [data-cell] [data-cell-card-head] :is(h2,h3,h4,h5,h6,p) { margin: 0; }
     [data-cell] [data-cell-card-foot] { justify-content: end; gap: var(--cell-gap); }
-    [data-cell] [data-cell-divider] { margin: 0; border: 0; border-block-start: 1px solid var(--cell-rule); }
+    [data-cell] [data-cell-divider] { margin: 0; border: 0; border-block-start: 1px solid var(--cell-divider); }
     [data-cell] [data-cell-badge] {
       display: inline-flex;
       align-items: center;
@@ -36,7 +36,7 @@ priv fn content_styles() -> str {
       padding: 0.125rem var(--cell-pair);
       line-height: 1.4;
     }
-    [data-cell] [data-cell-badge=neutral] { background: var(--cell-entry); }
+    [data-cell] [data-cell-badge=neutral] { background: var(--cell-field); }
     [data-cell] [data-cell-badge=confirm] { color: var(--cell-confirm); }
     [data-cell] [data-cell-badge=notice] { color: var(--cell-notice); }
     [data-cell] [data-cell-badge=caution] { color: var(--cell-caution); }

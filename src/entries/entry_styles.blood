@@ -10,7 +10,7 @@ priv fn entry_styles() -> str {
       border-radius: var(--cell-radius);
       transition: background-color var(--cell-respond) var(--cell-ease), box-shadow var(--cell-respond) var(--cell-ease);
     }
-    [data-cell] [data-cell-entry]::placeholder { opacity: 1; color: var(--cell-quiet); }
+    [data-cell] [data-cell-entry]::placeholder { opacity: 1; color: var(--cell-supporting-text); }
     [data-cell] [data-cell-entry]:disabled { cursor: not-allowed; }
     [data-cell] textarea[data-cell-entry] {
       padding-block: var(--cell-pair);
@@ -23,7 +23,7 @@ priv fn entry_styles() -> str {
       cursor: text;
     }
     [data-cell] [data-cell-frame] [data-cell-edge] {
-      color: var(--cell-quiet);
+      color: var(--cell-supporting-text);
       max-inline-size: 35%;
       overflow-wrap: anywhere;
       user-select: none;
@@ -48,7 +48,7 @@ priv fn entry_styles() -> str {
       box-shadow: inset 0 0 0 1.5px var(--cell-error);
     }
     @media (hover: hover) {
-      [data-cell] [data-cell-frame]:hover:has(:enabled) { background-color: var(--cell-entry-hover); }
+      [data-cell] [data-cell-frame]:hover:has(:enabled) { background-color: var(--cell-field-hover); }
     }
     @media (pointer: coarse), (width < 48rem) {
       [data-cell] [data-cell-frame] [data-cell-entry] { font-size: max(1rem, 16px); }

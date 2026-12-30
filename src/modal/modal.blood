@@ -20,7 +20,7 @@ pub struct Modal {
 pub fn modal_opener(options: ModalOpener) -> Fragment {
     let target = escape(options.target)
     let label = escape(options.label)
-    fragment("<a data-cell-modal-open=\"$target\" data-cell-layer=\"lift\" data-cell-type=\"label\" href=\"#$target\">$label</a>")
+    fragment("<a data-cell-modal-open=\"$target\" data-cell-layer=\"secondary-action\" data-cell-type=\"label\" href=\"#$target\">$label</a>")
 }
 
 /// Place the modal after its openers. Load modal.js with defer to promote
@@ -29,7 +29,7 @@ pub fn modal_opener(options: ModalOpener) -> Fragment {
 pub fn modal(options: Modal) -> Fragment {
     let id = escape(options.id)
     let label = if options.close_label.trim().is_empty() { "Close" } else { escape(options.close_label) }
-    let html = "<dialog data-cell-modal open id=\"$id\" data-cell-layer=\"surface\" aria-labelledby=\"$id-title\""
+    let html = "<dialog data-cell-modal open id=\"$id\" data-cell-layer=\"card\" aria-labelledby=\"$id-title\""
     if !options.description.is_empty() {
         html.push(" aria-describedby=\"$id-description\"")
     }

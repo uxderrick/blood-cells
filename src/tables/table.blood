@@ -59,7 +59,7 @@ pub fn table(options: Table) -> Fragment {
         .Compact => "compact"
         .Roomy => "roomy"
     }
-    let html = "<div data-cell-layer=\"surface\" data-cell-table=\"$density\" role=\"region\" tabindex=\"0\""
+    let html = "<div data-cell-layer=\"card\" data-cell-table=\"$density\" role=\"region\" tabindex=\"0\""
     html.push(attr("aria-label", options.caption))
     html.push(flag("data-cell-striped", options.striped))
     html.push(flag("data-cell-sticky", options.sticky))

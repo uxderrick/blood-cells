@@ -20,7 +20,7 @@ priv fn picker_styles() -> str {
       align-items: center;
       justify-content: space-between;
       gap: var(--cell-pair);
-      padding-inline: var(--cell-pad-entry);
+      padding-inline: var(--cell-pad-field);
     }
     [data-cell] [data-cell-value] { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
     [data-cell] [data-cell-trigger]::after {
@@ -34,8 +34,8 @@ priv fn picker_styles() -> str {
       margin-inline: var(--cell-step);
     }
     [data-cell] [data-cell-panel] {
-      color: var(--cell-ink);
-      background: var(--cell-surface);
+      color: var(--cell-text);
+      background: var(--cell-menu);
       border: 0;
       padding: var(--cell-step);
       border-radius: var(--cell-radius-menu);
@@ -65,8 +65,8 @@ priv fn picker_styles() -> str {
       min-inline-size: 0;
     }
     [data-cell] [data-cell-section] {
-      color: var(--cell-quiet);
-      padding: var(--cell-pair) var(--cell-pad-entry) var(--cell-step);
+      color: var(--cell-supporting-text);
+      padding: var(--cell-pair) var(--cell-pad-field) var(--cell-step);
       font-weight: 500;
     }
     [data-cell] [data-cell-command], [data-cell] [data-cell-options] [role=option] {
@@ -78,7 +78,7 @@ priv fn picker_styles() -> str {
       text-align: start;
       font: inherit;
       color: inherit;
-      padding: var(--cell-gap) var(--cell-pad-entry);
+      padding: var(--cell-gap) var(--cell-pad-field);
       border: 0;
       background: transparent;
       min-block-size: var(--cell-height-regular);
@@ -91,7 +91,7 @@ priv fn picker_styles() -> str {
     [data-cell] [data-cell-options] [aria-selected=true]::after {
       content: "";
       position: absolute;
-      inset-inline-end: var(--cell-pad-entry);
+      inset-inline-end: var(--cell-pad-field);
       inset-block-start: 50%;
       inline-size: 0.28rem;
       block-size: 0.55rem;
@@ -110,7 +110,7 @@ priv fn picker_styles() -> str {
       scroll-padding-block: var(--cell-step);
     }
     [data-cell] [data-cell-options] [data-cell-active] {
-      background-color: var(--cell-wash);
+      background-color: var(--cell-menu-item-hover);
       outline: 1.5px solid var(--cell-focus);
       outline-offset: -2px;
     }
@@ -120,21 +120,21 @@ priv fn picker_styles() -> str {
       border-radius: var(--cell-radius-row);
       outline-offset: -2px;
     }
-    [data-cell] [data-cell-filter]::placeholder { color: var(--cell-quiet); opacity: 1; }
+    [data-cell] [data-cell-filter]::placeholder { color: var(--cell-supporting-text); opacity: 1; }
     [data-cell] [data-cell-done] {
       align-self: end;
       cursor: pointer;
       margin: var(--cell-step);
-      padding-inline: var(--cell-pad-surface);
+      padding-inline: var(--cell-pad-card);
       min-block-size: var(--cell-height-regular);
     }
-    [data-cell] [data-cell-no-match] { padding: var(--cell-pad-entry); margin: 0; }
+    [data-cell] [data-cell-no-match] { padding: var(--cell-pad-field); margin: 0; }
     [data-cell] [data-cell-panel] [hidden] { display: none; }
     [data-cell] [data-cell-command]:disabled,
     [data-cell] [data-cell-options] [aria-disabled=true] { opacity: 0.55; cursor: not-allowed; }
     @media (hover: hover) {
       [data-cell] [data-cell-command]:enabled:hover,
-      [data-cell] [data-cell-options] [role=option]:not([aria-disabled=true]):hover { background-color: var(--cell-wash); }
+      [data-cell] [data-cell-options] [role=option]:not([aria-disabled=true]):hover { background-color: var(--cell-menu-item-hover); }
     }
     @media (forced-colors: active), (prefers-contrast: more) {
       [data-cell] [data-cell-panel] { border: 1px solid; }
