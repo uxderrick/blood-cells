@@ -1,0 +1,64 @@
+namespace blood_cell
+
+test "native selection groups consecutive options and honours the first selected item" {
+    let html = option_picker(id: "access", name: "access", label: "Access", required: true,
+        placeholder: "Choose", size: .Compact, items: [
+            .{ label: "One", value: "1", group: "A", selected: true },
+            .{ label: "Two", value: "2", group: "A", disabled: true },
+            .{ label: "Three", value: "3", group: "B", selected: true },
+            .{ label: "Four", value: "4" }
+        ]).html()
+    assert html.contains("<option value=\"\">Choose</option>")
+    assert html.contains("<option value=\"1\" selected>One</option>")
+    assert html.contains("<option value=\"2\" disabled>Two</option>")
+    assert html.contains("</optgroup><optgroup label=\"B\"><option value=\"3\">")
+    assert html.contains("</optgroup><option value=\"4\">")
+    assert html.contains("data-cell-size=\"compact\"")
+    assert html.contains(" required>")
+    assert !html.contains("<template")
+}
+
+test "rich selection has a native fallback with exactly one named control" {
+    let html = multi_picker(id: "topics", name: "tags", label: "Topics", form: "edit",
+        note: "Choose several", error: "Try again", items: [
+            .{ label: "Review", value: "r", selected: true },
+            .{ label: "Plan", value: "p", selected: true }
+        ]).html()
+    assert html.split("name=\"tags\"").len() == 2
+    assert html.split(" selected>").len() == 3
+    assert html.contains("aria-describedby=\"topics-note topics-error\"")
+    assert html.contains("form=\"edit\" multiple")
+    assert html.contains("aria-multiselectable=\"true\"")
+    assert html.contains("aria-controls=\"topics-options\"")
+    assert html.contains("popovertarget=\"topics-panel\"")
+}
+
+test "search words, group names and details stay literal" {
+    let html = search_picker(id: "plan", name: "plan", label: "A & B",
+        search_label: "Filter <items>", empty: "No <results>", items: [
+            .{ label: "A < B", value: "a\" b", group: "A & B", detail: "\" onfocus=\"run" }
+        ]).html()
+    assert html.contains("value=\"a&quot; b\"")
+    assert html.contains("data-cell-detail=\"&quot; onfocus=&quot;run\"")
+    assert html.contains("A &lt; B")
+    assert html.contains("Filter &lt;items&gt;")
+    assert html.contains("No &lt;results&gt;")
+    assert !html.contains(" onfocus=\"")
+    assert !html.contains("aria-multiselectable")
+}
+
+test "menu commands distinguish reset and submit from the opener" {
+    let html = action_menu(id: "tasks", label: "Tasks", form: "planner", items: [
+        .{ label: "Export", value: "export", disabled: true },
+        .{ label: "Save", value: "store", kind: .Submit, detail: "Keep & close" },
+        .{ label: "Discard", value: "reset", kind: .Reset, destructive: true }
+    ]).html()
+    assert html.contains("popovertarget=\"tasks-actions\"")
+    assert html.contains("id=\"tasks-actions\" data-cell-panel popover=\"auto\"")
+    assert html.contains("type=\"submit\" name=\"command\" value=\"store\" form=\"planner\" autofocus")
+    assert html.contains("Keep &amp; close")
+    assert html.contains("type=\"reset\"")
+    assert html.contains("data-cell-destructive")
+    assert html.split(" autofocus").len() == 2
+    assert action_menu(id: "empty", label: "Commands", items: []).html().contains(" disabled>")
+}

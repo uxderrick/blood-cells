@@ -1,0 +1,72 @@
+namespace blood_cell
+
+priv fn content_styles() -> str {
+    """
+    [data-cell] :is([data-cell-card], [data-cell-stack]) {
+      display: grid;
+      min-inline-size: 0;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--cell-pad-surface);
+    }
+    [data-cell] [data-cell-card] { padding: var(--cell-pad-surface); }
+    [data-cell] [data-cell-card][data-cell-compact] { padding: var(--cell-pad-entry); gap: var(--cell-pad-entry); }
+    [data-cell] :is([data-cell-card-head], [data-cell-card-foot], [data-cell-row]) {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: var(--cell-pair);
+    }
+    [data-cell] [data-cell-card-head] { align-items: start; justify-content: space-between; }
+    [data-cell] [data-cell-card-head] > div:first-child {
+      display: grid;
+      gap: var(--cell-step);
+      flex: 1 1 10rem;
+      min-inline-size: 0;
+    }
+    [data-cell] [data-cell-card-head] :is(h2,h3,h4,h5,h6,p) { margin: 0; }
+    [data-cell] [data-cell-card-foot] { justify-content: end; gap: var(--cell-gap); }
+    [data-cell] [data-cell-divider] { margin: 0; border: 0; border-block-start: 1px solid var(--cell-rule); }
+    [data-cell] [data-cell-badge] {
+      display: inline-flex;
+      align-items: center;
+      border-radius: var(--cell-radius-tag);
+      background: color-mix(in oklab, currentColor 9%, transparent);
+      font-weight: 500;
+      max-inline-size: 100%;
+      padding: 0.125rem var(--cell-pair);
+      line-height: 1.4;
+    }
+    [data-cell] [data-cell-badge=neutral] { background: var(--cell-entry); }
+    [data-cell] [data-cell-badge=confirm] { color: var(--cell-confirm); }
+    [data-cell] [data-cell-badge=notice] { color: var(--cell-notice); }
+    [data-cell] [data-cell-badge=caution] { color: var(--cell-caution); }
+    [data-cell] [data-cell-badge=error] { color: var(--cell-error); }
+    [data-cell] [data-cell-field-group] { margin: 0; padding: 0; border: 0; min-inline-size: 0; }
+    [data-cell] [data-cell-field-group] > legend { padding: 0; margin-block-end: var(--cell-gap); }
+    [data-cell] [data-cell-disclosure] > summary {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--cell-pair);
+      min-block-size: var(--cell-height-regular);
+      cursor: pointer;
+      list-style: none;
+    }
+    [data-cell] [data-cell-disclosure] > summary::-webkit-details-marker { display: none; }
+    [data-cell] [data-cell-disclosure] > summary::after {
+      content: "";
+      flex: none;
+      inline-size: 0.42rem;
+      block-size: 0.42rem;
+      margin-inline: var(--cell-step);
+      border: solid currentColor;
+      border-width: 0 1.5px 1.5px 0;
+      transform: rotate(45deg);
+    }
+    [data-cell] [data-cell-disclosure][open] > summary::after { transform: rotate(225deg); }
+    [data-cell] [data-cell-disclosure][open] > summary { margin-block-end: var(--cell-pair); }
+    @media (forced-colors: active), (prefers-contrast: more) {
+      [data-cell] [data-cell-badge] { border: 1px solid; }
+    }
+    """
+}

@@ -1,0 +1,109 @@
+namespace blood_cell
+
+/// Keep standalone actions from accidentally submitting their nearest form.
+@derive(Copy, Eq)
+pub enum ActionKind { Button, Submit, Reset }
+
+/// The main command is solid. Reserve the destructive fill for loss of data.
+@derive(Copy, Eq)
+pub enum ActionLook { Solid, Lift, Accent, Tinted, Quiet, Destructive }
+
+/// A small built-in mark. The arrow follows the direction of the text.
+@derive(Copy, Eq)
+pub enum ActionGlyph { None, Plus, Close, Check, Arrow }
+
+/// Give every action a label. With a glyph, icon_only keeps the label for
+/// assistive technology. A busy action keeps its width and cannot be pressed.
+pub struct Action {
+    pub label: str
+    pub kind: ActionKind = .Button
+    pub look: ActionLook = .Solid
+    pub size: ControlSize = .Regular
+    pub glyph: ActionGlyph = .None
+    pub icon_only: bool = false
+    pub disabled: bool = false
+    pub busy: bool = false
+    pub id: str = ""
+    pub form: str = ""
+    pub name: str = ""
+    pub value: str = ""
+}
+
+/// A named set of commands. Each enabled button remains a separate tab stop.
+pub struct ActionGroup {
+    pub label: str
+    pub actions: Vec<Action>
+    pub vertical: bool = false
+}
+
+priv fn action_mark(glyph: ActionGlyph) -> str {
+    let path = match glyph {
+        .None => { return "" }
+        .Plus => "M8 3v10M3 8h10"
+        .Close => "M3.75 3.75l8.5 8.5m0-8.5l-8.5 8.5"
+        .Check => "M2.5 8.5l3.25 3.25L13.5 4"
+        .Arrow => "M2.5 8h11M9 3.5L13.5 8 9 12.5"
+    }
+    let turn = flag("data-cell-forward", glyph is .Arrow)
+    "<svg$turn aria-hidden=\"true\" viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" fill=\"none\"><path d=\"$path\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+}
+
+/// Render a native button. A named submit button contributes its value only
+/// when it initiates the submission.
+pub fn action(options: Action) -> Fragment {
+    let kind = match options.kind {
+        .Button => "button"
+        .Submit => "submit"
+        .Reset => "reset"
+    }
+    let layer = match options.look {
+        .Solid => "solid"
+        .Lift => "lift"
+        .Accent => "accent"
+        .Tinted => "tinted"
+        .Quiet => "quiet"
+        .Destructive => "destructive"
+    }
+    let text = match options.size {
+        .Tiny => "key"
+        .Small => "note"
+        _ => "label"
+    }
+    let icon_only = options.icon_only && options.glyph != .None
+    let button = "<button data-cell-action type=\"$kind\" data-cell-layer=\"$layer\" data-cell-type=\"$text\""
+    button.push(attr("data-cell-size", geometry(options.size).name))
+    button.push(optional_attr("id", options.id))
+    button.push(optional_attr("form", options.form))
+    button.push(optional_attr("name", options.name))
+    if !options.name.is_empty() || !options.value.is_empty() {
+        button.push(attr("value", options.value))
+    }
+    button.push(flag("disabled", options.disabled || options.busy))
+    if options.busy {
+        button.push(" aria-busy=\"true\"")
+    }
+    if icon_only {
+        button.push(" data-cell-icon-only")
+        button.push(attr("aria-label", options.label))
+    }
+    button.push(">")
+    button.push(action_mark(options.glyph))
+    if !icon_only {
+        button.push("<span>${escape(options.label)}</span>")
+    }
+    button.push("</button>")
+    fragment(move button)
+}
+
+/// Group related actions without changing their order or native form behaviour.
+pub fn action_group(options: ActionGroup) -> Fragment {
+    let group = "<div role=\"group\" data-cell-actions"
+    group.push(attr("aria-label", options.label))
+    group.push(flag("data-cell-vertical", options.vertical))
+    group.push(">")
+    for item in options.actions {
+        group.push(action(item).markup)
+    }
+    group.push("</div>")
+    fragment(move group)
+}

@@ -1,0 +1,39 @@
+namespace blood_cell
+
+priv fn field_attrs(id: str, name: str, required: bool, disabled: bool, note: str = "", error: str = "") -> str {
+    let out = attr("id", id)
+    out.push(optional_attr("name", name))
+    let ids = ""
+    if !note.is_empty() {
+        ids.push("$id-note")
+    }
+    if !error.is_empty() {
+        if !ids.is_empty() { ids.push(" ") }
+        ids.push("$id-error")
+        out.push(" aria-invalid=\"true\"")
+    }
+    out.push(optional_attr("aria-describedby", ids))
+    out.push(flag("required", required))
+    out.push(flag("disabled", disabled))
+    out
+}
+
+priv fn field_feedback(id: str, note: str, error: str) -> str {
+    let out = ""
+    let key = escape(id)
+    if !note.is_empty() {
+        out.push("<span data-cell-note data-cell-type=\"note\" id=\"$key-note\">${escape(note)}</span>")
+    }
+    if !error.is_empty() {
+        out.push("<span data-cell-error data-cell-type=\"note\" id=\"$key-error\">${escape(error)}</span>")
+    }
+    out
+}
+
+priv fn field_wrap(id: str, label: str, control: Fragment, note: str, error: str) -> Fragment {
+    let out = "<div data-cell-field><label data-cell-type=\"label\" for=\"${escape(id)}\">${escape(label)}</label>"
+    out.push(control.markup)
+    out.push(field_feedback(id, note, error))
+    out.push("</div>")
+    fragment(move out)
+}

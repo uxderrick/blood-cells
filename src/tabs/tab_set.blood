@@ -1,0 +1,72 @@
+namespace blood_cell
+
+/// Give each tab a distinct key, or leave it empty to use its zero-based
+/// position as a string. A disabled tab shows its label and omits the body.
+pub struct Tab {
+    pub label: str
+    pub body: Fragment
+    pub key: str = ""
+    pub disabled: bool = false
+}
+
+/// Use a unique document id and a name for the whole set. The first enabled
+/// tab opens if initial_key is absent, unavailable or unknown.
+pub struct TabSet {
+    pub id: str
+    pub label: str
+    pub tabs: Vec<Tab>
+    pub initial_key: str = ""
+    pub vertical: bool = false
+    pub wrap_focus: bool = true
+    pub select_on_focus: bool = false
+}
+
+/// Start with links to readable sections. The optional browser script turns
+/// them into tabs. Arrow keys move focus. Enter or Space opens the focused tab.
+/// Set select_on_focus to open it as soon as focus moves.
+pub fn tab_set(options: TabSet) -> Fragment {
+    if options.tabs.is_empty() { return fragment("") }
+    let html = "<div data-cell-tabs"
+    html.push(attr("id", options.id))
+    html.push(optional_attr("data-cell-tab-initial", options.initial_key))
+    html.push(flag("data-cell-tab-vertical", options.vertical))
+    html.push(flag("data-cell-tab-wrap", options.wrap_focus))
+    html.push(flag("data-cell-tab-auto", options.select_on_focus))
+    html.push("><div data-cell-tab-strip role=\"group\"")
+    html.push(attr("aria-label", options.label))
+    html.push(">")
+
+    let panels = ""
+    for i in 0..options.tabs.len() {
+        let tab = options.tabs[i]
+        let label = escape(tab.label)
+        let trigger = "${options.id}-tab-$i"
+        let panel = "${options.id}-panel-$i"
+        let key = if tab.key.is_empty() { "$i" } else { tab.key.clone() }
+        if tab.disabled {
+            html.push("<span aria-disabled=\"true\"")
+        } else {
+            html.push("<a")
+            html.push(attr("href", "#$panel"))
+        }
+        html.push(" data-cell-tab data-cell-type=\"label\"")
+        html.push(attr("id", trigger))
+        html.push(attr("data-cell-tab-key", key))
+        html.push(">$label")
+        html.push(if tab.disabled { "</span>" } else { "</a>" })
+
+        panels.push("<section data-cell-tab-panel")
+        panels.push(attr("id", panel))
+        if tab.disabled {
+            panels.push(" hidden></section>")
+        } else {
+            panels.push(" tabindex=\"-1\"><h3 data-cell-tab-heading data-cell-type=\"title\">$label</h3>")
+            panels.push(tab.body.markup)
+            panels.push("</section>")
+        }
+    }
+    html.push("</div>")
+    html.push(panels)
+    html.push("</div>")
+    fragment(move html)
+}

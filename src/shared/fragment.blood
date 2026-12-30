@@ -1,0 +1,48 @@
+namespace blood_cell
+
+/// HTML produced by a builder. Plain strings only enter through text or a typed field.
+pub struct Fragment {
+    priv markup: str
+}
+
+/// Return the finished markup for an HTML response.
+pub fn Fragment.html(f: Fragment) -> str {
+    f.markup.clone()
+}
+
+priv fn fragment(move markup: str) -> Fragment {
+    Fragment { markup }
+}
+
+// The same text can appear in a label, a quoted value or a textarea.
+// Preserve carriage returns across the line ending normalisation in HTML.
+priv fn escape(value: str) -> str {
+    value.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;").replace("'", "&#39;").replace("\r", "&#13;")
+}
+
+/// Render a literal string, including punctuation that looks like markup.
+pub fn text(value: str) -> Fragment {
+    fragment(escape(value))
+}
+
+/// Place fragments next to each other without adding a container.
+pub fn group(parts: Vec<Fragment>) -> Fragment {
+    let result = ""
+    for part in parts {
+        result.push(part.markup)
+    }
+    fragment(move result)
+}
+
+// Attribute names are fixed by the caller inside the package.
+priv fn attr(name: str, value: str) -> str {
+    " $name=\"${escape(value)}\""
+}
+
+priv fn optional_attr(name: str, value: str) -> str {
+    if value.is_empty() { "" } else { attr(name, value) }
+}
+
+priv fn flag(name: str, enabled: bool) -> str {
+    if enabled { " $name" } else { "" }
+}

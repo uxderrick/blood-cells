@@ -1,0 +1,59 @@
+namespace blood_cell
+
+test "without script each available section has a working link and a heading" {
+    let html = tab_set(TabSet {
+        id: "settings", label: "Project & team",
+        tabs: [
+            Tab { label: "Details", body: text("Draft & notes") },
+            Tab { label: "Activity", body: text("Saved") }
+        ]
+    }).html()
+    assert html.contains("aria-label=\"Project &amp; team\"")
+    assert html.contains("href=\"#settings-panel-0\"")
+    assert html.contains("id=\"settings-panel-0\"")
+    assert html.contains("id=\"settings-tab-1\"")
+    assert html.contains("data-cell-tab-key=\"1\"")
+    assert html.contains("Details</h3>Draft &amp; notes")
+    assert html.contains("Activity</h3>Saved")
+    assert html.contains(" data-cell-tab-wrap")
+    assert !html.contains(" data-cell-tab-auto")
+    assert !html.contains(" hidden")
+    assert !html.contains("role=\"tab\"")
+    assert !html.contains("<script")
+}
+
+test "disabled tabs provide a name without an active link or form controls" {
+    let html = tab_set(TabSet {
+        id: "notes", label: "Notes", initial_key: "draft",
+        tabs: [
+            Tab { label: "Draft", key: "draft", body: text("Unavailable"), disabled: true },
+            Tab { label: "Sent", body: text("Delivered") }
+        ]
+    }).html()
+    assert html.contains("aria-disabled=\"true\"")
+    assert html.contains("Draft</span>")
+    assert html.contains("id=\"notes-panel-0\" hidden")
+    assert !html.contains("href=\"#notes-panel-0\"")
+    assert !html.contains("Unavailable")
+    assert html.contains("href=\"#notes-panel-1\"")
+}
+
+test "tab keys stay separate from document ids and text is escaped" {
+    let html = tab_set(TabSet {
+        id: "view", label: "View", vertical: true, select_on_focus: true,
+        wrap_focus: false, initial_key: "\"now\"",
+        tabs: [Tab { key: "\"now\"", label: "Now <here>", body: text("<script>") }]
+    }).html()
+    assert html.contains("data-cell-tab-initial=\"&quot;now&quot;\"")
+    assert html.contains("data-cell-tab-key=\"&quot;now&quot;\"")
+    assert html.contains("id=\"view-tab-0\"")
+    assert html.contains(" data-cell-tab-vertical")
+    assert html.contains(" data-cell-tab-auto")
+    assert !html.contains(" data-cell-tab-wrap")
+    assert html.contains("Now &lt;here&gt;")
+    assert !html.contains("<script>")
+}
+
+test "an empty tab set creates no empty navigation landmark" {
+    assert tab_set(TabSet { id: "empty", label: "Empty", tabs: [] }).html().is_empty()
+}

@@ -1,0 +1,65 @@
+namespace blood_cell
+
+priv fn entry_styles() -> str {
+    """
+    [data-cell] :is([data-cell-entry], [data-cell-frame])[data-cell-layer] {
+      display: block;
+      inline-size: 100%;
+      min-inline-size: 0;
+      min-block-size: var(--cell-height);
+      border-radius: var(--cell-radius);
+      transition: background-color var(--cell-respond) var(--cell-ease), box-shadow var(--cell-respond) var(--cell-ease);
+    }
+    [data-cell] [data-cell-entry]::placeholder { opacity: 1; color: var(--cell-quiet); }
+    [data-cell] [data-cell-entry]:disabled { cursor: not-allowed; }
+    [data-cell] textarea[data-cell-entry] {
+      padding-block: var(--cell-pair);
+      resize: vertical;
+    }
+    [data-cell] [data-cell-frame][data-cell-layer] {
+      display: flex;
+      gap: var(--cell-gap);
+      align-items: center;
+      cursor: text;
+    }
+    [data-cell] [data-cell-frame] [data-cell-edge] {
+      color: var(--cell-quiet);
+      max-inline-size: 35%;
+      overflow-wrap: anywhere;
+      user-select: none;
+    }
+    [data-cell] [data-cell-frame] [data-cell-entry] {
+      flex: 1 1 0;
+      min-inline-size: 0;
+      align-self: stretch;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+    }
+    [data-cell] [data-cell-frame]:focus-within {
+      outline: var(--cell-outline);
+      outline-offset: 2px;
+    }
+    [data-cell] [data-cell-frame]:focus-within [data-cell-entry] { outline: none; }
+    [data-cell] [data-cell-frame]:has(:disabled) { opacity: 0.55; cursor: not-allowed; }
+    [data-cell] [data-cell-frame]:has([aria-invalid=true]) {
+      box-shadow: inset 0 0 0 1.5px var(--cell-error);
+    }
+    @media (hover: hover) {
+      [data-cell] [data-cell-frame]:hover:has(:enabled) { background-color: var(--cell-entry-hover); }
+    }
+    @media (pointer: coarse), (width < 48rem) {
+      [data-cell] [data-cell-frame] [data-cell-entry] { font-size: max(1rem, 16px); }
+    }
+    @media (forced-colors: active), (prefers-contrast: more), print {
+      [data-cell] [data-cell-frame]:has([aria-invalid=true]) {
+        border: 3px double var(--cell-error);
+        box-shadow: none;
+      }
+      [data-cell] [data-cell-frame]:has(:disabled) { opacity: 1; color: GrayText; }
+    }
+
+    """
+}

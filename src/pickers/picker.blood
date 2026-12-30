@@ -1,0 +1,103 @@
+namespace blood_cell
+
+/// Keep the submitted value stable when a label changes. Consecutive items
+/// sharing a group appear together. Details are visible in searchable lists.
+pub struct Pick {
+    pub label: str
+    pub value: str
+    pub group: str = ""
+    pub detail: str = ""
+    pub selected: bool = false
+    pub disabled: bool = false
+}
+
+/// A form field with a fixed set of choices. The first marked item wins
+/// for single selection. Reserve an empty value for the placeholder.
+pub struct Picker {
+    pub id: str
+    pub name: str
+    pub label: str
+    pub items: Vec<Pick>
+    pub placeholder: str = ""
+    pub size: ControlSize = .Regular
+    pub required: bool = false
+    pub disabled: bool = false
+    pub note: str = ""
+    pub error: str = ""
+    pub form: str = ""
+    pub search_label: str = "Find an option"
+    pub empty: str = "No matching options."
+    pub done: str = "Done"
+}
+
+/// A compact, grouped native select with browser typeahead.
+pub fn option_picker(options: Picker) -> Fragment {
+    render_picker(options, false, false)
+}
+
+/// A select that can open a searchable list with a second line per option.
+pub fn search_picker(options: Picker) -> Fragment {
+    render_picker(options, true, false)
+}
+
+/// A multi-select. Enabled choices submit repeated entries under one name.
+pub fn multi_picker(options: Picker) -> Fragment {
+    render_picker(options, true, true)
+}
+
+priv fn render_picker(p: Picker, rich: bool, multiple: bool) -> Fragment {
+    let size = attr("data-cell-size", geometry(p.size).name)
+    let out = "<div data-cell-picker$size><select data-cell-layer=\"entry\""
+    out.push(field_attrs(p.id, p.name, p.required, p.disabled, p.note, p.error))
+    out.push(optional_attr("form", p.form))
+    out.push(flag("multiple", multiple))
+    out.push(">")
+    if !multiple && !p.placeholder.is_empty() {
+        out.push("<option value=\"\">${escape(p.placeholder)}</option>")
+    }
+    let previous = ""
+    let selected = false
+    for item in p.items {
+        if item.group != previous {
+            if !previous.is_empty() { out.push("</optgroup>") }
+            if !item.group.is_empty() {
+                out.push("<optgroup label=\"${escape(item.group)}\">")
+            }
+            previous = item.group.clone()
+        }
+        let current = item.selected && (multiple || !selected)
+        selected = selected || current
+        out.push("<option")
+        out.push(attr("value", item.value))
+        out.push(optional_attr("data-cell-detail", item.detail))
+        out.push(flag("selected", current))
+        out.push(flag("disabled", item.disabled))
+        out.push(">${escape(item.label)}</option>")
+    }
+    if !previous.is_empty() { out.push("</optgroup>") }
+    out.push("</select>")
+    if rich { write_picker_shell(mut out, p, multiple) }
+    out.push("</div>")
+    field_wrap(p.id, p.label, fragment(move out), p.note, p.error)
+}
+
+// Keep the select as the only form value. The optional browser adapter
+// mounts this template and reads its choices from the select.
+priv fn write_picker_shell(mut out: str, p: Picker, multiple: bool) {
+    let key = escape(p.id)
+    let label = escape(p.label)
+    let search = escape(p.search_label)
+    out.push("<template data-cell-search>")
+    out.push("<button type=\"button\" data-cell-layer=\"entry\" data-cell-trigger id=\"$key-trigger\" popovertarget=\"$key-panel\" aria-haspopup=\"dialog\" aria-labelledby=\"$key-label $key-value\">")
+    out.push("<span id=\"$key-value\" data-cell-value data-placeholder=\"${escape(p.placeholder)}\"></span></button>")
+    out.push("<div data-cell-panel popover=\"auto\" role=\"dialog\" id=\"$key-panel\" aria-label=\"$label\">")
+    out.push("<input type=\"search\" role=\"combobox\" autocomplete=\"off\" data-cell-filter data-cell-layer=\"entry\"")
+    out.push(" aria-autocomplete=\"list\" aria-expanded=\"true\" aria-controls=\"$key-options\" aria-label=\"$search\" placeholder=\"$search\" autofocus>")
+    out.push("<div data-cell-options role=\"listbox\" id=\"$key-options\" aria-label=\"$label\"")
+    if multiple { out.push(" aria-multiselectable=\"true\"") }
+    out.push("></div><p role=\"status\" data-cell-no-match hidden>${escape(p.empty)}</p>")
+    if multiple {
+        out.push("<button data-cell-done type=\"button\" data-cell-layer=\"solid\" popovertarget=\"$key-panel\" popovertargetaction=\"hide\">${escape(p.done)}</button>")
+    }
+    out.push("</div><span data-cell-validation data-cell-error data-cell-type=\"note\" role=\"alert\" hidden></span></template>")
+}

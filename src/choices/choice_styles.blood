@@ -1,0 +1,194 @@
+namespace blood_cell
+
+priv fn choice_styles() -> str {
+    """
+    [data-cell] .cell-choices {
+      min-inline-size: 0;
+      margin: 0;
+      padding: 0;
+      border: 0;
+    }
+    [data-cell] .cell-choices > legend {
+      padding: 0;
+      margin-block-end: var(--cell-gap);
+    }
+    [data-cell] [data-cell-choice] {
+      position: relative;
+      display: flex;
+      gap: var(--cell-pair);
+      box-sizing: border-box;
+      inline-size: fit-content;
+      max-inline-size: 100%;
+      min-block-size: var(--cell-height-compact);
+      padding-block: var(--cell-gap);
+      cursor: pointer;
+    }
+    [data-cell] [data-cell-choice] > input {
+      position: absolute;
+      inset: 0;
+      margin: 0;
+      inline-size: 100%;
+      block-size: 100%;
+      opacity: 0;
+      cursor: inherit;
+    }
+    [data-cell] .cell-choice-mark {
+      display: grid;
+      place-items: center;
+      box-sizing: border-box;
+      flex: none;
+      inline-size: 1rem;
+      block-size: 1rem;
+      margin-block-start: 0.125rem;
+      background: var(--cell-lift);
+      border: 1px solid var(--cell-quiet);
+      border-radius: var(--cell-step);
+      box-shadow: var(--cell-shadow-edge);
+      transition: background-color var(--cell-reveal) var(--cell-ease);
+    }
+    [data-cell] :checked + .cell-choice-mark {
+      background: var(--cell-solid);
+      color: var(--cell-on-solid);
+      border-color: var(--cell-solid);
+      box-shadow: none;
+    }
+    [data-cell] [data-cell-choice=check] :checked + span::before {
+      content: "";
+      inline-size: 0.25rem;
+      block-size: 0.5rem;
+      border: solid currentColor;
+      border-width: 0 0.125rem 0.125rem 0;
+      transform: translateY(-0.0625rem) rotate(45deg);
+    }
+    [data-cell] [data-cell-choice=check] :indeterminate + span {
+      background: var(--cell-solid);
+      color: var(--cell-on-solid);
+      border-color: var(--cell-solid);
+    }
+    [data-cell] [data-cell-choice=check] :indeterminate + span::before {
+      content: "";
+      inline-size: 0.5rem;
+      block-size: 0.125rem;
+      background: currentColor;
+    }
+    [data-cell] [data-cell-choice=radio] .cell-choice-mark {
+      border-radius: 50%;
+    }
+    [data-cell] [data-cell-choice=radio] :checked + span::before {
+      content: "";
+      border-radius: 50%;
+      background: currentColor;
+      inline-size: var(--cell-pair);
+      block-size: var(--cell-pair);
+    }
+    [data-cell] [data-cell-choice=switch] .cell-choice-mark {
+      position: relative;
+      margin: 0;
+      inline-size: 2rem;
+      block-size: 1.25rem;
+      border-radius: var(--cell-radius-tag);
+    }
+    [data-cell] [data-cell-choice=switch] .cell-choice-mark::before {
+      content: "";
+      position: absolute;
+      inset-inline-start: calc(0.1875rem - 1px);
+      inline-size: 0.875rem;
+      block-size: 0.875rem;
+      border-radius: var(--cell-step);
+      background: var(--cell-quiet);
+      transition: translate var(--cell-respond) var(--cell-ease);
+    }
+    [data-cell] [data-cell-choice=switch] :checked + span::before {
+      translate: var(--cell-pad-entry);
+      background: currentColor;
+    }
+    [data-cell] [data-cell-choice=switch]:dir(rtl) :checked + span::before {
+      translate: calc(-1 * var(--cell-pad-entry));
+    }
+    [data-cell] .cell-segments {
+      display: flex;
+      flex-wrap: wrap;
+      inline-size: fit-content;
+      gap: var(--cell-step);
+      padding: var(--cell-step);
+      background: var(--cell-entry);
+      border-radius: var(--cell-radius-regular);
+      box-shadow: var(--cell-shadow-entry);
+    }
+    [data-cell] [data-cell-choice=press] {
+      padding: 0;
+      flex: auto;
+    }
+    [data-cell] [data-cell-choice=press] > span {
+      display: grid;
+      flex: auto;
+      place-items: center;
+      padding: var(--cell-step) var(--cell-pad-entry);
+      border: 1px solid var(--cell-rule);
+      border-radius: var(--cell-radius-row);
+      background: var(--cell-entry);
+      text-align: center;
+      color: var(--cell-quiet);
+    }
+    [data-cell] .cell-segments [data-cell-choice] > span {
+      background: transparent;
+      border-color: transparent;
+    }
+    [data-cell] [data-cell-choice=press] :checked + span {
+      background: var(--cell-lift);
+      box-shadow: var(--cell-shadow-lift);
+      border-color: var(--cell-rule);
+      color: var(--cell-ink);
+    }
+    [data-cell] :not(.cell-segments) > [data-cell-choice=press] :checked + span {
+      background: var(--cell-solid);
+      color: var(--cell-on-solid);
+      box-shadow: none;
+    }
+    [data-cell] [data-cell-choice] :focus-visible + span {
+      outline: var(--cell-outline);
+      outline-offset: 2px;
+    }
+    [data-cell] [data-cell-choice] :is([aria-invalid=true], :user-invalid) + span,
+    [data-cell] .cell-choices[aria-invalid=true] input + span {
+      border-color: var(--cell-error);
+    }
+    [data-cell] [data-cell-choice]:has(:disabled) {
+      cursor: not-allowed;
+      opacity: 0.55;
+    }
+    @media (hover: hover) and (forced-colors: none) {
+      [data-cell] [data-cell-choice]:hover :enabled:not(:checked) + span {
+        background: var(--cell-lift-hover);
+        color: var(--cell-ink);
+      }
+    }
+    @media (pointer: coarse) {
+      [data-cell] [data-cell-choice] { min-block-size: var(--cell-height-large); }
+      [data-cell] [data-cell-choice]:not([data-cell-choice=press]) { padding-block: 0.875rem; }
+    }
+    @media (forced-colors: active), (prefers-contrast: more), print {
+      [data-cell] .cell-segments,
+      [data-cell] [data-cell-choice] input + span {
+        box-shadow: none;
+        border-color: currentColor;
+      }
+      [data-cell] [data-cell-choice=press] :checked + span {
+        text-decoration: underline;
+        text-underline-offset: var(--cell-step);
+      }
+      [data-cell] [data-cell-choice]:has(:disabled) { opacity: 1; color: GrayText; }
+    }
+    @media (forced-colors: active), print {
+      [data-cell] [data-cell-choice] .cell-choice-mark {
+        forced-color-adjust: none;
+        background: Canvas;
+        color: CanvasText;
+        border-color: currentColor;
+      }
+      [data-cell] [data-cell-choice=switch] .cell-choice-mark::before { background: currentColor; }
+      [data-cell] [data-cell-choice] :disabled + span { color: GrayText; }
+    }
+
+    """
+}

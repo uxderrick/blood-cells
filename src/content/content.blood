@@ -1,0 +1,133 @@
+namespace blood_cell
+
+/// Apply a type role without changing the meaning of the surrounding element.
+pub fn words(value: str, role: TypeRole) -> Fragment {
+    let name = type_style(role, .Compact).name
+    fragment("<span data-cell-type=\"$name\">${escape(value)}</span>")
+}
+
+/// A label that describes a state in words as well as colour.
+@derive(Copy, Eq)
+pub enum BadgeTone { Neutral, Notice, Confirm, Caution, Error }
+
+pub fn badge(label: str, tone: BadgeTone = .Neutral) -> Fragment {
+    let name = match tone {
+        .Neutral => "neutral"
+        .Notice => "notice"
+        .Confirm => "confirm"
+        .Caution => "caution"
+        .Error => "error"
+    }
+    fragment("<span data-cell-badge=\"$name\" data-cell-type=\"note\">${escape(label)}</span>")
+}
+
+/// Use a thematic break between groups that have their own meaning.
+pub fn divider() -> Fragment {
+    fragment("<hr data-cell-divider>")
+}
+
+/// Arrange blocks vertically with the same inset as a card.
+pub fn stack(parts: Vec<Fragment>) -> Fragment {
+    fragment("<div data-cell-stack>${group(parts).markup}</div>")
+}
+
+/// Place related content on one wrapping line.
+pub fn row(parts: Vec<Fragment>) -> Fragment {
+    fragment("<div data-cell-row>${group(parts).markup}</div>")
+}
+
+/// Pick a heading level by the position of a card in the document.
+@derive(Copy, Eq)
+pub enum Heading { Two, Three, Four, Five, Six }
+
+/// A surface for one subject. The header and footer disappear when empty.
+pub struct Card {
+    pub body: Fragment
+    pub title: str = ""
+    pub description: str = ""
+    pub heading: Heading = .Two
+    pub aside: Option<Fragment> = .None
+    pub footer: Vec<Fragment> = []
+    pub compact: bool = false
+}
+
+pub fn card(options: Card) -> Fragment {
+    let out = "<div data-cell-card data-cell-layer=\"surface\""
+    out.push(flag("data-cell-compact", options.compact))
+    out.push(">")
+    if !options.title.is_empty() || !options.description.is_empty() || options.aside.is_some() {
+        out.push("<div data-cell-card-head><div>")
+        if !options.title.is_empty() {
+            let tag = match options.heading {
+                .Two => "h2"
+                .Three => "h3"
+                .Four => "h4"
+                .Five => "h5"
+                .Six => "h6"
+            }
+            out.push("<$tag data-cell-type=\"title\">${escape(options.title)}</$tag>")
+        }
+        if !options.description.is_empty() {
+            out.push("<p data-cell-note>${escape(options.description)}</p>")
+        }
+        out.push("</div>")
+        if options.aside is .Some(part) {
+            out.push(part.markup)
+        }
+        out.push("</div>")
+    }
+    out.push(options.body.markup)
+    if !options.footer.is_empty() {
+        out.push("<div data-cell-card-foot>${group(options.footer).markup}</div>")
+    }
+    out.push("</div>")
+    fragment(move out)
+}
+
+/// Native disclosure. A shared, nonempty family allows only one section open.
+pub struct Disclosure {
+    pub label: str
+    pub body: Fragment
+    pub open: bool = false
+    pub family: str = ""
+}
+
+pub fn disclosure(options: Disclosure) -> Fragment {
+    let out = "<details data-cell-disclosure"
+    out.push(optional_attr("name", options.family))
+    out.push(flag("open", options.open))
+    out.push("><summary data-cell-type=\"label\">${escape(options.label)}</summary>")
+    out.push(options.body.markup)
+    out.push("</details>")
+    fragment(move out)
+}
+
+/// Group related fields under one visible name and an optional disabled state.
+pub fn field_group(legend: str, fields: Vec<Fragment>, disabled: bool = false) -> Fragment {
+    let out = "<fieldset data-cell-field-group"
+    out.push(flag("disabled", disabled))
+    out.push("><legend data-cell-type=\"label\">${escape(legend)}</legend>")
+    out.push(stack(fields).markup)
+    out.push("</fieldset>")
+    fragment(move out)
+}
+
+/// Submit to the current document. Get is for queries and Post is for changes.
+@derive(Copy, Eq)
+pub enum Method { Get, Post }
+
+pub struct Submission {
+    pub id: str
+    pub label: str
+    pub body: Fragment
+    pub method: Method = .Post
+}
+
+pub fn submission(options: Submission) -> Fragment {
+    let method = match options.method { .Get => "get", .Post => "post" }
+    let out = "<form method=\"$method\""
+    out.push(attr("id", options.id))
+    out.push(attr("aria-label", options.label))
+    out.push(">${options.body.markup}</form>")
+    fragment(move out)
+}

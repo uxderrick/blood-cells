@@ -1,0 +1,140 @@
+namespace blood_cell
+
+/// Give each control its own document id. A checked control sends its value
+/// under name. Reset restores checked, even after the user changes it.
+pub struct Check {
+    pub id: str
+    pub name: str
+    pub label: str
+    pub value: str = "on"
+    pub checked: bool = false
+    pub required: bool = false
+    pub disabled: bool = false
+    pub note: str = ""
+    pub error: str = ""
+}
+
+/// One labelled answer. Use distinct values within a set.
+pub struct Choice {
+    pub label: str
+    pub value: str
+    pub checked: bool = false
+    pub disabled: bool = false
+    pub required: bool = false
+}
+
+/// Give each set a unique id and a nonempty form name. Sets of radios in
+/// the same form need different names. The first checked radio wins.
+/// Required means one answer for radios and every enabled box for checks.
+/// To require specific boxes only, mark those items required instead.
+pub struct ChoiceSet {
+    pub id: str
+    pub name: str
+    pub legend: str
+    pub items: Vec<Choice>
+    /// On check sets, offer one unnamed control for every enabled choice.
+    pub all_label: str = ""
+    pub note: str = ""
+    pub error: str = ""
+    pub disabled: bool = false
+    pub required: bool = false
+}
+
+/// Mark an independent answer with a checkbox.
+pub fn check(options: Check) -> Fragment {
+    choice_control(options, .Check)
+}
+
+/// Turn a named preference on or off. Listen for change to apply it immediately.
+pub fn setting(options: Check) -> Fragment {
+    choice_control(options, .Switch)
+}
+
+/// Show a persistent on or off action as a pressable label.
+/// Space toggles a native checkbox, so the state survives without scripts.
+pub fn press_action(options: Check) -> Fragment {
+    choice_control(options, .Press)
+}
+
+/// Submit a separate value under the same name for each checked answer.
+pub fn check_set(options: ChoiceSet) -> Fragment {
+    choice_group(options, .Check)
+}
+
+/// Choose one answer. Arrow keys move between enabled radios.
+pub fn single_choice(options: ChoiceSet) -> Fragment {
+    choice_group(options, .Radio)
+}
+
+/// Choose one segment. A selected radio stays selected until another is chosen.
+pub fn press_group(options: ChoiceSet) -> Fragment {
+    choice_group(options, .PressRadio)
+}
+
+/// Toggle segments independently. Each segment is a separate checkbox.
+pub fn multi_press_group(options: ChoiceSet) -> Fragment {
+    choice_group(options, .Press)
+}
+
+@derive(Copy)
+priv enum ChoiceKind { Check, Radio, Switch, Press, PressRadio }
+
+priv fn choice_control(options: Check, kind: ChoiceKind) -> Fragment {
+    let attributes = field_attrs(
+        options.id, options.name, options.required && !options.disabled, options.disabled,
+        options.note, options.error,
+    )
+    let html = "<div>"
+    write_choice(mut html, kind, attributes, options.value, options.checked, options.label)
+    html.push(field_feedback(options.id, options.note, options.error))
+    html.push("</div>")
+    fragment(move html)
+}
+
+priv fn choice_group(options: ChoiceSet, kind: ChoiceKind) -> Fragment {
+    let one = kind is .Radio | .PressRadio
+    let segmented = kind is .Press | .PressRadio
+    let html = "<fieldset class=\"cell-choices\""
+    html.push(field_attrs(options.id, "", false, options.disabled, options.note, options.error))
+    html.push("><legend data-cell-type=\"label\">${escape(options.legend)}</legend>")
+    if kind is .Check && !options.all_label.is_empty() && !options.items.is_empty() {
+        html.push("<template data-cell-all>")
+        write_choice(mut html, .Check, " data-cell-toggle-all", "on", false, options.all_label)
+        html.push("</template>")
+    }
+    if segmented { html.push("<div class=\"cell-segments\">") }
+    let selected = false
+    let i: u64 = 0
+    for item in options.items {
+        let checked = item.checked && !(one && selected)
+        if checked { selected = true }
+        let required = (options.required || item.required) && !item.disabled && !options.disabled
+        let attributes = field_attrs("${options.id}-$i", options.name, required, item.disabled)
+        write_choice(mut html, kind, attributes, item.value, checked, item.label)
+        i += 1
+    }
+    if segmented { html.push("</div>") }
+    html.push(field_feedback(options.id, options.note, options.error))
+    html.push("</fieldset>")
+    fragment(move html)
+}
+
+priv fn write_choice(
+    mut html: str, kind: ChoiceKind, attributes: str, value: str, checked: bool, label: str,
+) {
+    let look = match kind {
+        .Check => "check"
+        .Radio => "radio"
+        .Switch => "switch"
+        .Press | .PressRadio => "press"
+    }
+    let input = if kind is .Radio | .PressRadio { "radio" } else { "checkbox" }
+    html.push("<label data-cell-choice=\"$look\" data-cell-type=\"label\"><input type=\"$input\"")
+    if kind is .Switch { html.push(" role=\"switch\"") }
+    html.push(attributes)
+    html.push(attr("value", value))
+    html.push(flag("checked", checked))
+    html.push(">")
+    if look != "press" { html.push("<span class=\"cell-choice-mark\" aria-hidden=\"true\"></span>") }
+    html.push("<span>${escape(label)}</span></label>")
+}

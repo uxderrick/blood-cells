@@ -1,0 +1,84 @@
+namespace blood_cell
+
+test "the input joins its visible label, guidance and correction" {
+    let html = text_entry(TextEntry {
+        id: "title", name: "project", label: "Project name", required: true,
+        note: "Keep it short.", error: "Try a different name.", value: "A & B"
+    }).html()
+    assert html.contains("for=\"title\">Project name</label>")
+    assert html.contains("type=\"text\"")
+    assert html.contains("id=\"title\"")
+    assert html.contains("name=\"project\"")
+    assert html.contains("value=\"A &amp; B\"")
+    assert html.contains(" required")
+    assert html.contains("aria-invalid=\"true\"")
+    assert html.contains("aria-describedby=\"title-note title-error\"")
+    assert html.contains("id=\"title-note\">Keep it short.")
+    assert html.contains("id=\"title-error\">Try a different name.")
+}
+
+test "entry edges frame one native value and cannot add markup" {
+    let html = text_entry(TextEntry {
+        id: "path", name: "path", label: "Location", prefix: "<home>", suffix: "& more",
+        size: .Compact, value: "work", placeholder: "Folder\" inert=\"", read_only: true,
+        required: true, form: "workspace"
+    }).html()
+    assert html.contains("data-cell-size=\"compact\"")
+    assert html.contains("data-cell-frame")
+    assert html.split("data-cell-layer=\"entry\"").len() == 2
+    assert html.contains("&lt;home&gt;</span><input")
+    assert html.contains("&amp; more</span>")
+    assert html.contains("value=\"work\"")
+    assert html.contains(" readonly")
+    assert html.contains("form=\"workspace\"")
+    assert !html.contains(" required")
+    assert !html.contains(" inert=\"")
+    assert !html.contains("aria-invalid")
+    assert !html.contains("aria-describedby")
+}
+
+test "text kinds select native keyboards and keep credentials out of the page" {
+    let kinds: Vec<EntryKind> = [.Text, .Search, .Email, .Phone, .Url, .Password]
+    let types = ["text", "search", "email", "tel", "url", "password"]
+    for i in 0..kinds.len() {
+        let html = text_entry(TextEntry {
+            id: "answer", name: "answer", label: "Answer", kind: kinds[i],
+            value: "draft", disabled: true, autofocus: true, autocomplete: "off"
+        }).html()
+        assert html.contains("type=\"${types[i]}\"")
+        assert html.contains("autocomplete=\"off\"")
+        assert html.contains(" disabled")
+        assert !html.contains(" autofocus")
+        assert html.contains("draft") == (kinds[i] != .Password)
+    }
+}
+
+test "single-line input passes length and format constraints to the browser" {
+    let html = text_entry(TextEntry {
+        id: "code", name: "code", label: "Reference", input_mode: "numeric",
+        pattern: "[0-9]+", min_length: 2, max_length: 8, autofocus: true
+    }).html()
+    assert html.contains("inputmode=\"numeric\"")
+    assert html.contains("pattern=\"[0-9]+\"")
+    assert html.contains("minlength=\"2\"")
+    assert html.contains("maxlength=\"8\"")
+    assert html.contains(" autofocus")
+}
+
+test "the multiline draft survives the parser and restores on reset" {
+    let html = multiline(Multiline {
+        id: "notes", name: "notes", label: "Notes", value: "\n</textarea>\nA & B",
+        note: "Optional", rows: 6, max_length: 240, read_only: true
+    }).html()
+    assert html.contains("rows=\"6\"")
+    assert html.contains("aria-describedby=\"notes-note\"")
+    assert html.contains("maxlength=\"240\"")
+    assert html.contains(" readonly")
+    assert html.contains(">\n\n&lt;/textarea&gt;\nA &amp; B</textarea>")
+    assert html.split("</textarea>").len() == 2
+    assert !html.contains(" value=")
+    let empty = multiline(Multiline { id: "other", name: "other", label: "Other", rows: 0 }).html()
+    assert empty.contains("rows=\"4\"")
+    assert empty.contains(">\n</textarea>")
+    assert !empty.contains("maxlength=")
+}

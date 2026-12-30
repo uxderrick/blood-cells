@@ -1,0 +1,73 @@
+namespace blood_cell
+
+test "an ordinary action is a button even inside a form" {
+    let html = action(Action { label: "Save & close <all>" }).html()
+    assert html.starts_with("<button ")
+    assert html.contains("type=\"button\"")
+    assert html.contains("data-cell-layer=\"solid\"")
+    assert html.contains("data-cell-size=\"regular\"")
+    assert html.contains("<span>Save &amp; close &lt;all&gt;</span>")
+    assert !html.contains(" disabled")
+    assert !html.contains("aria-busy")
+    assert !html.contains("<svg")
+}
+
+test "submitters preserve explicit empty and escaped values" {
+    let save = action(Action {
+        label: "Save", kind: .Submit, name: "intent", value: "draft\" & final",
+        form: "details", id: "save", look: .Accent, size: .Large
+    }).html()
+    assert save.contains("type=\"submit\"")
+    assert save.contains("name=\"intent\"")
+    assert save.contains("value=\"draft&quot; &amp; final\"")
+    assert save.contains("form=\"details\"")
+    assert save.contains("id=\"save\"")
+    assert save.contains("data-cell-layer=\"accent\"")
+    assert save.contains("data-cell-size=\"large\"")
+    let clear = action(Action { label: "Clear", kind: .Submit, name: "intent" }).html()
+    assert clear.contains("value=\"\"")
+}
+
+test "busy actions keep the label and glyph in the layout" {
+    let busy = action(Action { label: "Add", glyph: .Plus, busy: true }).html()
+    assert busy.contains(" disabled")
+    assert busy.contains("aria-busy=\"true\"")
+    assert busy.contains("<svg")
+    assert busy.contains("<span>Add</span>")
+    let disabled = action(Action { label: "Discard", disabled: true, look: .Destructive }).html()
+    assert disabled.contains(" disabled")
+    assert disabled.contains("data-cell-layer=\"destructive\"")
+    assert !disabled.contains("aria-busy")
+}
+
+test "a glyph alone keeps its name and a missing glyph restores visible text" {
+    let close = action(Action { label: "Close \"details\"", glyph: .Close, icon_only: true, look: .Quiet }).html()
+    assert close.contains("aria-label=\"Close &quot;details&quot;\"")
+    assert close.contains("aria-hidden=\"true\"")
+    assert close.contains("data-cell-icon-only")
+    assert !close.contains("<span>")
+    let text_only = action(Action { label: "Close", icon_only: true }).html()
+    assert text_only.contains("<span>Close</span>")
+    assert !text_only.contains("data-cell-icon-only")
+    let next = action(Action { label: "Next", glyph: .Arrow }).html()
+    assert next.contains("data-cell-forward")
+}
+
+test "action groups preserve the order and purpose of each command" {
+    let html = action_group(ActionGroup {
+        label: "Draft & review", vertical: true,
+        actions: [
+            Action { label: "Clear", kind: .Reset, look: .Lift },
+            Action { label: "Accept", glyph: .Check, look: .Tinted }
+        ]
+    }).html()
+    assert html.contains("role=\"group\"")
+    assert html.contains("aria-label=\"Draft &amp; review\"")
+    assert html.contains("data-cell-vertical")
+    let parts = html.split("<button ")
+    assert parts.len() == 3
+    assert parts[1].contains("type=\"reset\"")
+    assert parts[1].contains("data-cell-layer=\"lift\"")
+    assert parts[2].contains("data-cell-layer=\"tinted\"")
+    assert !html.contains("tabindex")
+}

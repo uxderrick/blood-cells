@@ -1,0 +1,130 @@
+namespace blood_cell
+
+/// Start and end follow the table's reading direction.
+@derive(Copy, Eq)
+pub enum ColumnAlign { Start, Center, End }
+
+/// Cell spacing changes with density. Text keeps its size.
+@derive(Copy, Eq)
+pub enum TableDensity { Regular, Compact, Roomy }
+
+/// A heading and the treatment of every cell beneath it.
+/// Set row_heading on the column that identifies each record.
+/// Give each sortable column a unique sort_key without a colon.
+pub struct Column {
+    pub label: str
+    pub align: ColumnAlign = .Start
+    pub row_heading: bool = false
+    pub sort_key: str = ""
+}
+
+/// Describe a set of records in display order. Supply one fragment per column.
+/// Use text for plain values and a component for an action or status.
+/// A sticky table scrolls within a limited height and keeps headings in view.
+pub struct Table {
+    pub caption: str
+    pub columns: Vec<Column>
+    pub rows: Vec<Vec<Fragment>>
+    pub empty: str = "No records yet."
+    pub density: TableDensity = .Regular
+    pub striped: bool = false
+    pub sticky: bool = false
+    /// The ID of a form elsewhere on the page. Omit for read-only headings.
+    pub sort_form: str = ""
+    /// The key that describes the current order, even without a sort form.
+    pub sorted_by: str = ""
+    pub descending: bool = false
+}
+
+/// Render a captioned HTML table. The caller supplies already ordered rows.
+/// With sort_form, each keyed heading submits the next order as a single
+/// field named sort, for example "files:asc" or "files:desc".
+pub fn table(options: Table) -> Fragment {
+    if options.caption.trim().is_empty() {
+        return text("Give this table a caption.")
+    }
+    if options.columns.is_empty() {
+        return text("Add a column to this table.")
+    }
+    for column in options.columns {
+        if column.label.trim().is_empty() {
+            return text("Give each column a label.")
+        }
+        if column.sort_key.contains(":") {
+            return text("Use a sort key without a colon.")
+        }
+    }
+    let density = match options.density {
+        .Regular => "regular"
+        .Compact => "compact"
+        .Roomy => "roomy"
+    }
+    let html = "<div data-cell-layer=\"surface\" data-cell-table=\"$density\" role=\"region\" tabindex=\"0\""
+    html.push(attr("aria-label", options.caption))
+    html.push(flag("data-cell-striped", options.striped))
+    html.push(flag("data-cell-sticky", options.sticky))
+    html.push("><table><caption data-cell-type=\"title\">")
+    html.push(escape(options.caption))
+    html.push("</caption><thead><tr>")
+    for column in options.columns {
+        write_column(mut html, column, options)
+    }
+    html.push("</tr></thead><tbody>")
+    if options.rows.is_empty() {
+        html.push("<tr><td data-cell-empty colspan=\"${options.columns.len()}\">")
+        html.push(escape(options.empty))
+        html.push("</td></tr>")
+    }
+    for row in options.rows {
+        if row.len() != options.columns.len() {
+            return text("Give each row one cell per column.")
+        }
+        html.push("<tr>")
+        for i in 0..row.len() {
+            let column = options.columns[i]
+            html.push(if column.row_heading { "<th scope=\"row\"" } else { "<td" })
+            html.push(column_alignment(column.align))
+            html.push(">")
+            html.push(row[i].markup)
+            html.push(if column.row_heading { "</th>" } else { "</td>" })
+        }
+        html.push("</tr>")
+    }
+    html.push("</tbody></table></div>")
+    fragment(move html)
+}
+
+priv fn column_alignment(align: ColumnAlign) -> str {
+    match align {
+        .Start => ""
+        .Center => " data-cell-align=\"center\""
+        .End => " data-cell-align=\"end\""
+    }
+}
+
+priv fn write_column(mut html: str, column: Column, options: Table) {
+    let active = !column.sort_key.is_empty() && column.sort_key == options.sorted_by
+    let sortable = !column.sort_key.is_empty() && !options.sort_form.is_empty()
+    html.push("<th scope=\"col\" data-cell-type=\"note\"")
+    html.push(column_alignment(column.align))
+    if active {
+        html.push(attr("aria-sort", if options.descending { "descending" } else { "ascending" }))
+    }
+    html.push(">")
+    if sortable {
+        let next = if active && !options.descending { "desc" } else { "asc" }
+        html.push("<button type=\"submit\" name=\"sort\"")
+        html.push(attr("form", options.sort_form))
+        html.push(attr("value", "${column.sort_key}:$next"))
+        html.push(">")
+    }
+    html.push(escape(column.label))
+    if sortable || active {
+        let mark = if !active { "↕" } else if options.descending { "↓" } else { "↑" }
+        html.push("<span aria-hidden=\"true\">$mark</span>")
+    }
+    if sortable {
+        html.push("</button>")
+    }
+    html.push("</th>")
+}
