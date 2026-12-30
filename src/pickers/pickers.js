@@ -3,6 +3,7 @@
   if (!("showPopover" in HTMLElement.prototype)) return
 
   function placeOnOpen(trigger, panel, picker) {
+    const alignEnd = !picker && Boolean(trigger.closest("[data-cell-row-actions]"))
     let events
     function position() {
       const box = trigger.getBoundingClientRect()
@@ -14,7 +15,8 @@
       panel.setAttribute("data-cell-placed", "")
       panel.style.width = picker ? Math.max(box.width, 240) + "px" : "max-content"
       panel.style.maxHeight = Math.max(100, Math.min(416, up ? above : below)) + "px"
-      const left = getComputedStyle(trigger).direction === "rtl" ? box.right - panel.offsetWidth : box.left
+      const rtl = getComputedStyle(trigger).direction === "rtl"
+      const left = rtl !== alignEnd ? box.right - panel.offsetWidth : box.left
       panel.style.left = Math.max(8, Math.min(left, width - panel.offsetWidth - 8)) + "px"
       panel.style.top = Math.max(8, Math.min(up ? box.top - panel.offsetHeight - 4 : box.bottom + 4,
         height - panel.offsetHeight - 8)) + "px"

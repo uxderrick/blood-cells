@@ -51,7 +51,7 @@ priv fn guide(source: str) -> str {
     chapter(mut nav, mut pages, parts, "Forms", [control_pages(), field_pages()])
     chapter(mut nav, mut pages, parts, "Choices", [choice_pages()])
     chapter(mut nav, mut pages, parts, "Lists and navigation", [list_pages(), combo_pages()])
-    chapter(mut nav, mut pages, parts, "Content", [feedback_pages(), block_pages(), basic_pages()])
+    chapter(mut nav, mut pages, parts, "Content", [feedback_pages(), avatar_pages(), block_pages(), basic_pages()])
     let html = """
     <!doctype html>
     <html lang="en" data-cell="auto">

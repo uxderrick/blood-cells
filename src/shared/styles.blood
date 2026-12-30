@@ -29,6 +29,7 @@ pub fn styles_for(families: Vec<Family>) -> str {
     if families.contains(.Content) {
         css.push(content_styles())
         css.push(basic_styles())
+        css.push(avatar_styles())
     }
     if families.contains(.Actions) { css.push(action_styles()) }
     if families.contains(.Entries) { css.push(entry_styles()) }

@@ -139,3 +139,13 @@ test "selection must identify one checkbox per row" {
     assert table(invalid).html().contains("one selection choice")
     assert table(Table { rows: [[text("Note")]], ..invalid }).html().contains("checkbox a label")
 }
+
+test "table headings use the label role and values keep the body size" {
+    let html = table(
+        caption: "Teams", columns: [.{ label: "Team", row_heading: true }],
+        rows: [[text("Studio")]], density: .Compact
+    ).html()
+    assert html.contains("<table data-cell-type=\"body\">")
+    assert html.contains("<th scope=\"col\" data-cell-type=\"label\">Team</th>")
+    assert html.contains("<th scope=\"row\">Studio</th>")
+}

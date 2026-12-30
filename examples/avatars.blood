@@ -1,0 +1,33 @@
+namespace specimen
+
+priv fn avatar_pages() -> Vec<Page> {
+    [
+        Page {
+            id: "avatar", title: "Avatar",
+            intro: "Identify a person or collection with a small image or initials.",
+            caption: "Landscape collections", sample: sample_avatar(),
+            tip: "When a name appears beside the avatar, leave the label empty so a screen reader announces it once.",
+            options: [
+                "src|The image to crop into a circle.",
+                "label|The full name when the avatar stands alone.",
+                "initials|One or two letters to display when no image is supplied."
+            ]
+        }
+    ]
+}
+
+priv fn sample_avatar() -> blood_cell.Fragment {
+    blood_cell.row([
+        blood_cell.avatar(src: "art/summit.svg", label: "Summit"),
+        blood_cell.avatar(src: "art/coast.svg", label: "Coast"),
+        blood_cell.avatar(src: "art/dusk.svg", label: "Dusk")
+    ])
+}
+
+priv fn sample_avatar_initials() -> blood_cell.Fragment {
+    blood_cell.row([
+        blood_cell.avatar(initials: "FN", label: "Field notes"),
+        blood_cell.avatar(initials: "DL", label: "Design log"),
+        blood_cell.avatar(initials: "PG", label: "Print guide")
+    ])
+}

@@ -334,8 +334,7 @@ byId("menu-draft").addEventListener("click", event => {
   requestAnimationFrame(() => { title.focus(); title.select() })
 })
 
-const projects = byId("sort-projects")
-projects.addEventListener("submit", event => {
+byId("sort-estimate").addEventListener("submit", event => {
   event.preventDefault()
   const button = event.submitter
   if (button?.name !== "sort") return
@@ -344,8 +343,11 @@ projects.addEventListener("submit", event => {
   const [key, order] = button.value.split(":")
   const sign = order === "asc" ? 1 : -1
   const body = table.tBodies[0]
-  const rows = [...body.rows].sort((a, b) => sign * a.cells[column].textContent.localeCompare(
-    b.cells[column].textContent, "en", { numeric: true }))
+  const value = row => row.cells[column].textContent
+  const compare = key === "item"
+    ? (a, b) => a.localeCompare(b)
+    : (a, b) => Number(a.replaceAll(",", "")) - Number(b.replaceAll(",", ""))
+  const rows = [...body.rows].sort((a, b) => sign * compare(value(a), value(b)))
   body.append(...rows)
   for (const item of table.querySelectorAll("th button[name=sort]")) {
     const active = item === button
@@ -356,6 +358,7 @@ projects.addEventListener("submit", event => {
   }
   report(table, "Sorted by " + key + (sign === 1 ? " in ascending order." : " in descending order."))
 })
+const projects = byId("table-example")
 projects.addEventListener("click", event => {
   const command = event.target.closest("[data-cell-command]")
   if (!command) return
@@ -366,7 +369,7 @@ projects.addEventListener("click", event => {
 })
 projects.addEventListener("change", () => {
   const count = projects.querySelectorAll("[data-cell-row-check]:checked").length
-  report(projects, count + (count === 1 ? " project selected" : " projects selected"))
+  report(projects.querySelector("table"), count + (count === 1 ? " project selected" : " projects selected"))
 })
 
 const draft = byId("draft")

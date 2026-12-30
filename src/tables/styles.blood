@@ -10,9 +10,10 @@ priv fn table_styles() -> str {
       max-inline-size: 100%;
       min-inline-size: 0;
       isolation: isolate;
-      border: 1px solid var(--cell-divider);
-      border-radius: var(--cell-radius-compact);
-      box-shadow: var(--cell-shadow-edge);
+      --cell-table-corner: var(--cell-radius-card-inner);
+      border-radius: var(--cell-table-corner);
+      background: var(--cell-table-heading);
+      box-shadow: none;
     }
     :where([data-cell] [data-cell-table=compact]) {
       --cell-row-height: var(--cell-height-roomy);
@@ -44,20 +45,19 @@ priv fn table_styles() -> str {
     :where([data-cell] [data-cell-table] > table > * > tr > :is(th, td)) {
       box-sizing: border-box;
       text-align: start;
-      color: var(--cell-supporting-text);
+      color: var(--cell-text);
       padding: var(--cell-step) var(--cell-col-pad);
       height: var(--cell-row-height);
       vertical-align: middle;
     }
     :where([data-cell] [data-cell-table] th[scope=row]) {
       min-inline-size: 8rem;
-      font-weight: 500;
-      color: var(--cell-text);
+      font-weight: 400;
     }
     :where([data-cell] [data-cell-table] th[scope=col]) {
       padding-block: 0;
-      height: var(--cell-height-regular);
-      background: color-mix(in srgb, var(--cell-table-heading) 62%, var(--cell-card));
+      height: var(--cell-height-roomy);
+      background: var(--cell-table-heading);
     }
     :where([data-cell] [data-cell-table] [data-cell-align=end]) { text-align: end; }
     :where([data-cell] [data-cell-table] [data-cell-align=center]) { text-align: center; }
@@ -87,11 +87,20 @@ priv fn table_styles() -> str {
     :where([data-cell] th[aria-sort=descending] [data-cell-sort]) { transform: rotate(180deg); }
     :where([data-cell] th[aria-sort] [data-cell-sort] path:first-child,
       [data-cell] th:not([aria-sort]) [data-cell-sort] path:last-child) { display: none; }
+    /* Paint the body on the cells so rounded corners survive sorting and scrolling. */
     :where([data-cell] [data-cell-table] > table > tbody > tr > *) {
       border-block-start: 1px solid var(--cell-divider);
+      background: var(--cell-row-fill, var(--cell-card));
     }
+    :where([data-cell] [data-cell-table] > table > tbody > tr > :first-child) { border-inline-start: 1px solid var(--cell-divider); }
+    :where([data-cell] [data-cell-table] > table > tbody > tr > :last-child) { border-inline-end: 1px solid var(--cell-divider); }
+    :where([data-cell] [data-cell-table] > table > tbody > tr:last-child > *) { border-block-end: 1px solid var(--cell-divider); }
+    :where([data-cell] [data-cell-table] > table > tbody > tr:first-child > :first-child) { border-start-start-radius: var(--cell-table-corner); }
+    :where([data-cell] [data-cell-table] > table > tbody > tr:first-child > :last-child) { border-start-end-radius: var(--cell-table-corner); }
+    :where([data-cell] [data-cell-table] > table > tbody > tr:last-child > :first-child) { border-end-start-radius: var(--cell-table-corner); }
+    :where([data-cell] [data-cell-table] > table > tbody > tr:last-child > :last-child) { border-end-end-radius: var(--cell-table-corner); }
     :where([data-cell] [data-cell-table][data-cell-striped] > table > tbody > tr:nth-child(even)) {
-      background: var(--cell-page);
+      --cell-row-fill: var(--cell-page);
     }
     :where([data-cell] [data-cell-table] td[data-cell-empty]) {
       padding-block: calc(2 * var(--cell-pad-card));
@@ -100,7 +109,7 @@ priv fn table_styles() -> str {
     :where([data-cell] [data-cell-selection], [data-cell] [data-cell-row-actions]) {
       inline-size: 1%;
       padding-block: 0;
-      padding-inline: var(--cell-pair) 0;
+      padding-inline: var(--cell-step) 0;
     }
     [data-cell] [data-cell-selection] [data-cell-choice=check] {
       display: grid;
@@ -109,7 +118,23 @@ priv fn table_styles() -> str {
       min-block-size: var(--cell-height-compact);
       padding: 0;
     }
-    [data-cell] [data-cell-selection] .cell-choice-mark { margin: 0; pointer-events: none; }
+    :where([data-cell] [data-cell-table] [data-cell-selection] + *) { padding-inline-start: var(--cell-step); }
+    [data-cell] [data-cell-selection] .cell-choice-mark {
+      margin: 0;
+      pointer-events: none;
+      border-radius: var(--cell-gap);
+    }
+    @media screen and (forced-colors: none) and (prefers-contrast: no-preference) {
+      [data-cell] [data-cell-selection] input:not(:checked) + .cell-choice-mark {
+        background: var(--cell-field);
+        color: var(--cell-supporting-text);
+        border-color: transparent;
+        box-shadow: none;
+      }
+      [data-cell] [data-cell-selection] label:hover input:enabled:not(:checked) + .cell-choice-mark {
+        background: var(--cell-field-hover);
+      }
+    }
     :where([data-cell] [data-cell-row-actions]) {
       padding-inline: 0 var(--cell-pair);
       text-align: end;
@@ -124,7 +149,7 @@ priv fn table_styles() -> str {
       text-indent: 200%;
       overflow: hidden;
       white-space: nowrap;
-      color: var(--cell-text);
+      color: var(--cell-supporting-text);
       background: transparent;
       box-shadow: none;
       border-radius: var(--cell-radius-row);
@@ -136,20 +161,30 @@ priv fn table_styles() -> str {
       inline-size: 24px;
       block-size: 24px;
       border: 0;
-      transform: scale(1.15);
+      transform: none;
       background: currentColor;
       forced-color-adjust: none;
       clip-path: path("M6 12.5V12M18 12.5V12M12 12.5V12M7 12.5C7 11.95 6.56 11.5 6 11.5C5.45 11.5 5 11.95 5 12.5C5 13.05 5.45 13.5 6 13.5C6.56 13.5 7 13.05 7 12.5ZM19 12.5C19 11.95 18.56 11.5 18 11.5C17.45 11.5 17 11.95 17 12.5C17 13.05 17.45 13.5 18 13.5C18.56 13.5 19 13.05 19 12.5ZM13 12.5C13 11.95 12.56 11.5 12 11.5C11.45 11.5 11 11.95 11 12.5C11 13.05 11.45 13.5 12 13.5C12.56 13.5 13 13.05 13 12.5Z");
     }
+    @supports (position-area: bottom) {
+      [data-cell] [data-cell-row-actions] [data-cell-panel]:not([data-cell-placed]) {
+        position-area: bottom span-inline-start;
+        justify-self: end;
+      }
+    }
     @media (hover: hover) {
       :where([data-cell] [data-cell-table] th button[name=sort]:hover) { color: var(--cell-text); }
-      :where([data-cell] [data-cell-table] > table > tbody > tr:hover) { background: var(--cell-table-row-hover); }
+      :where([data-cell] [data-cell-table] > table > tbody > tr:hover) { --cell-row-fill: var(--cell-table-row-hover); }
       [data-cell] [data-cell-row-actions] > [data-cell-menu] > [data-cell-trigger]:enabled:hover {
         background: var(--cell-action-hover);
       }
     }
     :where([data-cell] [data-cell-table] tr:has(> [data-cell-selection] [data-cell-row-check]:checked)) {
-      background: color-mix(in srgb, var(--cell-selected-choice) 7%, var(--cell-card));
+      --cell-row-fill: var(--cell-table-row-selected);
+    }
+    [data-cell] [data-cell-table] :is(th, td) > [data-cell-row]:has(> [data-cell-avatar]) {
+      flex-wrap: nowrap;
+      white-space: nowrap;
     }
     @media (width < 48rem) {
       :where([data-cell] [data-cell-table]) { --cell-col-pad: var(--cell-pad-field); }
