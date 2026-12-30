@@ -1,0 +1,75 @@
+namespace blood_cell
+
+/// The regular layout begins at 48 rem.
+@derive(Copy, Eq)
+pub enum Layout { Compact, Regular }
+
+/// Use the role of the words, independently of the heading level.
+@derive(Copy, Eq)
+pub enum TypeRole {
+    Key, Note, Body, Label, Title, Prompt, Page, Display, Greeting, Hero, Banner
+}
+
+/// Size and line height use a 16 px reference root. Tracking is in em.
+pub struct TypeStyle {
+    pub name: str
+    pub size: u64
+    pub line: f64
+    pub weight: u64
+    pub tracking: f64
+}
+
+priv fn style(move name: str, size: u64, line: f64, weight: u64, tracking: f64) -> TypeStyle {
+    TypeStyle { name, size, line, weight, tracking }
+}
+
+/// Read the type scale for a given layout. The stylesheet handles resizing.
+pub fn type_style(role: TypeRole, layout: Layout) -> TypeStyle {
+    match role {
+        .Key => style("key", 12, 16.0, 400, 0.0)
+        .Note => style("note", 13, 19.0, 400, 0.0)
+        .Body => style("body", 14, 21.0, 400, 0.0)
+        .Label => style("label", 14, 20.0, 500, 0.0)
+        .Title => style("title", 17, 24.0, 500, 0.0)
+        .Prompt => style("prompt", 19, 26.0, 500, 0.0)
+        .Page if layout is .Compact => style("page", 22, 28.0, 500, -0.015)
+        .Page => style("page", 26, 34.0, 500, -0.015)
+        .Display => style("display", 32, 36.0, 500, -0.02)
+        .Greeting if layout is .Compact => style("greeting", 30, 36.0, 500, 0.0)
+        .Greeting => style("greeting", 36, 40.0, 500, 0.0)
+        .Hero if layout is .Compact => style("hero", 30, 36.0, 500, -0.02)
+        .Hero => style("hero", 48, 57.6, 500, -0.02)
+        .Banner if layout is .Compact => style("banner", 32, 36.0, 500, -0.02)
+        .Banner => style("banner", 72, 72.0, 500, -0.02)
+    }
+}
+
+priv fn type_roles() -> Vec<TypeRole> {
+    [.Key, .Note, .Body, .Label, .Title, .Prompt, .Page, .Display, .Greeting, .Hero, .Banner]
+}
+
+priv fn write_type(mut css: str, layout: Layout) {
+    for role in type_roles() {
+        let t = type_style(role, layout)
+        if layout is .Regular && t.size == type_style(role, .Compact).size {
+            continue
+        }
+        if role is .Body {
+            // Preserve the root size. Every rem on the page depends on it.
+            css.push(":where(html[data-cell] > body, [data-cell]:not(html)),\n")
+        }
+        css.push(":where([data-cell] [data-cell-type=${t.name}]) {\n")
+        css.push("  font-size: ${t.size.to_f64() / 16.0}rem;\n")
+        css.push("  line-height: calc(${t.line} / ${t.size});\n")
+        if layout is .Compact {
+            css.push("  font-weight: ${t.weight};\n")
+            css.push("  letter-spacing: ${t.tracking}em;\n")
+            if role is .Title | .Prompt | .Page | .Display | .Greeting | .Hero | .Banner {
+                css.push("  text-wrap: balance;\n")
+            } else {
+                css.push("  text-wrap: pretty;\n")
+            }
+        }
+        css.push("}\n")
+    }
+}

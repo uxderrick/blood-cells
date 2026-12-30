@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en" data-cell="auto">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Foundations · Blood Cell</title>
+  <link rel="stylesheet" href="../build/blood-cell.css">
+  <style>
+    * { box-sizing: border-box }
+    body, h1, h2, h3, p, figure, fieldset { margin: 0 }
+    body { max-inline-size: 58rem; margin-inline: auto; padding: 0 clamp(1rem, 4vw, 2rem) 4rem }
+    header, .brand, .line, .actions, .picker, .picker label { display: flex; align-items: center }
+    header, .line, .actions { justify-content: space-between; gap: var(--cell-pair) }
+    header { padding-block: 1.25rem; border-block-end: 1px solid var(--cell-rule) }
+    .brand { gap: var(--cell-pair) }
+    .brand svg { color: var(--cell-accent); inline-size: 1.75rem }
+    .picker { padding: var(--cell-step); border: 0; border-radius: var(--cell-radius-action); background: var(--cell-well) }
+    .picker label { position: relative; justify-content: center; inline-size: 2.25rem; block-size: 2rem;
+      border-radius: var(--cell-radius-action); color: var(--cell-quiet); cursor: pointer }
+    .picker input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: inherit }
+    .picker label:has(:checked) { color: var(--cell-ink); background: var(--cell-lift); box-shadow: var(--cell-shadow-lift) }
+    .picker label:has(:focus-visible) { outline: var(--cell-outline); outline-offset: 1px }
+    html:has(#light:checked) { color-scheme: light }
+    html:has(#dark:checked) { color-scheme: dark }
+    .picker svg { inline-size: 1.125rem; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round }
+    main { display: grid; gap: 2.75rem; padding-block-start: 2.75rem }
+    h1 { margin-block-end: var(--cell-gap) }
+    h2 { margin-block-end: 1rem }
+    .muted, .sample span:last-child, figcaption, .timing { color: var(--cell-quiet) }
+    .columns { display: grid; gap: 2.5rem; grid-template-columns: minmax(0, 1fr) }
+    .sample { display: grid; grid-template-columns: 1fr max-content; gap: var(--cell-pair); align-items: center;
+      padding-block: 0.875rem; border-block-start: 1px solid var(--cell-rule) }
+    .sample span:last-child, .timing { font-size: 0.8125rem }
+    .wide { display: none }
+    .stack { padding: var(--cell-pad-surface); display: grid; gap: 1rem }
+    .field { display: grid; gap: var(--cell-gap) }
+    .field input { inline-size: 100%; min-inline-size: 0; transition: background-color var(--cell-respond) var(--cell-ease) }
+    .actions { flex-wrap: wrap }
+    .actions label, .move { display: flex; align-items: center; gap: var(--cell-pair); cursor: pointer }
+    [type=checkbox] { inline-size: 1.125rem; block-size: 1.125rem; margin: 0; accent-color: var(--cell-solid) }
+    button { min-block-size: var(--cell-height-regular); padding-inline: var(--cell-pad-surface); cursor: pointer }
+    .palette { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem var(--cell-pair) }
+    .chip { display: block; block-size: 4.5rem; border-radius: var(--cell-radius-regular); margin-block-end: var(--cell-pair) }
+    .paper { box-shadow: inset 0 0 0 1px var(--cell-rule) }
+    .sizes { display: grid; grid-template-columns: repeat(3, 1fr); align-items: end; gap: 1rem; text-align: center }
+    @media (min-width: 32rem) and (max-width: 47.99rem), (min-width: 53rem) {
+      .sizes { grid-template-columns: repeat(6, 1fr); gap: var(--cell-pair) }
+    }
+    .sizes i { display: block; background: var(--cell-entry); margin-block-end: var(--cell-gap) }
+    .sizes, .motion { min-block-size: 5.5rem }
+    .movement h2 { margin: 0 }
+    .motion { display: grid; gap: var(--cell-gap); margin-block-start: var(--cell-pair) }
+    .track { flex: 1; background: var(--cell-well); border-radius: var(--cell-radius-action) }
+    .track i { display: block; inline-size: 1.5rem; block-size: 0.75rem; background: var(--cell-accent);
+      border-radius: inherit; margin-inline-start: 0; transition: margin-inline-start var(--time) var(--cell-ease) }
+    .movement:has(input:checked) .track i { margin-inline-start: calc(100% - 1.5rem) }
+    .timing { inline-size: 4rem; text-align: end }
+    .motion .line > span:first-child { inline-size: 4rem }
+    .reduced { display: none }
+    @media (prefers-reduced-motion: reduce) {
+      .timing { display: none }
+      .reduced { display: inline }
+    }
+    @media (min-width: 48rem) {
+      .columns { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 4rem }
+      .palette { grid-template-columns: repeat(8, minmax(0, 1fr)) }
+      .wide { display: inline }
+      .narrow { display: none }
+    }
+    @media (forced-colors: active), (prefers-contrast: more) {
+      .picker label:has(:checked), .chip, .sizes i, .track i { border: 2px solid currentColor }
+    }
+    @media print {
+      .picker, .move { display: none }
+      section { break-inside: avoid }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand" data-cell-type="title">
+      <svg viewBox="0 0 32 32" aria-hidden="true">
+        <path fill="currentColor" fill-rule="evenodd" d="M3 27C-3 20 4 6 15 2c10-4 18 2 16 11C29 27 11 36 3 27Zm6-6c2 4 10 0 13-5 4-6-2-9-8-4-4 3-6 7-5 9Z"/>
+      </svg>
+      Blood Cell
+    </div>
+    <fieldset class="picker" aria-label="Appearance">
+      <label title="Use device appearance">
+        <input type="radio" name="theme" id="auto" aria-label="Device" checked>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="3"/><path d="M12 17v3m-4 0h8"/></svg>
+      </label>
+      <label title="Light">
+        <input type="radio" name="theme" id="light" aria-label="Light">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+      </label>
+      <label title="Dark">
+        <input type="radio" name="theme" id="dark" aria-label="Dark">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.7 14A9 9 0 0 1 10 3.3 9 9 0 1 0 20.7 14Z"/></svg>
+      </label>
+    </fieldset>
+  </header>
+  <main>
+    <div>
+      <h1 data-cell-type="greeting">Foundations</h1>
+      <p class="muted">Switch themes, edit a field or resize the page to see how the styles respond.</p>
+    </div>
+    <div class="columns">
+      <section>
+        <h2 data-cell-type="title">Type</h2>
+        <div class="sample"><span data-cell-type="page">Project settings</span><span>Page · <bdi class="wide">26 / 34</bdi><bdi class="narrow">22 / 28</bdi></span></div>
+        <div class="sample"><span data-cell-type="title">Recent activity</span><span>Title · 17 / 24</span></div>
+        <div class="sample"><span data-cell-type="body">Your draft is ready.</span><span>Body · 14 / 21</span></div>
+        <div class="sample"><span data-cell-type="note">Edited a minute ago</span><span>Note · 13 / 19</span></div>
+        <div class="sample"><span data-cell-type="key">Shift + Enter</span><span>Key · 12 / 16</span></div>
+      </section>
+      <section>
+        <h2 data-cell-type="title">Surface and fields</h2>
+        <form class="stack" data-cell-layer="surface" aria-label="Field preview">
+          <button type="submit" disabled hidden>Submit</button>
+          <div class="field">
+            <label for="project" data-cell-type="label">Project name</label>
+            <input id="project" data-cell-layer="entry" value="Field notes" aria-describedby="hint">
+            <p id="hint" data-cell-type="note" class="muted">Only this preview changes.</p>
+          </div>
+          <div class="field">
+            <label for="access" data-cell-type="label">Access</label>
+            <select id="access" data-cell-layer="entry"><option>Invited people</option><option>Everyone on the team</option></select>
+          </div>
+          <div class="actions">
+            <label><input type="checkbox" checked>Show activity</label>
+            <button type="reset" data-cell-type="label" data-cell-layer="solid">Reset</button>
+          </div>
+        </form>
+      </section>
+    </div>
+    <section>
+      <h2 data-cell-type="title">Colour</h2>
+      <div class="palette" data-cell-type="note">
+        <figure><i class="chip paper" style="background:var(--cell-surface)"></i><figcaption>Surface</figcaption></figure>
+        <figure><i class="chip paper" style="background:var(--cell-well)"></i><figcaption>Well</figcaption></figure>
+        <figure><i class="chip" style="background:var(--cell-quiet)"></i><figcaption>Quiet</figcaption></figure>
+        <figure><i class="chip" style="background:var(--cell-ink)"></i><figcaption>Ink</figcaption></figure>
+        <figure><i class="chip" style="background:var(--cell-accent)"></i><figcaption>Accent</figcaption></figure>
+        <figure><i class="chip" style="background:var(--cell-confirm)"></i><figcaption>Confirm</figcaption></figure>
+        <figure><i class="chip" style="background:var(--cell-notice)"></i><figcaption>Notice</figcaption></figure>
+        <figure><i class="chip" style="background:var(--cell-error)"></i><figcaption>Error</figcaption></figure>
+      </div>
+    </section>
+    <div class="columns">
+      <section>
+        <h2 data-cell-type="title">Height and corner</h2>
+        <div class="sizes" data-cell-type="note">
+          <figure><i style="height:var(--cell-height-tiny); border-radius:var(--cell-radius-tiny)"></i><figcaption>24 / 8</figcaption></figure>
+          <figure><i style="height:var(--cell-height-small); border-radius:var(--cell-radius-small)"></i><figcaption>28 / 10.5</figcaption></figure>
+          <figure><i style="height:var(--cell-height-compact); border-radius:var(--cell-radius-compact)"></i><figcaption>32 / 12</figcaption></figure>
+          <figure><i style="height:var(--cell-height-regular); border-radius:var(--cell-radius-regular)"></i><figcaption>36 / 14</figcaption></figure>
+          <figure><i style="height:var(--cell-height-roomy); border-radius:var(--cell-radius-roomy)"></i><figcaption>40 / 14</figcaption></figure>
+          <figure><i style="height:var(--cell-height-large); border-radius:var(--cell-radius-large)"></i><figcaption>48 / 18</figcaption></figure>
+        </div>
+      </section>
+      <section class="movement">
+        <div class="line">
+          <h2 data-cell-type="title">Motion</h2>
+          <label class="move" data-cell-type="note"><input type="checkbox">Move samples</label>
+        </div>
+        <p class="reduced" data-cell-type="note">Reduced motion is on. Changes are immediate.</p>
+        <div class="motion" data-cell-type="note">
+          <div class="line"><span>Reveal</span><div class="track"><i style="--time:var(--cell-reveal)"></i></div><span class="timing">100 ms</span></div>
+          <div class="line"><span>Respond</span><div class="track"><i style="--time:var(--cell-respond)"></i></div><span class="timing">150 ms</span></div>
+          <div class="line"><span>Expand</span><div class="track"><i style="--time:var(--cell-expand)"></i></div><span class="timing">200 ms</span></div>
+          <div class="line"><span>Slide</span><div class="track"><i style="--time:var(--cell-slide)"></i></div><span class="timing">450 ms</span></div>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,6 @@
+Package {
+    name: "cell_css"
+    entry: "cell_css.main"
+    caps: [.Stdio]
+    deps: [Dep { name: "blood_cell" }]
+}
