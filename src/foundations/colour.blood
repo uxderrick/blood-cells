@@ -6,7 +6,7 @@ pub enum Tone {
     Page, Card, ControlGroup, Divider, Text, SupportingText,
     PrimaryAction, PrimaryActionText, FeaturedAction, FeaturedActionText, Link,
     Field, FieldHover, SecondaryAction, SecondaryActionHover, MenuItemHover, ModalBackdrop,
-    Focus, Error, Notice, Confirm, Caution
+    Focus, Error, Notice, Confirm, Caution, Menu, Dialog
 }
 
 /// Both appearances of a colour, in CSS notation. The name follows --cell-.
@@ -24,8 +24,10 @@ priv fn pair(move name: str, move light: str, move dark: str) -> Swatch {
 pub fn swatch(tone: Tone) -> Swatch {
     match tone {
         .Page => pair("page", "oklch(0.988 0.003 106.5)", "oklch(0.153 0.006 107.1)")
-        .Card => pair("card", "white", "oklch(0.228 0.013 107.4)")
         .ControlGroup => pair("control-group", "oklch(0.966 0.005 106.5)", "oklch(0.19 0.009 107.2)")
+        .Card => pair("card", "oklch(0.992 0.002 106.5)", "oklch(0.228 0.013 107.4)")
+        .Menu => pair("menu", "oklch(0.996 0.001 106.5)", "oklch(0.26 0.013 107.4)")
+        .Dialog => pair("dialog", "white", "oklch(0.284 0.013 107.4)")
         .Divider => pair("divider", "oklch(0.93 0.007 106.5)", "oklch(1 0 0 / 10%)")
         .Text => pair("text", "oklch(0.153 0.006 107.1)", "oklch(0.988 0.003 106.5)")
         .SupportingText => pair("supporting-text", "oklch(0.5 0.031 107.3)", "oklch(0.737 0.021 106.9)")
@@ -37,7 +39,7 @@ pub fn swatch(tone: Tone) -> Swatch {
 
         // Place translucent fills directly on the page, a card or a control group.
         .Field => pair("field", "oklch(0.153 0.006 107.1 / 5%)", "oklch(0.988 0.003 106.5 / 8.5%)")
-        .FieldHover => pair("field-hover", "oklch(0.153 0.006 107.1 / 8%)", "oklch(0.988 0.003 106.5 / 12%)")
+        .FieldHover => pair("field-hover", "oklch(0.153 0.006 107.1 / 8%)", "oklch(0.988 0.003 106.5 / 10%)")
         .SecondaryAction => pair("secondary-action", "white", "oklch(0.988 0.003 106.5 / 12%)")
         .SecondaryActionHover => pair("secondary-action-hover", "oklch(0.954 0.0003 107.1)", "oklch(0.988 0.003 106.5 / 16%)")
         .MenuItemHover => pair("menu-item-hover", "oklch(0.153 0.006 107.1 / 5%)", "oklch(0.988 0.003 106.5 / 8%)")
@@ -56,7 +58,7 @@ priv fn tones() -> Vec<Tone> {
         .Page, .Card, .ControlGroup, .Divider, .Text, .SupportingText,
         .PrimaryAction, .PrimaryActionText, .FeaturedAction, .FeaturedActionText, .Link,
         .Field, .FieldHover, .SecondaryAction, .SecondaryActionHover, .MenuItemHover, .ModalBackdrop,
-        .Focus, .Error, .Notice, .Confirm, .Caution
+        .Focus, .Error, .Notice, .Confirm, .Caution, .Menu, .Dialog
     ]
 }
 

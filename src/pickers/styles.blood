@@ -138,8 +138,8 @@ priv fn picker_styles() -> str {
       [data-cell] [data-cell-command]:enabled:hover,
       [data-cell] [data-cell-options] [role=option]:not([aria-disabled=true]):hover { background-color: var(--cell-menu-item-hover); }
     }
-    @media (forced-colors: active), (prefers-contrast: more) {
-      [data-cell] [data-cell-panel] { border: 1px solid; }
+    @media (forced-colors: active), (prefers-contrast: more), print {
+      [data-cell] [data-cell-panel] { border: 1px solid currentColor; box-shadow: none; }
       [data-cell] [data-cell-options] [data-cell-active] { outline: var(--cell-outline); }
     }
 

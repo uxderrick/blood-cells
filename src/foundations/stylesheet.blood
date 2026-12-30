@@ -18,8 +18,6 @@ pub fn stylesheet() -> str {
       --cell-active-tab: var(--cell-secondary-action);
       --cell-table-heading: var(--cell-control-group);
       --cell-table-row-hover: var(--cell-menu-item-hover);
-      --cell-menu: var(--cell-card);
-      --cell-dialog: var(--cell-card);
       --cell-ease: cubic-bezier(0.22, 1, 0.36, 1);
       --cell-ease-slide: cubic-bezier(0.32, 0.72, 0, 1);
       --cell-ease-move: cubic-bezier(0.4, 0, 0.2, 1);

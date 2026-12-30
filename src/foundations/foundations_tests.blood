@@ -2,7 +2,7 @@ namespace blood_cell
 
 test "each colour has one property and two usable appearances" {
     let css = stylesheet().split("}")[0]
-    assert tones().len() == 22
+    assert tones().len() == 24
     for tone in tones() {
         let c = swatch(tone)
         assert !c.light.is_empty()
@@ -15,6 +15,31 @@ test "each colour has one property and two usable appearances" {
     assert swatch(.PrimaryActionText).light == swatch(.PrimaryActionText).dark
     assert swatch(.Text).light == swatch(.Page).dark
     assert swatch(.Text).dark == swatch(.Page).light
+}
+
+test "each surface has a distinct fill in both appearances" {
+    let surfaces: Vec<Tone> = [.Page, .ControlGroup, .Card, .Menu, .Dialog]
+    for i in 0..surfaces.len() {
+        let surface = swatch(surfaces[i])
+        for j in 0..i {
+            let other = swatch(surfaces[j])
+            assert surface.light != other.light
+            assert surface.dark != other.dark
+        }
+    }
+    assert swatch(.Menu).name == "menu"
+    assert swatch(.Dialog).name == "dialog"
+}
+
+test "raised surfaces keep a one pixel edge without changing their size" {
+    let css = stylesheet()
+    for name in ["card", "menu", "dialog"] {
+        let shadow = css.split("--cell-shadow-$name:")[1].split(";")[0]
+        assert shadow.trim().starts_with("0 0 0 1px light-dark(")
+        assert !shadow.contains("transparent")
+    }
+    assert css.contains("--cell-shadow-field: inset")
+    assert css.contains("border: 1px solid currentColor; box-shadow: none;")
 }
 
 test "primary actions gain chroma on capable displays" {
