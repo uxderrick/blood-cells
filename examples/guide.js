@@ -37,6 +37,7 @@ const mac = /Mac|iPhone|iPad/.test(navigator.platform)
 document.querySelector(".find kbd").classList.toggle("mac", mac)
 find.setAttribute("aria-keyshortcuts", mac ? "Meta+k" : "Control+k")
 const normalise = text => text.toLowerCase().replace(/[\s_-]+/g, "")
+const entries = links.map(link => ({link, key: normalise(link.textContent)}))
 let selected
 function clearResults() {
   popup.hidden = true
@@ -64,7 +65,7 @@ searchButton.onclick = () => {
   else closeSearch()
 }
 function selectResult(option) {
-  if (!option) return
+  if (!option || selected === option) return
   selected?.setAttribute("aria-selected", "false")
   selected = option
   option.setAttribute("aria-selected", "true")
@@ -73,10 +74,10 @@ function selectResult(option) {
 }
 function search() {
   const term = normalise(find.value)
-  const matches = links.filter(link => normalise(link.textContent).includes(term))
-  matches.sort((a,b) => normalise(a.textContent).indexOf(term) - normalise(b.textContent).indexOf(term))
+  const matches = entries.filter(entry => entry.key.includes(term))
+  matches.sort((a,b) => a.key.indexOf(term) - b.key.indexOf(term))
   clearResults()
-  results.replaceChildren(...matches.map(link => {
+  results.replaceChildren(...matches.map(({link}) => {
     const option = document.createElement("div")
     option.id = "result-" + link.hash.slice(1)
     option.setAttribute("role", "option")
@@ -132,15 +133,16 @@ document.addEventListener("keydown", event => {
   }
 })
 
+let activeSection
 function highlight() {
   const offset = parseFloat(getComputedStyle(root).scrollPaddingBlockStart) + 2
   const near = sections.findLastIndex(section => section.getBoundingClientRect().top <= offset)
   const bottom = scrollY > 0 && innerHeight + scrollY >= document.documentElement.scrollHeight - 2
   const active = bottom ? sections.length - 1 : Math.max(0, near)
-  highlights.forEach((link, i) => {
-    if (i === active) link.setAttribute("aria-current", "location")
-    else link.removeAttribute("aria-current")
-  })
+  if (activeSection === highlights[active]) return
+  activeSection?.removeAttribute("aria-current")
+  activeSection = highlights[active]
+  activeSection?.setAttribute("aria-current", "location")
 }
 
 function navigate(focus) {

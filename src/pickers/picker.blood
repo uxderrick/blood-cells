@@ -90,11 +90,12 @@ priv fn write_picker_shell(mut out: str, p: Picker, searchable: bool, multiple: 
     out.push(if searchable { "<template data-cell-search>" } else { "<template data-cell-select>" })
     out.push("<button type=\"button\" data-cell-layer=\"field\" data-cell-trigger id=\"$key-trigger\" popovertarget=\"$key-panel\"")
     if searchable {
-        out.push(" aria-haspopup=\"dialog\" aria-labelledby=\"$key-label $key-value\">")
+        out.push(" aria-haspopup=\"dialog\" aria-expanded=\"false\" aria-controls=\"$key-panel\" aria-labelledby=\"$key-label $key-value\"")
     } else {
-        // Keep the select in the tab order even where ordinary buttons are skipped.
-        out.push(" role=\"combobox\" aria-expanded=\"false\" aria-haspopup=\"listbox\" aria-controls=\"$key-options\" aria-labelledby=\"$key-label\" tabindex=\"0\">")
+        out.push(" role=\"combobox\" aria-expanded=\"false\" aria-haspopup=\"listbox\" aria-controls=\"$key-options\" aria-labelledby=\"$key-label\"")
     }
+    // Keep the field in the tab order even where ordinary buttons are skipped.
+    out.push(" tabindex=\"0\">")
     out.push("<span id=\"$key-value\" data-cell-value data-placeholder=\"${escape(p.placeholder)}\"></span></button>")
     out.push("<div data-cell-panel popover=\"auto\" id=\"$key-panel\"")
     if searchable {
@@ -105,11 +106,12 @@ priv fn write_picker_shell(mut out: str, p: Picker, searchable: bool, multiple: 
     } else {
         out.push(">")
     }
-    out.push("<div data-cell-options role=\"listbox\" id=\"$key-options\" aria-label=\"$label\"")
+    // The trigger or search field owns arrow navigation through the scrollable list.
+    out.push("<div data-cell-options role=\"listbox\" id=\"$key-options\" aria-label=\"$label\" tabindex=\"-1\"")
     if multiple { out.push(" aria-multiselectable=\"true\"") }
     out.push("></div><p role=\"status\" data-cell-no-match hidden>${escape(p.empty)}</p>")
     if multiple {
-        out.push("<button data-cell-done type=\"button\" data-cell-layer=\"primary-action\" popovertarget=\"$key-panel\" popovertargetaction=\"hide\">${escape(p.done)}</button>")
+        out.push("<button data-cell-done type=\"button\" tabindex=\"0\" data-cell-layer=\"primary-action\" popovertarget=\"$key-panel\" popovertargetaction=\"hide\">${escape(p.done)}</button>")
     }
     out.push("</div><span data-cell-validation data-cell-error data-cell-type=\"note\" role=\"alert\" hidden></span></template>")
 }

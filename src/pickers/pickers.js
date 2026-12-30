@@ -67,17 +67,11 @@
     let visible = []
     let current
     let records = []
+    let dirty = true
     let prefix = ""
     let lastKey = 0
 
-    for (const key of ["aria-describedby", "aria-invalid"]) {
-      if (select.hasAttribute(key)) trigger.setAttribute(key, select.getAttribute(key))
-    }
-    if (select.required) {
-      list.setAttribute("aria-required", "true")
-      if (!filter) trigger.setAttribute("aria-required", "true")
-    }
-    trigger.disabled = select.disabled
+    validation.id = select.id + "-validation"
     label.id = select.id + "-label"
     label.htmlFor = trigger.id
     select.hidden = true
@@ -86,16 +80,27 @@
     function syncValue() {
       const labels = Array.from(select.selectedOptions, option => option.label)
       summary.textContent = labels.join(", ") || summary.dataset.placeholder || label.textContent
+      if (dirty) return
       for (const { option, element } of records) {
-        element.setAttribute("aria-selected", String(option.selected))
+        const selected = String(option.selected)
+        if (element.getAttribute("aria-selected") !== selected) element.setAttribute("aria-selected", selected)
       }
     }
 
-    function update() {
+    function update(message = "") {
+      trigger.disabled = select.disabled
+      if (trigger.disabled && panel.matches(":popover-open")) panel.hidePopover()
+      list.setAttribute("aria-required", String(select.required))
+      if (!filter) trigger.setAttribute("aria-required", String(select.required))
+      const description = [select.getAttribute("aria-describedby"), message && validation.id].filter(Boolean)
+      if (description.length) trigger.setAttribute("aria-describedby", description.join(" "))
+      else trigger.removeAttribute("aria-describedby")
+      const invalid = message ? "true" : select.getAttribute("aria-invalid")
+      if (invalid) trigger.setAttribute("aria-invalid", invalid)
+      else trigger.removeAttribute("aria-invalid")
+      validation.hidden = !message
+      validation.textContent = message
       syncValue()
-      validation.hidden = true
-      validation.textContent = ""
-      if (!select.hasAttribute("aria-invalid")) trigger.removeAttribute("aria-invalid")
     }
 
     function choose(option) {
@@ -115,6 +120,7 @@
 
     // Create the result rows only when someone opens the picker.
     function build() {
+      dirty = false
       records = []
       const groups = new Map()
       const rows = document.createDocumentFragment()
@@ -158,7 +164,6 @@
         target.append(element)
       }
       list.replaceChildren(rows)
-      syncValue()
     }
 
     function highlight(record) {
@@ -172,9 +177,10 @@
       let count = 0
       for (const group of list.querySelectorAll("[role=group]")) group.hidden = true
       for (const record of records) {
-        record.element.hidden = !record.query.includes(term)
-        if (record.element.hidden) continue
-        if (record.group) record.group.hidden = false
+        const hidden = !record.query.includes(term)
+        if (record.element.hidden !== hidden) record.element.hidden = hidden
+        if (hidden) continue
+        if (record.group?.hidden) record.group.hidden = false
         count++
         if (!record.option.matches(":disabled")) visible.push(record)
       }
@@ -183,9 +189,19 @@
       highlight(visible.find(record => record.option.selected) || visible[0])
     }
 
+    // Keep rows across opens until the source options change.
+    const observer = new MutationObserver(() => {
+      dirty = true
+      if (panel.matches(":popover-open") && !select.disabled) build()
+      update()
+      if (panel.matches(":popover-open")) search()
+    })
+    observer.observe(select, { subtree: true, childList: true, characterData: true,
+      attributeFilter: ["label", "value", "required", "disabled", "data-cell-detail", "selected"] })
+
     panel.addEventListener("beforetoggle", event => {
       const opening = event.newState === "open"
-      if (!filter) trigger.setAttribute("aria-expanded", String(opening))
+      trigger.setAttribute("aria-expanded", String(opening))
       if (!opening) {
         highlight(null)
         prefix = ""
@@ -193,9 +209,23 @@
       }
       if (filter) filter.value = ""
       else trigger.focus({ preventScroll: true })
-      build()
+      const pending = observer.takeRecords().length
+      if (pending || dirty) build()
+      if (pending) update()
+      else syncValue()
       search()
     })
+    if (filter) {
+      // Let the trigger's click close the popup before focus returns to it.
+      trigger.addEventListener("mousedown", event => {
+        if (event.button === 0 && panel.matches(":popover-open")) event.preventDefault()
+      })
+      panel.addEventListener("focusout", event => {
+        if (event.relatedTarget && !panel.contains(event.relatedTarget) && panel.matches(":popover-open")) {
+          panel.hidePopover()
+        }
+      })
+    }
     panel.addEventListener("toggle", () => {
       if (!panel.matches(":popover-open")) return
       current?.element.scrollIntoView({ block: "nearest" })
@@ -268,17 +298,15 @@
       const record = visible.find(item => item.element === row)
       if (record) choose(record.option)
     })
-    select.addEventListener("change", update)
+    select.addEventListener("change", () => update())
     select.form?.addEventListener("reset", () => {
       if (panel.matches(":popover-open")) panel.hidePopover()
       setTimeout(update, 0)
     })
     select.addEventListener("invalid", event => {
       event.preventDefault()
-      validation.textContent = select.validationMessage
-      validation.hidden = false
-      trigger.setAttribute("aria-invalid", "true")
-      if (!select.form || select.form.querySelector(":invalid:not(fieldset)") === select) trigger.focus()
+      update(select.validationMessage)
+      if (!select.form || [...select.form.elements].find(field => field.willValidate && !field.validity.valid) === select) trigger.focus()
     })
     update()
   }

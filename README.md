@@ -1,14 +1,16 @@
 # Blood Cell
 
-Web components for Blood. Build a form, a table or a whole page from HTML fragments.
+Build web interfaces in Blood. Each component returns an HTML fragment. Native fields keep their values and submit with the form. Add browser scripts only where you need richer interactions.
 
-## Open the guide
+## Explore the guide
 
-Run `./check` with Blood 0.0.28. Open `build/index.html` to try the components, switch themes and copy the code behind each example. The guide works offline.
+With Blood 0.0.28 installed, run `./check` from the repository root. It checks the package, runs the tests and builds the offline guide. Open `build/index.html` and keep its asset folders alongside it.
+
+Search with `⌘ K` or `Ctrl K`. Each example pairs a live preview with the Blood code that produced it. Switch the preview theme to check contrast or open **Code** to copy the example.
 
 ## Build a form
 
-Start with the [local setup](.agents/skills/blood-cell/references/foundations.md#use-a-local-copy). In a page builder, combine the fields before rendering the form.
+Follow the [workspace setup](.agents/skills/blood-cell/references/foundations.md#use-a-local-copy) to add `blood_cell` to an app. Compose the fields first, then render the form once.
 
 ```blood
 let form = blood_cell.submission(
@@ -25,9 +27,17 @@ let form = blood_cell.submission(
 let markup = form.html()
 ```
 
-Wrap the markup in `data-cell="auto"` to follow the device theme, or choose `light` or `dark`. Load `build/blood-cell-components.css` once. It includes the foundations.
+Set `data-cell="auto"` on the page or a parent element. Use `light` or `dark` to override the device theme.
 
-Plain forms work without scripts. Load `build/blood-cell.js` with `defer` for a calendar, styled selects, searchable lists, combo box suggestions, group selection, tabs and dialogs. You can also load [individual files](.agents/skills/blood-cell/references/components.md#browser-behaviour).
+## Choose the assets
+
+| What you need | Files in `build/` |
+| --- | --- |
+| Type, colour, spacing and surfaces | `blood-cell.css` |
+| All component styles, including foundations | `blood-cell-components.css` |
+| Calendar, pickers, group selection, tabs and dialogs | `blood-cell.js` with `defer` |
+
+The form above needs only the component stylesheet. For a smaller build, [choose style families and individual scripts](.agents/skills/blood-cell/references/components.md#browser-behaviour).
 
 ## Find a component
 
@@ -38,7 +48,7 @@ Plain forms work without scripts. Load `build/blood-cell.js` with `defer` for a 
 
 ## Contribute
 
-Read the [plan](PLAN.md) and [contributor guide](AGENTS.md). Include a working example and a test for the behaviour you change.
+Read the [plan](PLAN.md) and [contributor guide](AGENTS.md). Include a working example and a test. Run `./check`, then try the change with a keyboard at phone and desktop widths. Check both themes, 200% text and reduced motion.
 
 [Build skill](.agents/skills/blood-cell/SKILL.md) · [Review skill](.agents/skills/blood-cell-review/SKILL.md)
 

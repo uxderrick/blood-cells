@@ -65,6 +65,10 @@ priv fn guide(source: str) -> str {
       <link rel="stylesheet" href="fonts.css">
       <link rel="stylesheet" href="guide.css">
       <link rel="stylesheet" href="highlight.css">
+      <script>
+        document.documentElement.classList.add("loading")
+        document.addEventListener("DOMContentLoaded", () => document.documentElement.classList.remove("loading"))
+      </script>
       <script defer src="blood-cell.js"></script>
       <script defer src="highlight.js"></script>
       <script defer src="guide.js"></script>
@@ -77,7 +81,10 @@ priv fn guide(source: str) -> str {
       <header class="topbar"><div class="mast frame">
         <div class="identity">
           <button id="browse" class="tool" aria-label="Browse pages" aria-controls="index" aria-expanded="false"><svg aria-hidden="true"><use href="#i-menu"/></svg></button>
-          <a class="brand" aria-label="Blood Cell" href="#overview"><img width="22" height="24" src="mark.svg" alt=""><span>Blood Cell</span></a>
+          <a class="brand" aria-label="Blood Cell" href="#overview">
+            <!-- cell-mark -->
+            <span>Blood Cell</span>
+          </a>
         </div>
         <button id="open-search" class="tool" aria-label="Search" aria-controls="page-search" aria-expanded="false">
           <svg aria-hidden="true"><use href="#i-search"/></svg>

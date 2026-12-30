@@ -103,4 +103,4 @@ Load `blood-cell.js` with `defer` or choose individual files. Each enhances the 
 | `tabs.js` | Arrows move focus. Enter or Space selects. | Links to visible sections |
 | `modal.js` | Focus entry, Escape, cancellation reset and focus return | Link to an inline panel |
 
-Cancel `cell:before-tab-change` to keep a panel open. Listen for `cell:tab-change` after selection. In a dialog, use `autofocus` on the first field and keep the draft open until a save succeeds.
+Cancel `cell:before-tab-change` to keep a panel open. Listen for `cell:tab-change` after selection. When a form reveals its first invalid field, the event carries `detail.cause` set to `validation`. In a dialog, use `autofocus` on the first field and keep the draft open until a save succeeds.

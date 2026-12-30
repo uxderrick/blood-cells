@@ -52,6 +52,9 @@ priv fn content_styles() -> str {
       cursor: pointer;
       list-style: none;
     }
+    @media (hover: hover) {
+      [data-cell] [data-cell-disclosure] > summary:hover { color: var(--cell-link); }
+    }
     [data-cell] [data-cell-disclosure] > summary::-webkit-details-marker { display: none; }
     [data-cell] [data-cell-disclosure] > summary::after {
       content: "";

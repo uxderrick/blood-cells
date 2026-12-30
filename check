@@ -7,7 +7,7 @@ blood test
 blood lint
 mkdir -p build
 bin=$(mktemp -d "${TMPDIR:-/tmp}/blood-cell.XXXXXXXX")
-trap 'rm -f "$bin/cell_css" "$bin/components_css" "$bin/specimen"; rmdir "$bin"' EXIT
+trap 'rm -f "$bin/cell_css" "$bin/components_css" "$bin/specimen" "$bin/index.html"; rmdir "$bin"' EXIT
 blood build cell_css.main -o "$bin/cell_css"
 "$bin/cell_css" > build/blood-cell.css
 test -s build/blood-cell.css
@@ -16,7 +16,12 @@ printf 'Wrote build/blood-cell.css (%s bytes)\n' "$(wc -c < build/blood-cell.css
 blood build cell_css.components.main -o "$bin/components_css"
 "$bin/components_css" > build/blood-cell-components.css
 blood build specimen.main -o "$bin/specimen"
-cat examples/*.blood | "$bin/specimen" > build/index.html
+cat examples/*.blood | "$bin/specimen" > "$bin/index.html"
+sed '/<!-- cell-mark -->/ {
+r examples/mark.svg
+d
+}' "$bin/index.html" > build/index.html
+grep -q 'class="cell-mark"' build/index.html
 cp src/entries/calendar.js src/choices/choices.js src/pickers/pickers.js src/tabs/tabs.js src/modal/modal.js build/
 cat build/pickers.js build/tabs.js build/modal.js build/choices.js build/calendar.js > build/blood-cell.js
 mkdir -p build/fonts build/art
