@@ -1,0 +1,32 @@
+namespace blood_cell
+
+test "a combo box sends one editable value even if it is absent from the suggestions" {
+    let html = combo_box(id: "finish", name: "stock", label: "Paper", form: "print",
+        value: "Fibre", suggestions: ["Matt", "Gloss"], required: true).html()
+    assert html.split("name=\"stock\"").len() == 2
+    assert html.contains("for=\"finish\">Paper</label>")
+    assert html.contains("type=\"text\"")
+    assert html.contains(" required")
+    assert html.contains("value=\"Fibre\"")
+    assert html.contains("form=\"print\"")
+    assert html.contains("list=\"finish-suggestions\"><datalist id=\"finish-suggestions\">")
+    assert html.contains("<option value=\"Matt\"></option>")
+    assert html.contains("<option value=\"Gloss\"></option>")
+    assert html.contains("role=\"listbox\" id=\"finish-options\"")
+    assert !html.contains("<select")
+}
+
+test "combo box suggestions and field messages stay literal" {
+    let html = combo_box(id: "ink", name: "ink", label: "Ink & colour", disabled: true,
+        note: "Choose an ink.", error: "Try another.", placeholder: "A \"colour\"",
+        size: .Compact, suggestions: ["", "<blue>", "Red\" autofocus=\"true"]).html()
+    assert html.contains("aria-describedby=\"ink-note ink-error\"")
+    assert html.contains("aria-invalid=\"true\"")
+    assert html.contains("data-cell-size=\"compact\"")
+    assert html.contains(" disabled")
+    assert html.contains("placeholder=\"A &quot;colour&quot;\"")
+    assert html.contains("aria-label=\"Ink &amp; colour\"")
+    assert html.contains("value=\"&lt;blue&gt;\"")
+    assert html.split("<option ").len() == 3
+    assert !html.contains(" autofocus=\"")
+}

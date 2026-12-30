@@ -65,8 +65,50 @@ priv fn content_styles() -> str {
     }
     [data-cell] [data-cell-disclosure][open] > summary::after { transform: rotate(225deg); }
     [data-cell] [data-cell-disclosure][open] > summary { margin-block-end: var(--cell-pair); }
+    [data-cell] [data-cell-accordion] {
+      min-inline-size: 0;
+      color: var(--cell-text);
+    }
+    [data-cell] [data-cell-accordion] > button {
+      appearance: none;
+      display: block;
+      inline-size: 100%;
+      background: transparent;
+      border: 0;
+      color: var(--cell-supporting-text);
+      font-family: inherit;
+      text-align: start;
+      cursor: not-allowed;
+    }
+    [data-cell] [data-cell-accordion] > * + * { border-block-start: 1px solid var(--cell-divider); }
+    [data-cell] [data-cell-accordion] > [data-cell-disclosure] > summary,
+    [data-cell] [data-cell-accordion] > button:disabled {
+      box-sizing: border-box;
+      min-block-size: var(--cell-height-large);
+      margin: 0;
+      padding: var(--cell-pad-field) 0;
+    }
+    [data-cell] [data-cell-accordion] > [open] { padding-block-end: var(--cell-pad-card); }
+    [data-cell] [data-cell-alert] {
+      --cell-alert-tint: var(--cell-notice);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--cell-pad-field);
+      padding: var(--cell-pad-card);
+      color: var(--cell-text);
+      background: color-mix(in oklab, var(--cell-alert-tint) 7%, var(--cell-card));
+      border: 1px solid color-mix(in oklab, var(--cell-alert-tint) 18%, transparent);
+      border-radius: var(--cell-radius-regular);
+    }
+    [data-cell] [data-cell-alert=neutral] { --cell-alert-tint: var(--cell-supporting-text); }
+    [data-cell] [data-cell-alert=confirm] { --cell-alert-tint: var(--cell-confirm); }
+    [data-cell] [data-cell-alert=caution] { --cell-alert-tint: var(--cell-caution); }
+    [data-cell] [data-cell-alert=error] { --cell-alert-tint: var(--cell-error); }
+    [data-cell] [data-cell-alert] > div:first-child > strong { color: var(--cell-alert-tint); }
+    [data-cell] [data-cell-alert] > div:first-child > p { margin: var(--cell-step) 0 0; }
     @media (forced-colors: active), (prefers-contrast: more) {
-      [data-cell] [data-cell-badge] { border: 1px solid; }
+      [data-cell] :is([data-cell-badge], [data-cell-alert]) { border: 1px solid; }
+      [data-cell] [data-cell-accordion] > button:disabled { color: GrayText; }
     }
     """
 }

@@ -35,6 +35,8 @@ A required radio set needs one answer. A required check set needs every enabled 
 
 ## Dropdowns
 
+Use `combo_box` when someone can type a new answer. Pass `suggestions` to offer likely values. The field submits the typed text.
+
 Use `option_picker` for a short list, `search_picker` to filter by label, group or detail, and `multi_picker` to send several values under one name. Use `action_menu` for commands such as Duplicate or Delete.
 
 ```blood
@@ -57,6 +59,8 @@ In a short list, type to jump to a label. In a searchable list, type to narrow t
 | Write a label or amount | `text(value)` escapes plain text. `words(value, .Note)` sets a type role. `metric("1,408.00")` keeps digits aligned. |
 | Show a status | `badge("Saved", .Confirm)`. Also available in neutral, `.Notice`, `.Caution` and `.Error`. |
 | Group one subject | `card` needs a body. Add a title, description, aside or footer. Use `divider()` between subjects. |
+| Announce a change | `alert` takes a title and optional text. Use `.Status` for updates or `.Alert` for urgent interruptions. Announcements default to off. |
+| Group related questions | `accordion` takes an ID, label and items. Set `multiple: true` to keep several answers open. |
 | Reveal details | `disclosure` takes a label and body. A shared `family` keeps one open at a time. |
 | Swap panels | `tab_set` takes `id`, `label` and `tabs`. Use stable keys and set `initial_key` for the starting panel. |
 | Open a dialog | Match the `target` of `modal_opener` to the `id` of `modal`. Give the dialog a title. Keep its form inside. |
