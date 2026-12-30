@@ -22,7 +22,7 @@ priv fn action_styles() -> str {
       min-block-size: var(--cell-height);
       max-inline-size: 100%;
       padding-block: 0;
-      padding-inline: calc(var(--cell-height) / 2 - var(--cell-step));
+      padding-inline: calc(var(--cell-height) / 2 - var(--cell-gap));
       border-radius: var(--cell-radius-action);
       cursor: pointer;
       overflow-wrap: anywhere;
@@ -40,19 +40,19 @@ priv fn action_styles() -> str {
     [data-cell] [data-cell-action]:dir(rtl) [data-cell-forward] { scale: -1 1; }
     :where([data-cell] [data-cell-action][data-cell-layer=text-action]) { background: transparent; }
     :where([data-cell] [data-cell-action][data-cell-layer=suggested-action]) {
-      background-color: color-mix(in oklab, var(--cell-featured-action) 20%, transparent);
+      background-color: color-mix(in oklab, var(--cell-primary-action) 20%, transparent);
     }
     :where([data-cell] [data-cell-action][data-cell-layer=destructive-action]) {
       background-color: var(--cell-error);
-      color: var(--cell-primary-action-text);
+      color: var(--cell-featured-action-text);
     }
     @media (hover: hover) {
       [data-cell] [data-cell-action][data-cell-layer=text-action]:enabled:hover { background-color: var(--cell-action-hover); }
       [data-cell] [data-cell-action][data-cell-layer=suggested-action]:enabled:hover {
-        background-color: color-mix(in oklab, var(--cell-featured-action) 30%, transparent);
+        background-color: color-mix(in oklab, var(--cell-primary-action) 30%, transparent);
       }
       [data-cell] [data-cell-action][data-cell-layer=primary-action]:enabled:hover {
-        background-color: color-mix(in oklab, var(--cell-primary-action) 91%, var(--cell-primary-action-text));
+        background-color: color-mix(in oklab, var(--cell-primary-action) 90%, white);
       }
       [data-cell] [data-cell-action][data-cell-layer=featured-action]:enabled:hover {
         background-color: color-mix(in oklab, var(--cell-featured-action) 90%, var(--cell-featured-action-text));

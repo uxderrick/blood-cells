@@ -47,8 +47,8 @@ priv fn write_geometry(mut css: str) {
       --cell-step: 0.25rem;
       --cell-gap: 0.375rem;
       --cell-pair: 0.5rem;
-      --cell-pad-field: 0.75rem;
-      --cell-pad-card: 1rem;
+      --cell-pad-field: 0.625rem;
+      --cell-pad-card: 0.875rem;
       --cell-column-width: 48rem;
       --cell-page-width: 64rem;
       --cell-radius-tag: 0.4375rem;

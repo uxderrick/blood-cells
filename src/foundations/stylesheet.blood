@@ -31,6 +31,11 @@ pub fn stylesheet() -> str {
       font-variant-numeric: tabular-nums;
       overflow-wrap: anywhere;
     }
+    @media (color-gamut: p3) {
+      @supports (color: color(display-p3 1 0 0)) {
+        [data-cell] { --cell-primary-action: color(display-p3 0.8678 0.3179 0.1334); }
+      }
+    }
     [data-cell=light] { color-scheme: light; }
     [data-cell=dark] { color-scheme: dark; }
     :where([data-cell] :is(input, select, textarea, button)[data-cell-layer]) {

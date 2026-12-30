@@ -99,11 +99,11 @@ priv fn choice_styles() -> str {
       transition: translate var(--cell-respond) var(--cell-ease);
     }
     [data-cell] [data-cell-choice=switch] :checked + span::before {
-      translate: var(--cell-pad-field);
+      translate: 0.75rem;
       background: currentColor;
     }
     [data-cell] [data-cell-choice=switch]:dir(rtl) :checked + span::before {
-      translate: calc(-1 * var(--cell-pad-field));
+      translate: -0.75rem;
     }
     [data-cell] .cell-segments {
       display: flex;

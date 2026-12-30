@@ -12,9 +12,17 @@ test "each colour has one property and two usable appearances" {
         let paint = if c.light == c.dark { c.light.clone() } else { "light-dark(${c.light}, ${c.dark})" }
         assert css.contains("$key$paint;")
     }
-    assert swatch(.FeaturedActionText).light == swatch(.FeaturedActionText).dark
+    assert swatch(.PrimaryActionText).light == swatch(.PrimaryActionText).dark
     assert swatch(.Text).light == swatch(.Page).dark
     assert swatch(.Text).dark == swatch(.Page).light
+}
+
+test "primary actions gain chroma on capable displays" {
+    let rules = stylesheet().split("@media (color-gamut: p3)")
+    assert rules.len() == 2
+    assert rules[0].contains("--cell-primary-action: oklch(63.2% 0.202 36.5);")
+    assert rules[1].contains("@supports (color: color(display-p3 1 0 0))")
+    assert rules[1].contains("--cell-primary-action: color(display-p3 0.8678 0.3179 0.1334);")
 }
 
 test "all type roles have scoped rules at both widths" {
@@ -74,6 +82,12 @@ test "control corners follow height and preserve half steps" {
     assert card_radius(.Compact) == 24
     assert card_radius(.Regular) == 20
     assert css.contains("calc(var(--cell-radius-card) - var(--cell-step))")
+}
+
+test "field and card padding stay relative to the root size" {
+    let css = stylesheet()
+    assert css.contains("--cell-pad-field: 0.625rem;")
+    assert css.contains("--cell-pad-card: 0.875rem;")
 }
 
 test "reduced motion makes every transition immediate" {
