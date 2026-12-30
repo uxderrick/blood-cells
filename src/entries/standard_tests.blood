@@ -44,3 +44,10 @@ test "field limits cannot introduce attributes or markup" {
     assert html.contains("min=\"1&quot; autofocus=&quot;true\"")
     assert !html.contains(" autofocus=\"")
 }
+
+test "the calendar belongs to the entry family and uses menu elevation" {
+    let css = styles_for([.Entries, .Entries])
+    assert css.split("[data-cell] [data-cell-calendar] {").len() == 3
+    assert css.contains("box-shadow: var(--cell-shadow-menu)")
+    assert !styles_for([.Choices]).contains("[data-cell-calendar]")
+}

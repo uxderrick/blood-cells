@@ -14,10 +14,17 @@ let current, sections, highlights
 function showIndex(open) {
   index.classList.toggle("open", open)
   browse.setAttribute("aria-expanded", String(open))
-  if (open) index.querySelector("[aria-current]")?.focus({preventScroll:true})
+  if (open) {
+    const active = index.querySelector("[aria-current]")
+    active?.focus({preventScroll:true})
+    active?.scrollIntoView({block:"nearest"})
+  }
 }
 browse.onclick = () => showIndex(!index.classList.contains("open"))
-index.addEventListener("keydown", event => {
+document.addEventListener("pointerdown", event => {
+  if (index.classList.contains("open") && !index.contains(event.target) && !browse.contains(event.target)) showIndex(false)
+})
+document.addEventListener("keydown", event => {
   if (event.key === "Escape" && index.classList.contains("open")) {
     showIndex(false)
     browse.focus()
@@ -126,7 +133,8 @@ document.addEventListener("keydown", event => {
 })
 
 function highlight() {
-  const near = sections.findLastIndex(section => section.getBoundingClientRect().top <= 56)
+  const offset = parseFloat(getComputedStyle(root).scrollPaddingBlockStart) + 2
+  const near = sections.findLastIndex(section => section.getBoundingClientRect().top <= offset)
   const bottom = scrollY > 0 && innerHeight + scrollY >= document.documentElement.scrollHeight - 2
   const active = bottom ? sections.length - 1 : Math.max(0, near)
   highlights.forEach((link, i) => {

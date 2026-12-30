@@ -1,0 +1,112 @@
+namespace blood_cell
+
+priv fn calendar_styles() -> str {
+    """
+    [data-cell] [data-cell-date] > input[hidden] { display: none; }
+    [data-cell] [data-cell-date-trigger] {
+      display: flex;
+      align-items: center;
+      gap: var(--cell-pair);
+      justify-content: space-between;
+      inline-size: 100%;
+      min-block-size: var(--cell-height);
+      border-radius: var(--cell-radius);
+      cursor: pointer;
+      font-variant-numeric: tabular-nums;
+    }
+    [data-cell] [data-cell-date-trigger]:disabled { cursor: not-allowed; }
+    [data-cell] [data-cell-date-trigger][data-placeholder] { color: var(--cell-supporting-text); }
+    [data-cell] [data-cell-date] svg {
+      inline-size: 1.125rem;
+      block-size: 1.125rem;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.7;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    [data-cell] [data-cell-date-trigger] svg { color: var(--cell-supporting-text); }
+    [data-cell] [data-cell-calendar] {
+      position: fixed;
+      inset: auto;
+      margin: 0;
+      padding: .625rem;
+      box-sizing: border-box;
+      inline-size: min(18rem, 100vw - 1rem);
+      max-block-size: calc(100dvh - 1rem);
+      overflow: auto;
+      overscroll-behavior: contain;
+      background: var(--cell-menu);
+      color: var(--cell-text);
+      border: none;
+      border-radius: var(--cell-radius-menu);
+      box-shadow: var(--cell-shadow-menu);
+      font: inherit;
+      font-variant-numeric: tabular-nums;
+    }
+    [data-cell] [data-cell-calendar] button {
+      display: grid;
+      place-items: center;
+      min-inline-size: 0;
+      block-size: 2rem;
+      padding: 0;
+      color: inherit;
+      background: transparent;
+      border: 0;
+      border-radius: var(--cell-radius-row);
+      font: inherit;
+      cursor: pointer;
+    }
+    [data-cell] [data-cell-calendar] button:enabled:hover { background: var(--cell-menu-item-hover); }
+    [data-cell] [data-cell-calendar] button:disabled { opacity: .35; cursor: not-allowed; }
+    [data-cell] [data-cell-calendar] button:focus-visible { outline-offset: -2px; }
+    [data-cell] [data-calendar-heading], [data-cell] [data-calendar-foot] {
+      display: flex;
+      align-items: center;
+      gap: var(--cell-step);
+      font-weight: 500;
+    }
+    [data-cell] [data-calendar-heading] span { margin-inline: var(--cell-pair) auto; }
+    [data-cell] [data-calendar-heading] button { inline-size: 2rem; }
+    [data-cell] [data-calendar-heading]:dir(rtl) svg { transform: scaleX(-1); }
+    [data-cell] [data-calendar-week], [data-cell] [data-calendar-days] {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      justify-items: center;
+      row-gap: 2px;
+    }
+    [data-cell] [data-calendar-week] {
+      margin-block: .5rem;
+      color: var(--cell-supporting-text);
+      font-size: .75rem;
+    }
+    [data-cell] [data-calendar-days] button {
+      inline-size: min(100%, 2.125rem);
+      block-size: auto;
+      aspect-ratio: 1;
+      font-size: .8125rem;
+      border-radius: 50%;
+    }
+    [data-cell] [data-calendar-days] button[aria-current] { box-shadow: inset 0 0 0 1px var(--cell-divider); font-weight: 500; }
+    [data-cell] [data-calendar-days] button[aria-pressed=true]:enabled {
+      color: var(--cell-primary-action-text);
+      background: var(--cell-primary-action);
+      font-weight: 500;
+    }
+    [data-cell] [data-calendar-foot] {
+      margin-block-start: .625rem;
+      padding-block-start: .375rem;
+      border-block-start: 1px solid var(--cell-divider);
+      justify-content: space-between;
+      font-size: .8125rem;
+    }
+    [data-cell] [data-calendar-foot] button { padding-inline: var(--cell-pair); }
+    [data-cell] [data-calendar-foot] [data-today] { color: var(--cell-link); }
+    @media (forced-colors: active), (prefers-contrast: more) {
+      [data-cell] [data-cell-calendar] { border: 1px solid; box-shadow: none; }
+      [data-cell] [data-calendar-days] button[aria-pressed=true] { border: 2px solid; }
+      [data-cell] [data-cell-calendar] button:disabled { opacity: 1; color: GrayText; }
+    }
+
+    """
+}

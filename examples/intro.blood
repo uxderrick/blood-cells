@@ -10,7 +10,7 @@ priv fn intro() -> Page {
             "Build|Choose a component in the index. Copy the Blood example into your page.",
             "Render|Combine fragments and call .html() once to get the markup.",
             "Style|Load blood-cell-components.css and set data-cell on the page.",
-            "Enhance|Defer blood-cell.js for custom dropdowns, group selection, tabs and dialogs."
+            "Enhance|Defer blood-cell.js for calendars, dropdowns, group selection, tabs and dialogs."
         ]
     }
 }

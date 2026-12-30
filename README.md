@@ -27,7 +27,7 @@ let markup = form.html()
 
 Wrap the markup in `data-cell="auto"` to follow the device theme, or choose `light` or `dark`. Load `build/blood-cell-components.css` once. It includes the foundations.
 
-Plain forms work without scripts. Load `build/blood-cell.js` with `defer` for styled selects, searchable lists, combo box suggestions, group selection, tabs and dialogs. You can also load [individual files](.agents/skills/blood-cell/references/components.md#browser-behaviour).
+Plain forms work without scripts. Load `build/blood-cell.js` with `defer` for a calendar, styled selects, searchable lists, combo box suggestions, group selection, tabs and dialogs. You can also load [individual files](.agents/skills/blood-cell/references/components.md#browser-behaviour).
 
 ## Find a component
 

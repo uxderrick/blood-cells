@@ -32,7 +32,10 @@ pub fn styles_for(families: Vec<Family>) -> str {
         css.push(avatar_styles())
     }
     if families.contains(.Actions) { css.push(action_styles()) }
-    if families.contains(.Entries) { css.push(entry_styles()) }
+    if families.contains(.Entries) {
+        css.push(entry_styles())
+        css.push(calendar_styles())
+    }
     if families.contains(.Choices) { css.push(choice_styles()) }
     if families.contains(.Pickers) { css.push(picker_styles()) }
     if families.contains(.Tables) { css.push(table_styles()) }
