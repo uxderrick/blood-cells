@@ -179,7 +179,8 @@ dl > div { display: grid; grid-template-columns: minmax(6.5rem,25%) 1fr; gap: 1r
   #sizes .sample > div { grid-template-columns: repeat(2, minmax(0,1fr)) }
 }
 @media (max-width: 22rem) {
-  #table-example img[alt=""] { display: none }
+  #table-example [data-cell-avatar] { inline-size: 1.25rem; block-size: 1.25rem }
+  #table-example [data-cell-row] { gap: .375rem }
   #table-example [data-cell-table] { --cell-col-pad: .25rem }
   .mast, .identity { gap: .25rem }
   .brand { font-size: 1rem }
