@@ -1,33 +1,28 @@
 namespace blood_cell
 
-// Share the warm tint across light shadows. Dark surfaces need a brighter
-// upper edge on small raised items and a deeper drop under large ones.
+// The first shadow draws the edge without changing the box size.
+// Let the edge catch light in dark mode and cast a thin shade in light mode.
 priv fn write_depth(mut css: str) {
     css.push("""
-      --cell-shadow-field: inset 0 2px 5px -3px light-dark(oklch(0.3 0.03 36.5 / 16%), rgb(0 0 0 / 40%));
+      --cell-shadow-field: inset 0 1px 2px light-dark(oklch(0.3 0.025 36.5 / 7%), rgb(0 0 0 / 22%));
       --cell-shadow-card:
-        0 1px 3px -1px light-dark(oklch(0.3 0.03 36.5 / 7%), transparent),
-        0 10px 32px -12px light-dark(oklch(0.3 0.03 36.5 / 15%), transparent),
-        0 10px 28px -14px light-dark(transparent, rgb(0 0 0 / 45%)),
-        inset 0 16px 14px -15px light-dark(rgb(255 255 255 / 90%), transparent);
+        0 0 0 1px light-dark(oklch(0.3 0.025 36.5 / 6%), rgb(255 255 255 / 11%)),
+        0 2px 4px -2px light-dark(oklch(0.3 0.025 36.5 / 6%), rgb(0 0 0 / 18%)),
+        0 8px 20px -10px light-dark(oklch(0.3 0.025 36.5 / 11%), rgb(0 0 0 / 26%));
       --cell-shadow-button:
-        0 1px 2px -0.5px light-dark(oklch(0.3 0.03 36.5 / 12%), transparent),
-        0 4px 14px -4px light-dark(oklch(0.3 0.03 36.5 / 17%), transparent),
-        0 4px 14px -6px light-dark(transparent, rgb(0 0 0 / 40%)),
-        inset 0 16px 14px -15px light-dark(rgb(255 255 255 / 90%), transparent),
-        inset 0 18px 16px -17px light-dark(transparent, rgb(255 255 255 / 18%));
+        0 0 0 1px light-dark(oklch(0.3 0.025 36.5 / 5%), rgb(255 255 255 / 7%)),
+        0 1px 2px light-dark(oklch(0.3 0.025 36.5 / 9%), rgb(0 0 0 / 24%)),
+        0 3px 6px -3px light-dark(oklch(0.3 0.025 36.5 / 10%), rgb(0 0 0 / 22%));
       --cell-shadow-menu:
-        0 2px 6px -2px light-dark(oklch(0.3 0.03 36.5 / 12%), transparent),
-        0 14px 40px -12px light-dark(oklch(0.3 0.03 36.5 / 34%), rgb(0 0 0 / 62%));
+        0 0 0 1px light-dark(oklch(0.3 0.025 36.5 / 9%), rgb(255 255 255 / 16%)),
+        0 2px 6px -2px light-dark(oklch(0.3 0.025 36.5 / 9%), rgb(0 0 0 / 24%)),
+        0 10px 24px -8px light-dark(oklch(0.3 0.025 36.5 / 16%), rgb(0 0 0 / 38%));
       --cell-shadow-dialog:
-        0 2px 6px -2px light-dark(oklch(0.3 0.03 36.5 / 9%), transparent),
-        0 16px 32px -12px light-dark(oklch(0.3 0.03 36.5 / 15%), rgb(0 0 0 / 50%)),
-        0 36px 72px -20px light-dark(oklch(0.3 0.03 36.5 / 26%), rgb(0 0 0 / 70%)),
-        inset 0 16px 14px -15px light-dark(rgb(255 255 255 / 90%), transparent);
-      --cell-shadow-edge:
-        0 1px 2px -0.5px light-dark(oklch(0.3 0.03 36.5 / 14%), transparent),
-        0 1px 2px light-dark(transparent, rgb(0 0 0 / 34%));
-      --cell-shadow-scroll: 0 10px 28px -14px light-dark(oklch(0.3 0.03 36.5 / 24%), rgb(0 0 0 / 70%));
+        0 0 0 1px light-dark(oklch(0.3 0.025 36.5 / 8%), rgb(255 255 255 / 20%)),
+        0 4px 12px -4px light-dark(oklch(0.3 0.025 36.5 / 10%), rgb(0 0 0 / 26%)),
+        0 20px 48px -16px light-dark(oklch(0.3 0.025 36.5 / 21%), rgb(0 0 0 / 45%));
+      --cell-shadow-edge: 0 1px 2px light-dark(oklch(0.3 0.025 36.5 / 10%), rgb(0 0 0 / 24%));
+      --cell-shadow-scroll: 0 6px 16px -8px light-dark(oklch(0.3 0.025 36.5 / 16%), rgb(0 0 0 / 36%));
 
     """)
 }
