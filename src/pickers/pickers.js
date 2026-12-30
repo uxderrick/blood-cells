@@ -1,4 +1,4 @@
-// Optional behaviour. The native select remains the only source of form values.
+// Optional behaviour. Native inputs and selects keep their own form values.
 (() => {
   if (!("showPopover" in HTMLElement.prototype)) return
 
@@ -36,6 +36,17 @@
       }, { capture: true, signal })
     })
     return position
+  }
+
+  function markActive(control, panel, previous, next) {
+    previous?.removeAttribute("data-cell-active")
+    if (!next) {
+      control.removeAttribute("aria-activedescendant")
+      return
+    }
+    next.dataset.cellActive = ""
+    control.setAttribute("aria-activedescendant", next.id)
+    if (panel.matches(":popover-open")) next.scrollIntoView({ block: "nearest" })
   }
 
   function enhance(select, shell) {
@@ -149,15 +160,8 @@
     }
 
     function highlight(record) {
-      current?.element.removeAttribute("data-cell-active")
+      markActive(control, panel, current?.element, record?.element)
       current = record
-      if (!current) {
-        control.removeAttribute("aria-activedescendant")
-        return
-      }
-      current.element.dataset.cellActive = ""
-      control.setAttribute("aria-activedescendant", current.element.id)
-      if (panel.matches(":popover-open")) current.element.scrollIntoView({ block: "nearest" })
     }
 
     function search() {
@@ -280,6 +284,109 @@
   for (const shell of document.querySelectorAll("[data-cell] template:is([data-cell-select], [data-cell-search])")) {
     enhance(shell.previousElementSibling, shell)
   }
+
+  // Keep the draft in the input. Moving through suggestions never rewrites it.
+  for (const input of document.querySelectorAll("[data-cell] [data-cell-combo][list]")) {
+    const source = input.list
+    if (!source) continue
+    const panel = input.parentElement.querySelector("[data-cell-panel]")
+    const list = panel.querySelector("[data-cell-options]")
+    const place = placeOnOpen(input, panel, true)
+    let rows
+    let matches = []
+    let active
+    let choosing = false
+
+    input.removeAttribute("list")
+    input.setAttribute("role", "combobox")
+    input.setAttribute("aria-controls", list.id)
+    input.setAttribute("aria-autocomplete", "list")
+    input.setAttribute("aria-expanded", "false")
+    panel.hidden = false
+
+    function highlight(row) {
+      markActive(input, panel, active, row)
+      active = row
+    }
+
+    function close() {
+      if (panel.matches(":popover-open")) panel.hidePopover()
+    }
+
+    function show(query) {
+      if (input.matches(":disabled") || input.readOnly) return
+      rows ??= Array.from(source.options, (option, index) => {
+        const row = document.createElement("div")
+        row.id = list.id + "-" + index
+        row.setAttribute("role", "option")
+        row.textContent = option.value
+        list.append(row)
+        return row
+      })
+      highlight(null)
+      const term = query.trim().toLowerCase()
+      matches = rows.filter(row => {
+        row.hidden = !row.textContent.toLowerCase().includes(term)
+        row.setAttribute("aria-selected", String(row.textContent === input.value))
+        return !row.hidden
+      })
+      if (!matches.length) return close()
+      if (!panel.matches(":popover-open")) panel.showPopover({ source: input })
+      place()
+    }
+
+    function choose(row) {
+      const value = row.textContent
+      close()
+      if (input.value === value) return
+      input.value = value
+      choosing = true
+      input.dispatchEvent(new Event("input", { bubbles: true }))
+      choosing = false
+      input.dispatchEvent(new Event("change", { bubbles: true }))
+    }
+
+    panel.addEventListener("beforetoggle", event => {
+      input.setAttribute("aria-expanded", String(event.newState === "open"))
+      if (event.newState === "closed") highlight(null)
+    })
+    input.addEventListener("click", () => show(""))
+    input.addEventListener("input", event => {
+      if (!choosing && !event.isComposing) show(input.value)
+    })
+    input.addEventListener("compositionstart", close)
+    input.addEventListener("compositionend", () => show(input.value))
+    input.addEventListener("blur", close)
+    input.form?.addEventListener("reset", close)
+    input.addEventListener("keydown", event => {
+      if (event.defaultPrevented || event.isComposing || event.altKey || event.metaKey || event.ctrlKey) return
+      const key = event.key
+      const step = key === "ArrowDown" ? 1 : key === "ArrowUp" ? -1 : 0
+      if (step) {
+        event.preventDefault()
+        if (!panel.matches(":popover-open")) show("")
+        if (!matches.length) return
+        const from = active ? matches.indexOf(active) : step > 0 ? -1 : 0
+        highlight(matches[(from + step + matches.length) % matches.length])
+      } else if (key === "Enter" && active) {
+        event.preventDefault()
+        choose(active)
+      } else if (key === "Escape" && panel.matches(":popover-open")) {
+        event.preventDefault()
+        close()
+      } else if (key === "Tab" || key === "Enter") {
+        close()
+      } else if (["Home", "End", "ArrowLeft", "ArrowRight"].includes(key)) {
+        highlight(null)
+      }
+    })
+    list.addEventListener("mousedown", event => event.preventDefault())
+    list.addEventListener("click", event => {
+      const row = event.target.closest("[role=option]")
+      if (matches.includes(row)) choose(row)
+    })
+  }
+
   for (const menu of document.querySelectorAll("[data-cell] [data-cell-menu]")) {
     const trigger = menu.querySelector("[data-cell-trigger]")
     const panel = menu.querySelector("[data-cell-panel]")

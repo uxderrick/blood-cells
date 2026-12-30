@@ -1,0 +1,58 @@
+namespace blood_cell
+
+test "a static alert escapes its title and omits empty parts" {
+    let html = alert(title: "Ready <now> & saved").html()
+    assert html.contains("data-cell-alert=\"notice\"")
+    assert html.contains(">Ready &lt;now&gt; &amp; saved</strong>")
+    assert !html.contains("role=")
+    assert !html.contains("<p>")
+    assert !html.contains("data-cell-row")
+}
+
+test "alert intent and announcement are independent and actions stay outside the message" {
+    let html = alert(title: "No space", text: "Choose a file < 5 MB", intent: .Error,
+        announce: .Status, actions: [action(label: "Choose file")]).html()
+    assert html.contains("data-cell-alert=\"error\"")
+    assert html.contains("role=\"status\"")
+    assert html.contains("<p>Choose a file &lt; 5 MB</p></div><div data-cell-row><button")
+    assert !html.contains("role=\"alert\"")
+    assert alert(title: "Upload stopped", announce: .Alert).html().contains("role=\"alert\"")
+    assert !alert(title: "Upload stopped", intent: .Error).html().contains("role=")
+}
+
+test "one accordion shares a name across its available items and opens the first requested one" {
+    let html = accordion(id: "mix&edit", label: "Mix & edit", items: [
+        .{ label: "Locked", body: text("Unavailable"), disabled: true, open: true },
+        .{ label: "Cuts <final>", body: text("A & B"), open: true },
+        .{ label: "Notes", body: text("Notes here"), open: true },
+    ]).html()
+    assert html.contains("role=\"group\" id=\"mix&amp;edit\" aria-label=\"Mix &amp; edit\"")
+    assert html.contains("<button type=\"button\" data-cell-type=\"label\" disabled>Locked</button>")
+    assert !html.contains("Unavailable")
+    assert html.split("name=\"cell-accordion-mix&amp;edit\"").len() == 3
+    assert html.split(" open>").len() == 2
+    assert html.contains(" open><summary data-cell-type=\"label\">Cuts &lt;final&gt;</summary>A &amp; B")
+    assert !html.contains("aria-expanded")
+}
+
+test "independent accordions keep their own defaults and allow multiple panels" {
+    let pair = accordion(id: "compare", label: "Compare", multiple: true, items: [
+        .{ label: "Now", body: badge("Current"), open: true },
+        .{ label: "Then", body: text("Earlier"), open: true }
+    ]).html()
+    assert pair.split(" open>").len() == 3
+    assert pair.contains("data-cell-badge")
+    assert !pair.contains("name=")
+    let other = accordion(id: "more", label: "More", items: [
+        .{ label: "Details", body: text("Details here") }
+    ]).html()
+    assert other.contains("name=\"cell-accordion-more\"")
+    assert !other.contains(" open>")
+}
+
+test "the content family includes feedback styles once" {
+    let css = styles_for([.Content, .Content])
+    assert css.split("[data-cell] [data-cell-accordion] {").len() == 2
+    assert css.split("[data-cell] [data-cell-alert] {").len() == 2
+    assert !stylesheet().contains("[data-cell-alert]")
+}

@@ -4,11 +4,13 @@ priv fn picker_styles() -> str {
     """
     [data-cell] [data-cell-picker] { min-inline-size: 0; }
     [data-cell] [data-cell-menu] { display: inline-block; max-inline-size: 100%; }
-    [data-cell] [data-cell-picker] :is(select, [data-cell-trigger]) {
+    [data-cell] [data-cell-picker] :is(select, [data-cell-trigger], [data-cell-combo]) {
       inline-size: 100%;
       border-radius: var(--cell-radius);
       text-align: start;
     }
+    [data-cell] [data-cell-combo] { min-block-size: var(--cell-height); }
+    [data-cell] [data-cell-combo]::placeholder { color: var(--cell-supporting-text); opacity: 1; }
     [data-cell] [data-cell-picker] select[multiple] { padding-block: var(--cell-pair); }
     [data-cell] :is([data-cell-trigger], [data-cell-picker] select) {
       cursor: pointer;

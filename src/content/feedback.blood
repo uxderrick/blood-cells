@@ -1,0 +1,77 @@
+namespace blood_cell
+
+/// Keep static messages quiet. Choose Status for routine updates and Alert
+/// for an urgent message that should interrupt the current announcement.
+@derive(Copy, Eq)
+pub enum Announcement { Off, Status, Alert }
+
+/// State the outcome in the title. Add a next step in text or offer an action.
+/// Intent controls the tint independently of how changes are announced.
+pub struct Alert {
+    pub title: str
+    pub text: str = ""
+    pub intent: BadgeTone = .Notice
+    pub announce: Announcement = .Off
+    pub actions: Vec<Fragment> = []
+}
+
+/// Only the message belongs to the live region. Buttons stay outside it.
+pub fn alert(options: Alert) -> Fragment {
+    let role = match options.announce {
+        .Off => ""
+        .Status => "status"
+        .Alert => "alert"
+    }
+    let out = "<div data-cell-alert=\"${tone_name(options.intent)}\"><div"
+    out.push(optional_attr("role", role))
+    out.push("><strong data-cell-type=\"label\">${escape(options.title)}</strong>")
+    if !options.text.is_empty() {
+        out.push("<p>${escape(options.text)}</p>")
+    }
+    out.push("</div>")
+    if !options.actions.is_empty() {
+        out.push(row(options.actions).markup)
+    }
+    out.push("</div>")
+    fragment(move out)
+}
+
+/// A disabled item shows only its label and ignores open. Its contents stay
+/// out of the document, including any fields that could otherwise submit.
+pub struct AccordionItem {
+    pub label: str
+    pub body: Fragment
+    pub open: bool = false
+    pub disabled: bool = false
+}
+
+/// Give each accordion a unique document id and a name for assistive technology.
+/// By default only the first enabled item marked open starts expanded.
+pub struct Accordion {
+    pub id: str
+    pub label: str
+    pub items: Vec<AccordionItem>
+    pub multiple: bool = false
+}
+
+/// Press Enter or Space on a section label to toggle its contents.
+/// A shared details name keeps one section open at a time in single mode.
+pub fn accordion(options: Accordion) -> Fragment {
+    let out = "<div data-cell-accordion role=\"group\""
+    out.push(attr("id", options.id))
+    out.push(attr("aria-label", options.label))
+    out.push(">")
+    let family = if options.multiple { "" } else { "cell-accordion-${options.id}" }
+    let expanded = false
+    for item in options.items {
+        if item.disabled {
+            out.push("<button type=\"button\" data-cell-type=\"label\" disabled>${escape(item.label)}</button>")
+            continue
+        }
+        let open = item.open && (options.multiple || !expanded)
+        if open { expanded = true }
+        write_disclosure(mut out, item.label, item.body, open, family)
+    }
+    out.push("</div>")
+    fragment(move out)
+}

@@ -12,18 +12,22 @@ pub fn metric(value: str, role: TypeRole = .Body) -> Fragment {
     fragment("<span data-cell-metric data-cell-type=\"$name\">${escape(value)}</span>")
 }
 
-/// A short status with a colour cue.
+/// Shared colour cues for badges and alerts.
 @derive(Copy, Eq)
 pub enum BadgeTone { Neutral, Notice, Confirm, Caution, Error }
 
-pub fn badge(label: str, tone: BadgeTone = .Neutral) -> Fragment {
-    let name = match tone {
+priv fn tone_name(tone: BadgeTone) -> str {
+    match tone {
         .Neutral => "neutral"
         .Notice => "notice"
         .Confirm => "confirm"
         .Caution => "caution"
         .Error => "error"
     }
+}
+
+pub fn badge(label: str, tone: BadgeTone = .Neutral) -> Fragment {
+    let name = tone_name(tone)
     fragment("<span data-cell-badge=\"$name\" data-cell-type=\"note\">${escape(label)}</span>")
 }
 
@@ -99,13 +103,18 @@ pub struct Disclosure {
 }
 
 pub fn disclosure(options: Disclosure) -> Fragment {
-    let out = "<details data-cell-disclosure"
-    out.push(optional_attr("name", options.family))
-    out.push(flag("open", options.open))
-    out.push("><summary data-cell-type=\"label\">${escape(options.label)}</summary>")
-    out.push(options.body.markup)
-    out.push("</details>")
+    let out = ""
+    write_disclosure(mut out, options.label, options.body, options.open, options.family)
     fragment(move out)
+}
+
+priv fn write_disclosure(mut out: str, label: str, body: Fragment, open: bool, family: str) {
+    out.push("<details data-cell-disclosure")
+    out.push(optional_attr("name", family))
+    out.push(flag("open", open))
+    out.push("><summary data-cell-type=\"label\">${escape(label)}</summary>")
+    out.push(body.markup)
+    out.push("</details>")
 }
 
 /// Group related fields under one visible name and an optional disabled state.

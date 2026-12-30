@@ -1,0 +1,42 @@
+namespace blood_cell
+
+/// A text field with optional completions. The submitted value is always the
+/// text in the field. A required field accepts any nonempty answer.
+pub struct ComboBox {
+    pub id: str
+    pub name: str
+    pub label: str
+    pub suggestions: Vec<str>
+    pub value: str = ""
+    pub placeholder: str = ""
+    pub note: str = ""
+    pub error: str = ""
+    pub size: ControlSize = .Regular
+    pub required: bool = false
+    pub disabled: bool = false
+    pub form: str = ""
+}
+
+/// Offer suggestions without restricting what someone can type. The browser
+/// uses a datalist until the optional picker script takes over.
+pub fn combo_box(options: ComboBox) -> Fragment {
+    let id = escape(options.id)
+    let size = geometry(options.size).name
+    let out = "<div data-cell-picker data-cell-size=\"$size\">"
+    out.push("<input type=\"text\" data-cell-combo data-cell-layer=\"field\" autocomplete=\"off\"")
+    out.push(field_attrs(options.id, options.name, options.required, options.disabled, options.note, options.error))
+    out.push(attr("value", options.value))
+    out.push(optional_attr("placeholder", options.placeholder))
+    out.push(optional_attr("form", options.form))
+    out.push(" list=\"$id-suggestions\"><datalist id=\"$id-suggestions\">")
+    for suggestion in options.suggestions {
+        if !suggestion.is_empty() {
+            out.push("<option value=\"${escape(suggestion)}\"></option>")
+        }
+    }
+    out.push("</datalist><div data-cell-panel popover=\"auto\" hidden>")
+    out.push("<div data-cell-options role=\"listbox\" id=\"$id-options\"")
+    out.push(attr("aria-label", options.label))
+    out.push("></div></div></div>")
+    field_wrap(options.id, options.label, fragment(move out), options.note, options.error)
+}
