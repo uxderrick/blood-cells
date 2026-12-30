@@ -48,7 +48,7 @@ let folder = blood_cell.search_picker(
 )
 ```
 
-Keep values distinct and reserve `""` for the placeholder. Put related items together. The first `selected` item wins in a single picker. Arrows skip disabled results. Enter chooses and Escape closes. After changing the underlying select in code, dispatch `change`.
+In a short list, type to jump to a label. In a searchable list, type to narrow the results. Keep values distinct and reserve `""` for the placeholder. Put related items together. The first `selected` item wins in a single picker. Arrows skip disabled results. Enter chooses and Escape closes. After changing the underlying select in code, dispatch `change`.
 
 ## Content
 
@@ -85,7 +85,7 @@ Load `blood-cell.js` with `defer` or choose individual files. Each enhances the 
 | File | Adds | Without it |
 | --- | --- | --- |
 | `choices.js` | Group checkbox | Individual boxes |
-| `pickers.js` | Search, details and arrow navigation | Native selects and command buttons |
+| `pickers.js` | Styled lists, search, details and arrow navigation | Native selects and command buttons |
 | `tabs.js` | Arrows move focus. Enter or Space selects. | Links to visible sections |
 | `modal.js` | Focus entry, Escape, cancellation reset and focus return | Link to an inline panel |
 

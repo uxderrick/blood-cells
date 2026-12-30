@@ -25,6 +25,11 @@
       position()
       events = new AbortController()
       const signal = events.signal
+      if (picker && typeof ResizeObserver !== "undefined") {
+        const observer = new ResizeObserver(position)
+        observer.observe(trigger)
+        signal.addEventListener("abort", () => observer.disconnect())
+      }
       window.addEventListener("resize", position, { signal })
       window.addEventListener("scroll", event => {
         if (!panel.contains(event.target)) position()
@@ -39,6 +44,7 @@
     const summary = content.querySelector("[data-cell-value]")
     const panel = content.querySelector("[data-cell-panel]")
     const filter = content.querySelector("[data-cell-filter]")
+    const control = filter || trigger
     const list = content.querySelector("[data-cell-options]")
     const empty = content.querySelector("[data-cell-no-match]")
     const validation = content.querySelector("[data-cell-validation]")
@@ -48,23 +54,32 @@
     let visible = []
     let current
     let records = []
+    let prefix = ""
+    let lastKey = 0
 
     for (const key of ["aria-describedby", "aria-invalid"]) {
       if (select.hasAttribute(key)) trigger.setAttribute(key, select.getAttribute(key))
     }
-    if (select.required) list.setAttribute("aria-required", "true")
+    if (select.required) {
+      list.setAttribute("aria-required", "true")
+      if (!filter) trigger.setAttribute("aria-required", "true")
+    }
     trigger.disabled = select.disabled
     label.id = select.id + "-label"
     label.htmlFor = trigger.id
     select.hidden = true
     shell.replaceWith(content)
 
-    function update() {
+    function syncValue() {
       const labels = Array.from(select.selectedOptions, option => option.label)
       summary.textContent = labels.join(", ") || summary.dataset.placeholder || label.textContent
       for (const { option, element } of records) {
         element.setAttribute("aria-selected", String(option.selected))
       }
+    }
+
+    function update() {
+      syncValue()
       validation.hidden = true
       validation.textContent = ""
       if (!select.hasAttribute("aria-invalid")) trigger.removeAttribute("aria-invalid")
@@ -122,29 +137,31 @@
           element.append(line)
         }
         const group = groups.get(parent)
-        const query = [option.label, detail, group ? parent.label : ""].join(" ").toLowerCase()
+        const query = filter
+          ? [option.label, detail, group ? parent.label : ""].join(" ").toLowerCase()
+          : option.label.trimStart().toLowerCase()
         records.push({ element, option, group, query })
         const target = group || rows
         target.append(element)
       }
       list.replaceChildren(rows)
-      update()
+      syncValue()
     }
 
     function highlight(record) {
       current?.element.removeAttribute("data-cell-active")
       current = record
       if (!current) {
-        filter.removeAttribute("aria-activedescendant")
+        control.removeAttribute("aria-activedescendant")
         return
       }
       current.element.dataset.cellActive = ""
-      filter.setAttribute("aria-activedescendant", current.element.id)
+      control.setAttribute("aria-activedescendant", current.element.id)
       if (panel.matches(":popover-open")) current.element.scrollIntoView({ block: "nearest" })
     }
 
     function search() {
-      const term = filter.value.trim().toLowerCase()
+      const term = filter ? filter.value.trim().toLowerCase() : ""
       visible = []
       let count = 0
       for (const group of list.querySelectorAll("[role=group]")) group.hidden = true
@@ -161,8 +178,15 @@
     }
 
     panel.addEventListener("beforetoggle", event => {
-      if (event.newState !== "open") return
-      filter.value = ""
+      const opening = event.newState === "open"
+      if (!filter) trigger.setAttribute("aria-expanded", String(opening))
+      if (!opening) {
+        highlight(null)
+        prefix = ""
+        return
+      }
+      if (filter) filter.value = ""
+      else trigger.focus({ preventScroll: true })
       build()
       search()
     })
@@ -170,17 +194,63 @@
       if (!panel.matches(":popover-open")) return
       current?.element.scrollIntoView({ block: "nearest" })
     })
-    filter.addEventListener("input", search)
-    filter.addEventListener("keydown", event => {
-      if (event.isComposing || event.altKey || event.metaKey || event.ctrlKey) return
-      const step = event.key === "ArrowDown" ? 1 : event.key === "ArrowUp" ? -1 : 0
+
+    // A plain picker jumps to a matching label without hiding any choices.
+    // Repeating a letter cycles through the names that begin with it.
+    function typeAhead(letter) {
+      const now = performance.now()
+      if (now - lastKey > 650 || prefix === letter) prefix = ""
+      const start = Math.max(0, visible.indexOf(current) + (prefix ? 0 : 1))
+      lastKey = now
+      prefix += letter
+      for (let i = 0; i < visible.length; i++) {
+        const record = visible[(start + i) % visible.length]
+        if (record.query.startsWith(prefix)) {
+          highlight(record)
+          return
+        }
+      }
+    }
+
+    filter?.addEventListener("input", search)
+    control.addEventListener("keydown", event => {
+      if (event.defaultPrevented || event.isComposing || event.altKey || event.metaKey || event.ctrlKey) return
+      const key = event.key
+      const step = key === "ArrowDown" ? 1 : key === "ArrowUp" ? -1 : 0
+      if (!filter) {
+        const open = panel.matches(":popover-open")
+        const typing = key.length === 1 && key !== " "
+        if (!typing) prefix = ""
+        if (key === "Tab") {
+          if (open && current) choose(current.option)
+          else if (open) panel.hidePopover()
+          return
+        }
+        if (!open) {
+          if (!typing && !step && !["Home", "End", "Enter", " "].includes(key)) return
+          event.preventDefault()
+          panel.showPopover({ source: trigger })
+          if (step || key === "Enter" || key === " ") return
+        }
+        if (typing) {
+          event.preventDefault()
+          typeAhead(key.toLowerCase())
+          return
+        }
+        if (key === "Home" || key === "End") {
+          event.preventDefault()
+          highlight(key === "Home" ? visible[0] : visible.at(-1))
+          return
+        }
+      }
       if (step) {
         event.preventDefault()
         if (visible.length) highlight(visible[(visible.indexOf(current) + step + visible.length) % visible.length])
-      } else if (event.key === "Enter") {
+      } else if (key === "Enter" || (!filter && key === " ")) {
         event.preventDefault()
         if (current) choose(current.option)
-      } else if (event.key === "Escape") {
+        else if (!filter) panel.hidePopover()
+      } else if (key === "Escape") {
         event.preventDefault()
         panel.hidePopover()
         trigger.focus()
@@ -207,7 +277,7 @@
     update()
   }
 
-  for (const shell of document.querySelectorAll("[data-cell] template[data-cell-search]")) {
+  for (const shell of document.querySelectorAll("[data-cell] template:is([data-cell-select], [data-cell-search])")) {
     enhance(shell.previousElementSibling, shell)
   }
   for (const menu of document.querySelectorAll("[data-cell] [data-cell-menu]")) {
