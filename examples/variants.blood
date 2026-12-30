@@ -12,6 +12,7 @@ priv fn variant(move id: str, move caption: str, move sample: blood_cell.Fragmen
 
 priv fn variants(id: str) -> Vec<Variant> {
     match id {
+        "avatar" => [variant("avatar_initials", "Initials", sample_avatar_initials())]
         "button" => [
             variant("button_looks", "Emphasis", sample_button_looks()),
             variant("button_sizes", "Sizes", sample_button_sizes()),

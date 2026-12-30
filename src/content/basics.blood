@@ -68,14 +68,14 @@ pub fn progress(options: Progress) -> Fragment {
 
 priv fn basic_styles() -> str {
     """
-    [data-cell] [data-cell-empty] {
+    [data-cell] div[data-cell-empty] {
       display: grid;
       justify-items: center;
       text-align: center;
       padding: var(--cell-pad-card);
       gap: var(--cell-gap);
     }
-    [data-cell] [data-cell-empty] > [data-cell-row] {
+    [data-cell] div[data-cell-empty] > [data-cell-row] {
       justify-content: center;
       margin-block-start: var(--cell-gap);
     }

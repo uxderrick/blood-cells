@@ -82,7 +82,7 @@ pub fn table(options: Table) -> Fragment {
     html.push(attr("aria-label", options.caption))
     html.push(flag("data-cell-striped", options.striped))
     html.push(flag("data-cell-sticky", options.sticky))
-    html.push("><table data-cell-type=\"note\"><caption data-cell-type=\"label\"")
+    html.push("><table data-cell-type=\"body\"><caption data-cell-type=\"label\"")
     html.push(flag("data-cell-table-hidden", options.hide_caption))
     html.push(">")
     html.push(escape(options.caption))
@@ -150,7 +150,7 @@ priv fn column_alignment(align: ColumnAlign) -> str {
 priv fn write_column(mut html: str, column: Column, options: Table) {
     let active = !column.sort_key.is_empty() && column.sort_key == options.sorted_by
     let sortable = !column.sort_key.is_empty() && !options.sort_form.is_empty()
-    html.push("<th scope=\"col\" data-cell-type=\"key\"")
+    html.push("<th scope=\"col\" data-cell-type=\"label\"")
     html.push(flag("data-cell-row-actions", column.actions))
     html.push(column_alignment(column.align))
     if active {

@@ -7,7 +7,7 @@ priv fn list_variants(id: str) -> Vec<Variant> {
         "multi_select" => [variant("multi_select_disabled", "Unavailable tags", sample_multi_select_disabled())]
         "menu" => [variant("menu_reset", "Reset one field", sample_menu_reset())]
         "table" => [
-            variant("table_amounts", "Aligned amounts", sample_table_amounts()),
+            variant("table_amounts", "Sorting amounts", sample_table_amounts()),
             variant("table_empty", "Empty table", sample_table_empty())
         ]
         "tabs" => [variant("tabs_vertical", "Vertical tabs", sample_tabs_vertical())]
@@ -67,12 +67,12 @@ priv fn sample_menu_reset() -> blood_cell.Fragment {
 }
 
 priv fn sample_table_amounts() -> blood_cell.Fragment {
-    blood_cell.table(
-        caption: "Print estimate",
+    let table = blood_cell.table(
+        caption: "Print estimate", sort_form: "sort-estimate",
         columns: [
-            .{ label: "Item", row_heading: true },
-            .{ label: "Copies", align: .End },
-            .{ label: "Cost (USD)", align: .End }
+            .{ label: "Item", row_heading: true, sort_key: "item" },
+            .{ label: "Copies", align: .End, sort_key: "copies" },
+            .{ label: "Cost (USD)", align: .End, sort_key: "cost" }
         ],
         rows: [
             [blood_cell.text("Posters"), blood_cell.metric("40"), blood_cell.metric("125.00")],
@@ -80,6 +80,7 @@ priv fn sample_table_amounts() -> blood_cell.Fragment {
             [blood_cell.text("Catalogues"), blood_cell.metric("500"), blood_cell.metric("1,260.00")]
         ]
     )
+    blood_cell.submission(id: "sort-estimate", label: "Order estimates", method: .Get, body: table)
 }
 
 priv fn sample_table_empty() -> blood_cell.Fragment {

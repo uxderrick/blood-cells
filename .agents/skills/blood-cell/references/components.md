@@ -59,6 +59,7 @@ In a short list, type to jump to a label. In a searchable list, type to narrow t
 | Task | Use |
 | --- | --- |
 | Write a label or amount | `text(value)` escapes plain text. `words(value, .Note)` sets a type role. `metric("1,408.00")` keeps digits aligned. |
+| Identify a team or project | Use `avatar` for a small image or initials. Leave `label` empty beside the same name. |
 | Present one row | `item` pairs a title and description with an optional control or status. |
 | Explain an empty result | `empty_state` gives the reason and can offer a next action. |
 | Show a shortcut | `kbd("Enter")` labels a key. The page handles the shortcut. |
@@ -86,7 +87,7 @@ let files = blood_cell.table(
 
 The Files heading submits `sort=files:desc` through a separate form with `id="order"`. The page orders the rows and updates `sorted_by` and `descending`. Omit `sort_form` for static headings. Use `empty` to explain why no rows appear.
 
-For row selection, pass one `Choice` per row in `selection` and set `selection_name`. A group checkbox selects enabled rows. Use `actions: true` for a column of row menus. Keep a descriptive caption even when `hide_caption` is true. Include `.Tables`, `.Choices` and `.Pickers` for this combination.
+For row selection, pass one `Choice` per row in `selection` and set `selection_name`. A group checkbox selects enabled rows. Use `actions: true` for a column of row menus. Keep a descriptive caption even when `hide_caption` is true. Include `.Tables`, `.Choices` and `.Pickers` for this combination. For a project image, add `.Content` and place `avatar` beside the name in a `row`.
 
 ## Browser behaviour
 

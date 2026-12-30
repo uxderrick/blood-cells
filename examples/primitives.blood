@@ -13,6 +13,7 @@ priv fn primitives(id: str) -> Vec<str> {
         "progress" => ["progress", "Progress"]
         "accordion" => ["accordion", "Accordion", "AccordionItem"]
         "alert" => ["alert", "Alert", "BadgeTone", "Announcement"]
+        "avatar" => ["avatar", "Avatar"]
         "badge" => ["badge", "BadgeTone"]
         "button" => ["action", "Action", "ActionLook", "ActionKind", "ActionGlyph"]
         "button_group" => ["action_group", "ActionGroup", "Action"]

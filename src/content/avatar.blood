@@ -1,0 +1,59 @@
+namespace blood_cell
+
+/// Give a standalone avatar a label. Leave it empty when the name is visible
+/// beside the avatar. Supply one or two initials when there is no image.
+pub struct Avatar {
+    pub src: str = ""
+    pub label: str = ""
+    pub initials: str = ""
+}
+
+/// Show a small circular image or initials. An image takes precedence.
+pub fn avatar(options: Avatar) -> Fragment {
+    let label = escape(options.label)
+    if !options.src.is_empty() {
+        return fragment("<img data-cell-avatar width=\"24\" height=\"24\" src=\"${escape(options.src)}\" alt=\"$label\">")
+    }
+    if options.initials.is_empty() { return fragment("") }
+    let name = if label.is_empty() { "aria-hidden=\"true\"" } else { "role=\"img\" aria-label=\"$label\"" }
+    fragment("<span data-cell-avatar data-cell-type=\"key\" $name>${escape(options.initials)}</span>")
+}
+
+priv fn avatar_styles() -> str {
+    """
+    [data-cell] [data-cell-avatar] {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      vertical-align: middle;
+      flex: none;
+      inline-size: var(--cell-height-tiny);
+      block-size: var(--cell-height-tiny);
+      border-radius: 50%;
+      object-fit: cover;
+      overflow: hidden;
+      white-space: nowrap;
+      background-color: var(--cell-control-group);
+      color: var(--cell-text);
+      font-weight: 500;
+    }
+
+    """
+}
+
+test "avatar images reserve space and escape image and label attributes" {
+    let html = avatar(src: "a\" hidden=\"b", label: "Hills & lakes", initials: "HL").html()
+    assert html.contains("width=\"24\" height=\"24\"")
+    assert html.contains("src=\"a&quot; hidden=&quot;b\"")
+    assert html.contains("alt=\"Hills &amp; lakes\"")
+    assert !html.contains("HL")
+    assert avatar(src: "shore.svg").html().contains("alt=\"\"")
+}
+
+test "avatar initials have a full name only when needed" {
+    let html = avatar(initials: "A<", label: "A & B").html()
+    assert html.contains("role=\"img\" aria-label=\"A &amp; B\"")
+    assert html.contains(">A&lt;</span>")
+    assert avatar(initials: "AB").html().contains("aria-hidden=\"true\"")
+    assert avatar(label: "").html().is_empty()
+}

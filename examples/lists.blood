@@ -53,9 +53,9 @@ priv fn list_pages() -> Vec<Page> {
         },
         Page {
             id: "table", title: "Table",
-            intro: "Compare records, sort columns and select rows.",
+            intro: "Compare records, select rows and act on one project at a time.",
             caption: "Workspace projects", sample: sample_table(),
-            tip: "Choose Files twice to reverse the order. The top checkbox selects every available project.",
+            tip: "Use the header checkbox to select all projects. Open a row menu to keep just that project selected.",
             options: [
                 "caption|Names the table for everyone.",
                 "hide_caption|Keep the name available to screen readers when the page already shows it.",
@@ -142,11 +142,12 @@ priv fn sample_menu() -> blood_cell.Fragment {
 
 priv fn sample_table() -> blood_cell.Fragment {
     let projects = [
-        ["brief", "Design brief", "Draft", "24", "Today"],
-        ["guide", "Field guide", "In review", "8", "Today"],
-        ["journal", "Journal", "Published", "106", "Yesterday"],
-        ["notes", "Meeting notes", "Shared", "32", "12 May"],
-        ["research", "Research log", "Draft", "16", "10 May"]
+        ["summit", "Ridgeline", "Studio", "Owner"],
+        ["coast", "Coastlines", "Research", "Editor"],
+        ["dusk", "Afterglow", "Design", "Editor"],
+        ["forest", "Evergreen", "Product", "Viewer"],
+        ["sunrise", "Daybreak", "Editorial", "Viewer"],
+        ["lake", "Stillwater", "Studio", "Editor"]
     ]
     let rows: Vec<Vec<blood_cell.Fragment>> = []
     let selection: Vec<blood_cell.Choice> = []
@@ -154,7 +155,7 @@ priv fn sample_table() -> blood_cell.Fragment {
         let key = project[0]
         let title = project[1]
         selection.push(blood_cell.Choice {
-            label: "Select $title", value: key.clone(), checked: key == "guide"
+            label: "Select $title", value: key.clone(), checked: key == "dusk"
         })
         let menu = blood_cell.action_menu(
             id: "actions-$key", label: "Actions for $title", size: .Compact,
@@ -163,25 +164,23 @@ priv fn sample_table() -> blood_cell.Fragment {
                 .{ label: "Select only this project", value: "only" }
             ]
         )
-        rows.push([
-            blood_cell.text(title), blood_cell.text(project[2]),
-            blood_cell.metric(project[3], .Note), blood_cell.text(project[4]), menu
+        let name = blood_cell.row([
+            blood_cell.avatar(src: "art/$key.svg", label: ""),
+            blood_cell.text(title)
         ])
+        rows.push([name, blood_cell.text(project[2]), blood_cell.text(project[3]), menu])
     }
-    let table = blood_cell.table(
+    blood_cell.table(
         caption: "Workspace projects", hide_caption: true, density: .Compact,
-        sort_form: "sort-projects", sorted_by: "title",
         selection: selection, selection_name: "project", all_label: "Select all projects",
         columns: [
-            .{ label: "Project", row_heading: true, sort_key: "title" },
-            .{ label: "Status", sort_key: "status" },
-            .{ label: "Files", align: .End, sort_key: "files" },
-            .{ label: "Updated" },
+            .{ label: "Project", row_heading: true },
+            .{ label: "Team" },
+            .{ label: "Access" },
             .{ label: "Actions", actions: true }
         ],
         rows: rows
     )
-    blood_cell.submission(id: "sort-projects", label: "Order projects", method: .Get, body: table)
 }
 
 priv fn sample_tabs() -> blood_cell.Fragment {

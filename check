@@ -19,7 +19,8 @@ blood build specimen.main -o "$bin/specimen"
 cat examples/*.blood | "$bin/specimen" > build/index.html
 cp src/choices/choices.js src/pickers/pickers.js src/tabs/tabs.js src/modal/modal.js build/
 cat build/pickers.js build/tabs.js build/modal.js build/choices.js > build/blood-cell.js
-mkdir -p build/fonts
+mkdir -p build/fonts build/art
+cp examples/art/*.svg build/art/
 cp examples/fonts/*.woff2 examples/fonts/OFL.txt build/fonts/
 cp examples/fonts.css examples/guide.css examples/guide.js examples/highlight.css examples/highlight.js examples/mark.svg build/
 for asset in build/blood-cell-components.css build/blood-cell.js build/index.html; do
