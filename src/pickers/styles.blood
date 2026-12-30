@@ -106,9 +106,9 @@ priv fn picker_styles() -> str {
     [data-cell] [data-cell-options] {
       overflow: auto;
       overscroll-behavior: contain;
-      margin-block-start: var(--cell-step);
       scroll-padding-block: var(--cell-step);
     }
+    [data-cell] [data-cell-filter] + [data-cell-options] { margin-block-start: var(--cell-step); }
     [data-cell] [data-cell-options] [data-cell-active] {
       background-color: var(--cell-menu-item-hover);
       outline: 1.5px solid var(--cell-focus);

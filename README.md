@@ -25,7 +25,7 @@ let markup = form.html()
 
 Place the markup inside a container with `data-cell="auto"`. Choose `light` or `dark` to set a theme explicitly. Include `build/blood-cell-components.css` once. It already contains the foundations.
 
-The form works without scripts. For searchable dropdowns, a group checkbox, interactive tabs and modal dialogs, load `build/blood-cell.js` with `defer` or choose [individual files](.agents/skills/blood-cell/references/components.md#browser-behaviour). The Blood package has no dependencies or host permissions.
+The form works without scripts. For styled selects, searchable dropdowns, a group checkbox, interactive tabs and modal dialogs, load `build/blood-cell.js` with `defer` or choose [individual files](.agents/skills/blood-cell/references/components.md#browser-behaviour). The Blood package has no dependencies or host permissions.
 
 ## Find a component
 

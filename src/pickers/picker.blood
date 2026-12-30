@@ -30,7 +30,8 @@ pub struct Picker {
     pub done: str = "Done"
 }
 
-/// A compact, grouped native select with browser typeahead.
+/// A compact list with typeahead. The optional browser script adds a
+/// styled popup while the native select keeps the submitted value.
 pub fn option_picker(options: Picker) -> Fragment {
     render_picker(options, false, false)
 }
@@ -45,7 +46,7 @@ pub fn multi_picker(options: Picker) -> Fragment {
     render_picker(options, true, true)
 }
 
-priv fn render_picker(p: Picker, rich: bool, multiple: bool) -> Fragment {
+priv fn render_picker(p: Picker, searchable: bool, multiple: bool) -> Fragment {
     let size = attr("data-cell-size", geometry(p.size).name)
     let out = "<div data-cell-picker$size><select data-cell-layer=\"field\""
     out.push(field_attrs(p.id, p.name, p.required, p.disabled, p.note, p.error))
@@ -76,23 +77,34 @@ priv fn render_picker(p: Picker, rich: bool, multiple: bool) -> Fragment {
     }
     if !previous.is_empty() { out.push("</optgroup>") }
     out.push("</select>")
-    if rich { write_picker_shell(mut out, p, multiple) }
+    write_picker_shell(mut out, p, searchable, multiple)
     out.push("</div>")
     field_wrap(p.id, p.label, fragment(move out), p.note, p.error)
 }
 
 // Keep the select as the only form value. The optional browser adapter
 // mounts this template and reads its choices from the select.
-priv fn write_picker_shell(mut out: str, p: Picker, multiple: bool) {
+priv fn write_picker_shell(mut out: str, p: Picker, searchable: bool, multiple: bool) {
     let key = escape(p.id)
     let label = escape(p.label)
-    let search = escape(p.search_label)
-    out.push("<template data-cell-search>")
-    out.push("<button type=\"button\" data-cell-layer=\"field\" data-cell-trigger id=\"$key-trigger\" popovertarget=\"$key-panel\" aria-haspopup=\"dialog\" aria-labelledby=\"$key-label $key-value\">")
+    out.push(if searchable { "<template data-cell-search>" } else { "<template data-cell-select>" })
+    out.push("<button type=\"button\" data-cell-layer=\"field\" data-cell-trigger id=\"$key-trigger\" popovertarget=\"$key-panel\"")
+    if searchable {
+        out.push(" aria-haspopup=\"dialog\" aria-labelledby=\"$key-label $key-value\">")
+    } else {
+        // Keep the select in the tab order even where ordinary buttons are skipped.
+        out.push(" role=\"combobox\" aria-expanded=\"false\" aria-haspopup=\"listbox\" aria-controls=\"$key-options\" aria-labelledby=\"$key-label\" tabindex=\"0\">")
+    }
     out.push("<span id=\"$key-value\" data-cell-value data-placeholder=\"${escape(p.placeholder)}\"></span></button>")
-    out.push("<div data-cell-panel popover=\"auto\" role=\"dialog\" id=\"$key-panel\" aria-label=\"$label\">")
-    out.push("<input type=\"search\" role=\"combobox\" autocomplete=\"off\" data-cell-filter data-cell-layer=\"field\"")
-    out.push(" aria-autocomplete=\"list\" aria-expanded=\"true\" aria-controls=\"$key-options\" aria-label=\"$search\" placeholder=\"$search\" autofocus>")
+    out.push("<div data-cell-panel popover=\"auto\" id=\"$key-panel\"")
+    if searchable {
+        let search = escape(p.search_label)
+        out.push(" role=\"dialog\" aria-label=\"$label\">")
+        out.push("<input type=\"search\" role=\"combobox\" autocomplete=\"off\" data-cell-filter data-cell-layer=\"field\"")
+        out.push(" aria-autocomplete=\"list\" aria-expanded=\"true\" aria-controls=\"$key-options\" aria-label=\"$search\" placeholder=\"$search\" autofocus>")
+    } else {
+        out.push(">")
+    }
     out.push("<div data-cell-options role=\"listbox\" id=\"$key-options\" aria-label=\"$label\"")
     if multiple { out.push(" aria-multiselectable=\"true\"") }
     out.push("></div><p role=\"status\" data-cell-no-match hidden>${escape(p.empty)}</p>")

@@ -15,7 +15,28 @@ test "native selection groups consecutive options and honours the first selected
     assert html.contains("</optgroup><option value=\"4\">")
     assert html.contains("data-cell-size=\"compact\"")
     assert html.contains(" required>")
-    assert !html.contains("<template")
+    assert html.contains("</select><template data-cell-select>")
+    assert html.contains("role=\"combobox\" aria-expanded=\"false\" aria-haspopup=\"listbox\"")
+    assert html.contains("aria-controls=\"access-options\"")
+    assert html.contains("aria-labelledby=\"access-label\" tabindex=\"0\"")
+    assert html.contains("role=\"listbox\" id=\"access-options\"")
+    assert !html.contains("data-cell-filter")
+    assert !html.contains("role=\"dialog\"")
+}
+
+test "a compact list preserves the native field and never repeats its submitted name" {
+    let html = option_picker(id: "team", name: "viewers", label: "Team & guests", form: "share",
+        disabled: true, note: "Read only", items: [
+            .{ label: "Everyone <here>", value: "all", selected: true }
+        ]).html()
+    assert html.split("name=\"viewers\"").len() == 2
+    assert html.contains("aria-describedby=\"team-note\" disabled form=\"share\"")
+    assert html.contains("selected>Everyone &lt;here&gt;</option>")
+    assert html.contains("id=\"team-trigger\" popovertarget=\"team-panel\"")
+    assert html.contains("id=\"team-panel\"><div data-cell-options")
+    assert html.contains("aria-label=\"Team &amp; guests\"")
+    assert !html.contains("type=\"search\"")
+    assert !html.contains(" multiple")
 }
 
 test "rich selection has a native fallback with exactly one named control" {
@@ -29,6 +50,8 @@ test "rich selection has a native fallback with exactly one named control" {
     assert html.contains("aria-describedby=\"topics-note topics-error\"")
     assert html.contains("form=\"edit\" multiple")
     assert html.contains("aria-multiselectable=\"true\"")
+    assert html.contains("<template data-cell-search>")
+    assert html.contains("data-cell-filter")
     assert html.contains("aria-controls=\"topics-options\"")
     assert html.contains("popovertarget=\"topics-panel\"")
 }
@@ -43,6 +66,8 @@ test "search words, group names and details stay literal" {
     assert html.contains("A &lt; B")
     assert html.contains("Filter &lt;items&gt;")
     assert html.contains("No &lt;results&gt;")
+    assert html.contains("aria-haspopup=\"dialog\"")
+    assert html.contains("type=\"search\" role=\"combobox\"")
     assert !html.contains(" onfocus=\"")
     assert !html.contains("aria-multiselectable")
 }
