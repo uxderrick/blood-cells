@@ -1,0 +1,122 @@
+namespace specimen
+
+priv fn control_pages() -> Vec<Page> {
+    [
+        Page {
+            id: "button", title: "Button",
+            intro: "Run an action, submit a form or restore its starting values.",
+            caption: "Button styles", sample: sample_button(),
+            tip: "Use one primary action per task. Keep the label when showing only an icon.",
+            options: [
+                "label|Name the action. Required even for an icon.",
+                "look|Primary, Secondary, Featured, Suggested, Text or Destructive. Defaults to Primary.",
+                "size|Tiny, Small, Compact, Regular, Roomy or Large. Defaults to Regular.",
+                "glyph|Add Plus, Check, Arrow or Close.",
+                "kind|Button by default. Choose Submit or Reset for forms.",
+                "busy|Keep the width and block repeat presses while work finishes."
+            ]
+        },
+        Page {
+            id: "button_group", title: "Button group",
+            intro: "Put commands for the same task together.",
+            caption: "Review a draft", sample: sample_button_group(),
+            tip: "Each enabled button keeps its own tab stop. Choose a toggle group for a lasting selection.",
+            options: [
+                "label|Describe the task for the whole group.",
+                "actions|Supply buttons in reading order.",
+                "vertical|Stack the buttons. Off by default."
+            ]
+        },
+        Page {
+            id: "input", title: "Input",
+            intro: "Collect a single line of text with a visible label.",
+            caption: "Choose a short address", sample: sample_input(),
+            tip: "Only the typed text is submitted. Include any units or constraints in the label or note.",
+            options: [
+                "id|Connects the label, note and error to the input.",
+                "name|The key submitted with the form.",
+                "kind|Text, Email, Url, Phone, Search or Password. Defaults to Text.",
+                "note|Show a hint below the field.",
+                "error|Explain how to correct the value.",
+                "input_mode|Hint which keyboard to show. Use decimal for amounts."
+            ]
+        },
+        Page {
+            id: "textarea", title: "Textarea",
+            intro: "Give longer answers room to grow.",
+            caption: "Add a project description", sample: sample_textarea(),
+            tip: "Allow resizing so the writer can review a longer draft.",
+            options: [
+                "label|State what the writer should include.",
+                "rows|Initial height in lines. Defaults to four.",
+                "max_length|Set a character limit. Zero leaves it open."
+            ]
+        },
+        Page {
+            id: "form", title: "Form",
+            intro: "Submit related fields together and keep their original values available for reset.",
+            caption: "Edit a project", sample: sample_form(),
+            tip: "Try a name shorter than three characters, correct it and save. Reset restores the initial draft.",
+            options: [
+                "id|Connects actions outside the form.",
+                "body|Group fields with a visible legend.",
+                "method|Post changes to the current page or choose Get for a query."
+            ]
+        }
+    ]
+}
+
+priv fn sample_button() -> blood_cell.Fragment {
+    blood_cell.row([
+        blood_cell.action(label: "Create", glyph: .Plus),
+        blood_cell.action(label: "Save draft", look: .Secondary),
+        blood_cell.action(label: "Continue", look: .Featured, glyph: .Arrow)
+    ])
+}
+
+priv fn sample_button_group() -> blood_cell.Fragment {
+    blood_cell.action_group(
+        label: "Review draft",
+        actions: [
+            .{ label: "Approve", glyph: .Check },
+            .{ label: "Request changes", look: .Secondary },
+            .{ label: "Discard", look: .Destructive }
+        ]
+    )
+}
+
+priv fn sample_input() -> blood_cell.Fragment {
+    blood_cell.text_entry(
+        id: "path", name: "path", label: "Project address",
+        value: "field-notes", prefix: "work /", suffix: ".page",
+        note: "Use lowercase letters, digits and hyphens."
+    )
+}
+
+priv fn sample_textarea() -> blood_cell.Fragment {
+    blood_cell.multiline(
+        id: "about", name: "about", label: "Description",
+        placeholder: "What belongs in this project?",
+        rows: 3, max_length: 200
+    )
+}
+
+priv fn sample_form() -> blood_cell.Fragment {
+    blood_cell.submission(
+        id: "edit", label: "Edit project",
+        body: blood_cell.stack([
+            blood_cell.text_entry(
+                id: "project", name: "project", label: "Project name",
+                value: "Field notes", required: true, min_length: 3,
+                note: "Use at least three characters."
+            ),
+            blood_cell.check(
+                id: "digest", name: "digest", label: "Send a weekly digest"
+            ),
+            blood_cell.row([
+                blood_cell.action(label: "Save changes", kind: .Submit),
+                blood_cell.action(label: "Reset", look: .Secondary, kind: .Reset)
+            ])
+        ])
+    )
+}

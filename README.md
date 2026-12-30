@@ -1,12 +1,14 @@
 # Blood Cell
 
-Blood Cell is a web component library written in Blood. Each builder returns a fragment of HTML. Use it in a page, a form or another component.
+Web components for Blood. Build a form, a table or a whole page from HTML fragments.
 
-## Try it locally
+## Open the guide
 
-With Blood 0.0.28 installed, run `./check` at the repository root. The build writes component styles and optional browser files into `build/`. Open [examples/foundations.html](examples/foundations.html) to compare type, colour, corners and motion.
+Run `./check` with Blood 0.0.28. Open `build/index.html` to try the components, switch themes and copy the code behind each example. The guide works offline.
 
 ## Build a form
+
+Start with the [local setup](.agents/skills/blood-cell/references/foundations.md#use-a-local-copy). In a page builder, combine the fields before rendering the form.
 
 ```blood
 let form = blood_cell.submission(
@@ -23,7 +25,7 @@ let form = blood_cell.submission(
 let markup = form.html()
 ```
 
-Place the markup inside a container with `data-cell="auto"`. Choose `light` or `dark` to set a theme explicitly. Include `build/blood-cell-components.css` once. It already contains the foundations.
+Wrap the markup in `data-cell="auto"` to follow the device theme, or choose `light` or `dark`. Load `build/blood-cell-components.css` once. It includes the foundations.
 
 Plain forms work without scripts. Load `build/blood-cell.js` with `defer` for styled selects, searchable lists, combo box suggestions, group selection, tabs and dialogs. You can also load [individual files](.agents/skills/blood-cell/references/components.md#browser-behaviour).
 
@@ -36,10 +38,10 @@ Plain forms work without scripts. Load `build/blood-cell.js` with `defer` for st
 
 ## Contribute
 
-Start with the [plan](PLAN.md) and [contributor guide](AGENTS.md). Keep a change small enough to try on a page. Add tests for the behaviour it promises.
+Read the [plan](PLAN.md) and [contributor guide](AGENTS.md). Include a working example and a test for the behaviour you change.
 
 [Build skill](.agents/skills/blood-cell/SKILL.md) · [Review skill](.agents/skills/blood-cell-review/SKILL.md)
 
 ## License
 
-Blood Cell is open source under the [MIT License](LICENSE). Keep `build/LICENSE` with copies of the styles and scripts.
+Blood Cell uses the [MIT License](LICENSE). Include `build/LICENSE` with the styles and scripts. The guide bundles fonts under the [Open Font License](examples/fonts/OFL.txt).

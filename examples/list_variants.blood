@@ -1,0 +1,102 @@
+namespace specimen
+
+priv fn list_variants(id: str) -> Vec<Variant> {
+    match id {
+        "select" => [variant("select_groups", "Grouped options", sample_select_groups())]
+        "searchable_select" => [variant("searchable_select_initial", "Initial selection", sample_searchable_select_initial())]
+        "multi_select" => [variant("multi_select_disabled", "Unavailable tags", sample_multi_select_disabled())]
+        "menu" => [variant("menu_reset", "Reset one field", sample_menu_reset())]
+        "table" => [
+            variant("table_amounts", "Aligned amounts", sample_table_amounts()),
+            variant("table_empty", "Empty table", sample_table_empty())
+        ]
+        "tabs" => [variant("tabs_vertical", "Vertical tabs", sample_tabs_vertical())]
+        _ => []
+    }
+}
+
+priv fn sample_select_groups() -> blood_cell.Fragment {
+    blood_cell.option_picker(
+        id: "alt-list-paper", name: "paper", label: "Paper stock",
+        items: [
+            .{ label: "Smooth white", value: "white", group: "Uncoated" },
+            .{ label: "Natural cream", value: "cream", group: "Uncoated" },
+            .{ label: "Satin", value: "satin", group: "Coated" },
+            .{ label: "High gloss", value: "gloss", group: "Coated" }
+        ]
+    )
+}
+
+priv fn sample_searchable_select_initial() -> blood_cell.Fragment {
+    blood_cell.search_picker(
+        id: "alt-list-room", name: "room", label: "Workshop space",
+        search_label: "Find a room or feature", empty: "No rooms match your search.",
+        items: [
+            .{ label: "Courtyard", value: "court", detail: "Outdoor seating" },
+            .{ label: "Reading room", value: "reading", detail: "Projector", selected: true },
+            .{ label: "Print studio", value: "print", detail: "Shared worktables" }
+        ]
+    )
+}
+
+priv fn sample_multi_select_disabled() -> blood_cell.Fragment {
+    blood_cell.multi_picker(
+        id: "alt-list-tags", name: "tags", label: "Exhibition tags",
+        placeholder: "Add tags", search_label: "Find a tag",
+        items: [
+            .{ label: "Photography", value: "photo", selected: true },
+            .{ label: "Print", value: "print", selected: true },
+            .{ label: "Sculpture", value: "sculpture" },
+            .{ label: "Video", value: "video", detail: "Archived", disabled: true }
+        ]
+    )
+}
+
+priv fn sample_menu_reset() -> blood_cell.Fragment {
+    let delivery = blood_cell.submission(
+        id: "alt-list-receipt", label: "Receipt preference",
+        body: blood_cell.check(
+            id: "alt-list-email", name: "receipt", label: "Email me a receipt", checked: true
+        )
+    )
+    let menu = blood_cell.action_menu(
+        id: "alt-list-options", label: "Receipt options", form: "alt-list-receipt",
+        items: [.{ label: "Restore default", value: "restore", kind: .Reset }]
+    )
+    blood_cell.stack([delivery, menu])
+}
+
+priv fn sample_table_amounts() -> blood_cell.Fragment {
+    blood_cell.table(
+        caption: "Print estimate",
+        columns: [
+            .{ label: "Item", row_heading: true },
+            .{ label: "Copies", align: .End },
+            .{ label: "Cost (USD)", align: .End }
+        ],
+        rows: [
+            [blood_cell.text("Posters"), blood_cell.metric("40"), blood_cell.metric("125.00")],
+            [blood_cell.text("Invitations"), blood_cell.metric("250"), blood_cell.metric("87.50")],
+            [blood_cell.text("Catalogues"), blood_cell.metric("500"), blood_cell.metric("1,260.00")]
+        ]
+    )
+}
+
+priv fn sample_table_empty() -> blood_cell.Fragment {
+    blood_cell.table(
+        caption: "Print queue",
+        columns: [.{ label: "Document", row_heading: true }, .{ label: "Status" }],
+        rows: [], empty: "No documents are waiting to print."
+    )
+}
+
+priv fn sample_tabs_vertical() -> blood_cell.Fragment {
+    blood_cell.tab_set(
+        id: "alt-list-visit", label: "Plan a visit", vertical: true, select_on_focus: true,
+        tabs: [
+            .{ label: "Hours", body: blood_cell.text("Open daily from 10 am to 6 pm.") },
+            .{ label: "Admission", body: blood_cell.text("Entry is free on Fridays.") },
+            .{ label: "Access", body: blood_cell.text("The courtyard entrance has a ramp.") }
+        ]
+    )
+}

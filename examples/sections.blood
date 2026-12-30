@@ -1,0 +1,101 @@
+namespace specimen
+
+priv fn foundation_pages() -> Vec<Page> {
+    [
+        Page {
+            id: "typography", title: "Typography",
+            intro: "Try all eleven text styles. Compact sizes apply below 48 rem.",
+            caption: "Tabular figures", sample: sample_typography(),
+            tip: "Use Regular for reading and Medium for emphasis. Pick heading levels by document order. For numbers that change, metric keeps each digit the same width.",
+            options: [
+                "size|The font size at a 16 px root.",
+                "line|Line height in pixels at the same root.",
+                "weight|Regular (400) or Medium (500).",
+                "tracking|Letter spacing in em."
+            ]
+        },
+        Page {
+            id: "colour", title: "Colour",
+            intro: "Choose a colour by what it does on the page.",
+            caption: "Action and status colours", sample: sample_colour(),
+            tip: "Pair the primary fill with its dark label. A P3 display can show a richer red at the same lightness.",
+            options: [
+                "page|The backdrop for a whole view.",
+                "card|Group related content above the page.",
+                "field|Show where a value can change.",
+                "menu|Lift a short list of choices above its trigger.",
+                "dialog|Separate a focused task from the rest of the page.",
+                "control-group|Bring related controls together.",
+                "primary-action|The main step uses oklch(63.2% 0.202 36.5).",
+                "menu-item-hover|Show which option the pointer is over."
+            ]
+        },
+        Page {
+            id: "sizes", title: "Sizing",
+            intro: "Pair field height with the right corner radius. Buttons keep rounded ends.",
+            caption: "Field height and radius", sample: sample_sizes(),
+            tip: "Allow a taller control when the label wraps. The first number is minimum height, the second is corner radius.",
+            options: [
+                "geometry|Read the dimensions for a control size.",
+                "card_radius|24 px below 48 rem and 20 px on larger layouts.",
+                "padding|Fields use 10 px and cards use 14 px at a 16 px root."
+            ]
+        }
+    ]
+}
+
+priv fn sample_typography() -> blood_cell.Fragment {
+    blood_cell.stack([
+        blood_cell.words("Monthly visits", .Label),
+        blood_cell.metric("18,403", .Display),
+        blood_cell.words("Up 12% since last month", .Note)
+    ])
+}
+
+priv fn sample_sizes() -> blood_cell.Fragment {
+    let fields: Vec<blood_cell.Fragment> = []
+    let sizes: Vec<blood_cell.ControlSize> = [
+        .Tiny, .Small, .Compact, .Regular, .Roomy, .Large
+    ]
+    for size in sizes {
+        let g = blood_cell.geometry(size)
+        let radius = "${g.radius}".replace(".0", "")
+        fields.push(blood_cell.text_entry(
+            id: "size-${g.name}", name: g.name.clone(), size: size,
+            label: "${g.height} / $radius", value: g.name.clone()
+        ))
+    }
+    blood_cell.row(fields)
+}
+
+priv fn sample_colour() -> blood_cell.Fragment {
+    let fill = blood_cell.swatch(.PrimaryAction)
+    blood_cell.stack([
+        blood_cell.row([
+            blood_cell.action(label: "Publish"),
+            blood_cell.action(label: "Save draft", look: .Secondary)
+        ]),
+        blood_cell.words("--cell-${fill.name}", .Note),
+        blood_cell.divider(),
+        blood_cell.row([
+            blood_cell.badge("Saved", .Confirm),
+            blood_cell.badge("In review", .Caution),
+            blood_cell.badge("Failed", .Error)
+        ])
+    ])
+}
+
+priv fn surfaces() -> str {
+    """
+    <section id="surfaces" data-jump="Elevation">
+      <h2>Elevation</h2>
+      <p>Keep related controls on one surface. Give a menu a fine edge so it stays visible over a card. Reserve the deepest shadow for a dialog.</p>
+      <div class="depth">
+        <span data-cell-layer="field">Field</span>
+        <span data-cell-layer="card">Card</span>
+        <span class="lift-menu">Menu</span>
+        <span class="lift-dialog">Dialog</span>
+      </div>
+    </section>
+    """
+}

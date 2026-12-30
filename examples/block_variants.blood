@@ -1,0 +1,113 @@
+namespace specimen
+
+priv fn block_variants(id: str) -> Vec<Variant> {
+    match id {
+        "card" => [
+            variant("card_compact", "Compact card", sample_card_compact())
+        ]
+        "badge" => [
+            variant("badge_row", "Beside a title", sample_badge_row())
+        ]
+        "disclosure" => [
+            variant("disclosure_card", "Within a card", sample_disclosure_card()),
+            variant("disclosure_independent", "Independent sections", sample_disclosure_independent()),
+            variant("disclosure_fields", "With fields", sample_disclosure_fields())
+        ]
+        "divider" => [
+            variant("divider_sections", "Labelled sections", sample_divider_sections())
+        ]
+        "dialog" => [
+            variant("dialog_sizes", "Paper sizes", sample_dialog_sizes())
+        ]
+        "metric" => [
+            variant("metric_total", "Monthly total", sample_metric_total())
+        ]
+        _ => []
+    }
+}
+
+priv fn sample_card_compact() -> blood_cell.Fragment {
+    blood_cell.card(
+        title: "Proof collection", compact: true,
+        body: blood_cell.text("Friday, 10 am to noon · Studio 4")
+    )
+}
+
+priv fn sample_badge_row() -> blood_cell.Fragment {
+    blood_cell.row([
+        blood_cell.words("Winter catalogue", .Label),
+        blood_cell.badge("Out of stock", .Error)
+    ])
+}
+
+priv fn sample_disclosure_card() -> blood_cell.Fragment {
+    blood_cell.card(
+        title: "Sample pack", description: "Six paper samples and two cover finishes",
+        body: blood_cell.disclosure(
+            label: "How to compare the samples",
+            body: blood_cell.text("Hold each sheet up to daylight to check how much of the reverse shows through.")
+        )
+    )
+}
+
+priv fn sample_disclosure_independent() -> blood_cell.Fragment {
+    blood_cell.stack([
+        blood_cell.disclosure(
+            label: "Cover", open: true,
+            body: blood_cell.text("Linen binding with a silver title.")
+        ),
+        blood_cell.disclosure(
+            label: "Inside pages",
+            body: blood_cell.text("96 pages on uncoated cream paper.")
+        )
+    ])
+}
+
+priv fn sample_disclosure_fields() -> blood_cell.Fragment {
+    blood_cell.disclosure(
+        label: "Add a gift note", open: true,
+        body: blood_cell.stack([
+            blood_cell.text_entry(
+                id: "alt-block-gift-title", name: "occasion", label: "Occasion"
+            ),
+            blood_cell.multiline(
+                id: "alt-block-gift-note", name: "message", label: "Message", rows: 2
+            )
+        ])
+    )
+}
+
+priv fn sample_divider_sections() -> blood_cell.Fragment {
+    blood_cell.stack([
+        blood_cell.words("Included", .Label),
+        blood_cell.text("One printed proof and a digital copy"),
+        blood_cell.divider(),
+        blood_cell.words("Optional extras", .Label),
+        blood_cell.text("Gift wrap and a handwritten card")
+    ])
+}
+
+priv fn sample_dialog_sizes() -> blood_cell.Fragment {
+    blood_cell.group([
+        blood_cell.modal_opener(target: "alt-block-sizes", label: "Compare paper sizes"),
+        blood_cell.modal(
+            id: "alt-block-sizes", title: "Paper sizes",
+            description: "Width by height in millimetres",
+            body: blood_cell.stack([
+                blood_cell.text("A5 · 148 × 210"),
+                blood_cell.text("A4 · 210 × 297")
+            ])
+        )
+    ])
+}
+
+priv fn sample_metric_total() -> blood_cell.Fragment {
+    blood_cell.stack([
+        blood_cell.words("Copies shipped in May", .Label),
+        blood_cell.metric("1,248", .Display),
+        blood_cell.row([
+            blood_cell.text("April"),
+            blood_cell.metric("972")
+        ])
+    ])
+}

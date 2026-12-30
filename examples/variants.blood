@@ -1,0 +1,100 @@
+namespace specimen
+
+priv struct Variant {
+    id: str
+    caption: str
+    sample: blood_cell.Fragment
+}
+
+priv fn variant(move id: str, move caption: str, move sample: blood_cell.Fragment) -> Variant {
+    Variant { id, caption, sample }
+}
+
+priv fn variants(id: str) -> Vec<Variant> {
+    match id {
+        "button" => [
+            variant("button_looks", "Emphasis", sample_button_looks()),
+            variant("button_sizes", "Sizes", sample_button_sizes()),
+            variant("button_states", "Icons and states", sample_button_states())
+        ]
+        "button_group" => [variant("group_column", "Vertical layout", sample_group_column())]
+        "input" => [
+            variant("input_amount", "Decimal amount", sample_input_amount()),
+            variant("input_invalid", "Correction", sample_input_invalid())
+        ]
+        "textarea" => [variant("textarea_locked", "Read only", sample_textarea_locked())]
+        "form" => [variant("form_group", "Field group", sample_form_group())]
+        "date_picker" | "number_field" | "input_group" | "field_group" => field_variants(id)
+        "empty_state" | "item" | "kbd" | "progress" => basic_variants(id)
+        "accordion" | "alert" => feedback_variants(id)
+        "checkbox" | "checkbox_group" | "radio_group" | "switch" | "toggle" | "toggle_group" => choice_variants(id)
+        "select" | "searchable_select" | "multi_select" | "menu" | "tabs" | "table" => list_variants(id)
+        "combo_box" => combo_variants(id)
+        _ => block_variants(id)
+    }
+}
+
+priv fn sample_button_looks() -> blood_cell.Fragment {
+    blood_cell.action_group(label: "Emphasis", actions: [
+        .{ label: "Save" },
+        .{ label: "Edit", look: .Secondary },
+        .{ label: "Publish", look: .Featured },
+        .{ label: "Share", look: .Suggested },
+        .{ label: "Cancel", look: .Text },
+        .{ label: "Delete", look: .Destructive }
+    ])
+}
+
+priv fn sample_button_sizes() -> blood_cell.Fragment {
+    blood_cell.action_group(label: "Button sizes", actions: [
+        .{ label: "Tiny", size: .Tiny },
+        .{ label: "Small", size: .Small },
+        .{ label: "Compact", size: .Compact },
+        .{ label: "Regular" },
+        .{ label: "Roomy", size: .Roomy },
+        .{ label: "Large", size: .Large }
+    ])
+}
+
+priv fn sample_button_states() -> blood_cell.Fragment {
+    blood_cell.row([
+        blood_cell.action(label: "Add file", glyph: .Plus, icon_only: true),
+        blood_cell.action(label: "Saving", busy: true),
+        blood_cell.action(label: "Unavailable", disabled: true)
+    ])
+}
+
+priv fn sample_group_column() -> blood_cell.Fragment {
+    blood_cell.action_group(label: "Finish editing", vertical: true, actions: [
+        .{ label: "Save and close" },
+        .{ label: "Keep editing", look: .Secondary }
+    ])
+}
+
+priv fn sample_input_amount() -> blood_cell.Fragment {
+    blood_cell.text_entry(
+        id: "amount", name: "amount", label: "Price in euros",
+        input_mode: "decimal", value: "112.00", prefix: "€"
+    )
+}
+
+priv fn sample_input_invalid() -> blood_cell.Fragment {
+    blood_cell.text_entry(
+        id: "alias", name: "alias", label: "Short name",
+        value: "Field Notes", error: "Use lowercase letters without spaces."
+    )
+}
+
+priv fn sample_textarea_locked() -> blood_cell.Fragment {
+    blood_cell.multiline(
+        id: "memo", name: "memo", label: "Published notes",
+        value: "This edition includes three new chapters.", read_only: true
+    )
+}
+
+priv fn sample_form_group() -> blood_cell.Fragment {
+    blood_cell.field_group("Print settings", [
+        blood_cell.check(id: "duplex", name: "duplex", label: "Print both sides"),
+        blood_cell.check(id: "alt-print-colour", name: "colour", label: "Print in colour")
+    ])
+}

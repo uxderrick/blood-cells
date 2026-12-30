@@ -1,0 +1,216 @@
+namespace specimen
+
+priv struct Page {
+    id: str
+    title: str
+    intro: str
+    caption: str
+    sample: blood_cell.Fragment
+    tip: str
+    options: Vec<str>
+}
+
+pub fn main() fails { std.sys.IoError, std.Malformed } {
+    provide { std.sys.Host } {
+        let bytes = std.sys.Stdio.read_all_bytes(1048576)?
+        let source = std.bytes.Bytes.into_str(move bytes)?
+        std.sys.Stdio.write_out(guide(source))?
+    }
+}
+
+// Read the exact function that produced the preview. Fail the build on a missing example.
+priv fn snippet(parts: Vec<str>, id: str) -> str {
+    let prefix = "$id() -> blood_cell.Fragment {\n"
+    for part in parts {
+        if part.starts_with(prefix) {
+            let code = part.split(prefix)[1].split("\n}")[0]
+            return code.replace("\n    ", "\n").trim()
+        }
+    }
+    assert false
+    ""
+}
+
+priv fn chapter(mut nav: str, mut pages: str, parts: Vec<str>, heading: str, groups: Vec<Vec<Page>>) {
+    nav.push("<div><p>$heading</p>")
+    for family in groups {
+        for item in family {
+            let key = item.id.replace("_", "-")
+            nav.push("<a href=\"#$key\">${item.title}</a>")
+            pages.push(article(item, key, parts))
+        }
+    }
+    nav.push("</div>")
+}
+
+priv fn guide(source: str) -> str {
+    let parts = source.replace("\r\n", "\n").split("\npriv fn sample_")
+    let nav = "<div><p>Getting started</p><a href=\"#overview\">Overview</a><a href=\"#start\">Installation</a></div>"
+    let pages = article(intro(), "overview", parts)
+    chapter(mut nav, mut pages, parts, "Foundations", [foundation_pages()])
+    chapter(mut nav, mut pages, parts, "Forms", [control_pages(), field_pages()])
+    chapter(mut nav, mut pages, parts, "Choices", [choice_pages()])
+    chapter(mut nav, mut pages, parts, "Lists and navigation", [list_pages(), combo_pages()])
+    chapter(mut nav, mut pages, parts, "Content", [feedback_pages(), block_pages(), basic_pages()])
+    let html = """
+    <!doctype html>
+    <html lang="en" data-cell="auto">
+    <head>
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1">
+      <title>Blood Cell</title>
+      <link rel="preload" href="fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
+      <link rel="icon" href="mark.svg" type="image/svg+xml">
+      <link rel="stylesheet" href="blood-cell-components.css">
+      <link rel="stylesheet" href="fonts.css">
+      <link rel="stylesheet" href="guide.css">
+      <link rel="stylesheet" href="highlight.css">
+      <script defer src="blood-cell.js"></script>
+      <script defer src="highlight.js"></script>
+      <script defer src="guide.js"></script>
+    </head>
+    <body>
+    """
+    html.push(symbols())
+    html.push("""
+      <a href="#main" class="skip">Skip to example</a>
+      <header class="mast frame">
+        <div class="identity">
+          <button id="browse" class="tool" aria-label="Browse pages" aria-controls="index" aria-expanded="false"><svg aria-hidden="true"><use href="#i-menu"/></svg></button>
+          <a class="brand" aria-label="Blood Cell" href="#overview"><img width="22" height="24" src="mark.svg" alt=""><span>Blood Cell</span></a>
+        </div>
+        <button id="open-search" class="tool" aria-label="Search" aria-controls="page-search" aria-expanded="false">
+          <svg aria-hidden="true"><use href="#i-search"/></svg>
+        </button>
+        <div class="find" role="search" id="page-search">
+          <svg aria-hidden="true"><use href="#i-search"/></svg>
+          <input id="query" type="search" role="combobox" placeholder="Search" aria-label="Search documentation"
+            aria-controls="matches" aria-expanded="false" aria-autocomplete="list" autocomplete="off" spellcheck="false">
+          <kbd aria-hidden="true"><svg><use href="#i-command"/></svg><span>Ctrl</span>K</kbd>
+          <div class="results" hidden>
+            <div id="matches" role="listbox" aria-label="Pages"></div>
+            <div role="status"></div>
+          </div>
+        </div>
+        <fieldset id="theme" class="segment">
+          <legend class="sr">Appearance</legend>
+          <label title="Use device appearance"><input type="radio" name="theme" aria-label="System" value="auto" checked><svg aria-hidden="true"><use href="#i-system"/></svg></label>
+          <label title="Light"><input type="radio" name="theme" aria-label="Light" value="light"><svg aria-hidden="true"><use href="#i-light"/></svg></label>
+          <label title="Dark"><input type="radio" name="theme" aria-label="Dark" value="dark"><svg aria-hidden="true"><use href="#i-dark"/></svg></label>
+        </fieldset>
+      </header>
+      <div class="frame layout">
+        <nav id="index" aria-label="Documentation">
+    """)
+    html.push(nav)
+    html.push("</nav><main id=\"main\" tabindex=\"-1\">")
+    html.push(pages)
+    html.push(start())
+    html.push("""
+        </main>
+        <nav id="contents" aria-label="On this page"><p>On this page</p></nav>
+      </div>
+      <div id="feedback" role="status"></div>
+    </body></html>
+    """)
+    html
+}
+
+priv fn article(item: Page, id: str, parts: Vec<str>) -> str {
+    let html = "<article id=\"$id\" aria-labelledby=\"$id-title\">"
+    html.push("<h1 id=\"$id-title\">${item.title}</h1><p class=\"lead\">${blood_cell.text(item.intro).html()}</p>")
+    if id == "typography" {
+        html.push(specimens())
+    }
+    html.push(example("$id-example", item.caption, item.sample, snippet(parts, item.id), false))
+    if id == "colour" {
+        html.push(surfaces())
+    }
+    html.push("<section id=\"$id-usage\" data-jump=\"Usage\"><h2>Usage</h2><p>${blood_cell.text(item.tip).html()}</p></section>")
+    let alternatives = variants(item.id)
+    if !alternatives.is_empty() {
+        html.push("<section id=\"$id-variants\" data-jump=\"Variants\"><h2>Variants</h2>")
+        for alt in alternatives {
+            let key = alt.id.replace("_", "-")
+            html.push(example(key, alt.caption, alt.sample, snippet(parts, alt.id), true))
+        }
+        html.push("</section>")
+    }
+    let heading = if id == "overview" { "How it works" } else { "Primitives" }
+    html.push("<section id=\"$id-options\" data-jump=\"$heading\"><h2>$heading</h2>")
+    if id != "overview" {
+        html.push("<p class=\"parts\">")
+        for part in primitives(item.id) {
+            html.push("<code>$part</code>")
+        }
+        html.push("</p>")
+    }
+    html.push("<dl>")
+    for option in item.options {
+        let pair = option.split("|")
+        html.push("<div><dt><code>${blood_cell.text(pair[0]).html()}</code></dt><dd>${blood_cell.text(pair[1]).html()}</dd></div>")
+    }
+    html.push("</dl></section></article>")
+    html
+}
+
+priv fn example(id: str, caption: str, sample: blood_cell.Fragment, code: str, extra: bool) -> str {
+    let kind = if extra { "example variant" } else { "example" }
+    let label = if extra { blood_cell.text(caption).html() } else { "Example" }
+    let level = if extra { "h3" } else { "h2" }
+    let html = "<section id=\"$id\" class=\"$kind\" data-jump=\"$label\">"
+    html.push("<div class=\"toolbar\"><$level>${blood_cell.text(caption).html()}</$level>")
+    html.push("""
+      <div class="tools">
+        <div class="segment" role="group" aria-label="Example view">
+          <button data-view="preview" aria-pressed="true">Preview</button>
+          <button data-view="code" aria-pressed="false">Code</button>
+        </div>
+        <button class="tool invert" aria-label="Switch preview theme" title="Switch preview theme"><svg aria-hidden="true"><use href="#i-dark"/></svg></button>
+        <button class="tool copy" aria-label="Copy example" title="Copy example"><svg aria-hidden="true"><use href="#i-copy"/></svg></button>
+      </div>
+    </div>
+    <div class="example-body"><div class="stage" data-cell="inherit"><div class="sample">
+    """)
+    html.push(sample.html())
+    html.push("</div><output></output></div><pre class=\"source\" tabindex=\"0\"><code>${blood_cell.text(code).html()}</code></pre></div></section>")
+    html
+}
+
+priv fn start() -> str {
+    """
+    <article id="start" aria-labelledby="start-title">
+      <h1 id="start-title">Installation</h1>
+      <p class="lead">Build a web page with Blood 0.0.28. The library needs no host permissions.</p>
+      <section id="workspace" data-jump="Workspace"><h2>Workspace</h2>
+        <p>Copy <code>package.blood</code> and <code>src/</code> into <code>library/</code> beside your <code>app/</code>. List both folders in <code>workspace.blood</code>.</p>
+        <pre><code>Workspace {
+        toolchain: "0.0.28"
+        members: ["library", "app"]
+    }</code></pre>
+      </section>
+      <section id="setup" data-jump="Installation">
+        <div class="setup-bar">
+          <h2>Installation</h2>
+          <div class="tools">
+            <div class="segment" role="group" aria-label="Setup method">
+              <button data-method="command" aria-pressed="true">CLI</button>
+              <button data-method="manual" aria-pressed="false">Manual</button>
+            </div>
+            <button class="prompt"><svg aria-hidden="true"><use href="#i-copy"/></svg>Copy prompt</button>
+          </div>
+        </div>
+        <div class="setup-line">
+          <div data-step="command"><pre><code>blood pkg add ../library</code></pre></div>
+          <div data-step="manual"><pre><code>Dep { name: "blood_cell", source: .Path { path: "../library" } }</code></pre></div>
+          <button class="tool copy" aria-label="Copy setup" title="Copy setup"><svg aria-hidden="true"><use href="#i-copy"/></svg></button>
+        </div>
+        <p class="instruction">Run this from <code>app/</code> with <code>library/</code> beside it in the <a href="#start">same workspace</a>.</p>
+      </section>
+      <section id="assets" data-jump="Styles and scripts"><h2>Styles and scripts</h2>
+        <p>Run <code>./check</code> in the checkout. Copy <code>build/blood-cell-components.css</code> and <code>build/LICENSE</code> to your app. Wrap the markup in <code>data-cell="auto"</code>.</p>
+        <p>Load <code>blood-cell.js</code> with <code>defer</code> to add list navigation, group selection, tabs and dialogs. Plain forms work on their own.</p>
+      </section>
+    </article>
+    """
+}

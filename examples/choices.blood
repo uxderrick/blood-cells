@@ -1,0 +1,144 @@
+namespace specimen
+
+priv fn choice_pages() -> Vec<Page> {
+    [
+        Page {
+            id: "checkbox", title: "Checkbox",
+            intro: "Offer one optional choice on a form.",
+            caption: "Publish a recording", sample: sample_checkbox(),
+            tip: "Press Space to check the box. An unchecked box sends no value.",
+            options: [
+                "id|Give the input a unique id on the page.",
+                "label|Name the choice in a few words.",
+                "name|Set the field name sent with the form.",
+                "value|Send this value when checked. The default is on.",
+                "checked|Start checked and restore that state on reset. Defaults to false."
+            ]
+        },
+        Page {
+            id: "checkbox_group", title: "Checkbox group",
+            intro: "Let people choose several related items.",
+            caption: "Download a recording", sample: sample_checkbox_group(),
+            tip: "The dash means some files are selected. Select all skips unavailable files.",
+            options: [
+                "legend|Give the whole set a visible heading.",
+                "items|Provide a label and a distinct value for each choice.",
+                "name|Send each checked value under this field name.",
+                "all_label|Add a select all control when the browser script runs.",
+                "disabled|Disable the whole set or set this on one item."
+            ]
+        },
+        Page {
+            id: "radio_group", title: "Radio group",
+            intro: "Choose one answer from a visible list.",
+            caption: "Share a recording", sample: sample_radio_group(),
+            tip: "Tab into the group, then use the arrow keys to change the selection.",
+            options: [
+                "name|Use a different name for each radio group in a form.",
+                "legend|Ask the question that the choices answer.",
+                "items|Set checked on one item to choose the starting answer.",
+                "required|Require a selection before submission. Defaults to false."
+            ]
+        },
+        Page {
+            id: "switch", title: "Switch",
+            intro: "Turn a preference on or off.",
+            caption: "Playback settings", sample: sample_switch(),
+            tip: "Keep the label the same in both states. Listen for change to apply the setting immediately.",
+            options: [
+                "label|Name the preference.",
+                "checked|Start with the setting on. Defaults to false.",
+                "note|Explain what changes when the setting is on.",
+                "disabled|Prevent changes and omit the setting from submission."
+            ]
+        },
+        Page {
+            id: "toggle", title: "Toggle",
+            intro: "Keep a command active until the next press.",
+            caption: "Review a clip", sample: sample_toggle(),
+            tip: "Press Space twice to turn the command on and off. The underlying control is a checkbox.",
+            options: [
+                "label|Use a short command that works in both states.",
+                "checked|Start pressed. Defaults to false.",
+                "value|Set the form value sent while pressed.",
+                "disabled|Keep the current state visible and prevent changes."
+            ]
+        },
+        Page {
+            id: "toggle_group", title: "Toggle group",
+            intro: "Group short choices into a row of segments.",
+            caption: "Timeline controls", sample: sample_toggle_group(),
+            tip: "Use arrows to pick one speed. Tab between timeline layers and press Space to toggle each one.",
+            options: [
+                "legend|Name the decision above each row.",
+                "name|Use a separate form field for each row.",
+                "items|Use one checked item for a single choice or several for independent toggles.",
+                "required|Require one choice in a radio row or every enabled checkbox in a multiple row."
+            ]
+        }
+    ]
+}
+
+priv fn sample_checkbox() -> blood_cell.Fragment {
+    blood_cell.check(
+        id: "choice-transcript", name: "transcript",
+        label: "Include a transcript", value: "include"
+    )
+}
+
+priv fn sample_checkbox_group() -> blood_cell.Fragment {
+    blood_cell.check_set(
+        id: "choice-files", name: "files", legend: "Files to download",
+        all_label: "Select all", note: "Captions are still being prepared.",
+        items: [
+            .{ label: "Audio", value: "audio", checked: true },
+            .{ label: "Transcript", value: "text" },
+            .{ label: "Captions", value: "captions", disabled: true }
+        ]
+    )
+}
+
+priv fn sample_radio_group() -> blood_cell.Fragment {
+    blood_cell.single_choice(
+        id: "choice-access", name: "access", legend: "Who can listen?",
+        required: true,
+        items: [
+            .{ label: "Only me", value: "private", checked: true },
+            .{ label: "My team", value: "team" },
+            .{ label: "Anyone with the link", value: "link" }
+        ]
+    )
+}
+
+priv fn sample_switch() -> blood_cell.Fragment {
+    blood_cell.setting(
+        id: "choice-autoplay", name: "autoplay", label: "Autoplay",
+        checked: true, note: "Play the next recording automatically."
+    )
+}
+
+priv fn sample_toggle() -> blood_cell.Fragment {
+    blood_cell.press_action(
+        id: "choice-loop", name: "loop", label: "Loop selection"
+    )
+}
+
+priv fn sample_toggle_group() -> blood_cell.Fragment {
+    let speed = blood_cell.press_group(
+        id: "choice-speed", name: "speed", legend: "Playback speed",
+        items: [
+            .{ label: "1×", value: "1", checked: true },
+            .{ label: "1.25×", value: "1.25" },
+            .{ label: "1.5×", value: "1.5" }
+        ]
+    )
+    let layers = blood_cell.multi_press_group(
+        id: "choice-layers", name: "layers", legend: "Show on timeline",
+        items: [
+            .{ label: "Markers", value: "markers", checked: true },
+            .{ label: "Notes", value: "notes", checked: true },
+            .{ label: "Cuts", value: "cuts" }
+        ]
+    )
+    blood_cell.stack([speed, layers])
+}

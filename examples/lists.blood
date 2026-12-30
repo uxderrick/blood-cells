@@ -1,0 +1,198 @@
+namespace specimen
+
+priv fn list_pages() -> Vec<Page> {
+    [
+        Page {
+            id: "select", title: "Select",
+            intro: "Choose one value from a short list.",
+            caption: "Who can open this project?", sample: sample_select(),
+            tip: "Keep the submitted value stable if you change the words people see.",
+            options: [
+                "name|The field name sent with the form.",
+                "items|Each choice needs a label and a value.",
+                "selected|The first marked choice sets the initial value.",
+                "disabled|Make a choice unavailable while keeping it visible."
+            ]
+        },
+        Page {
+            id: "searchable_select", title: "Searchable select",
+            intro: "Find one choice by typing part of its name or description.",
+            caption: "Move a draft to a folder", sample: sample_searchable_select(),
+            tip: "Type interviews to find Research, then press Enter to choose it.",
+            options: [
+                "placeholder|What the field shows before a choice is made.",
+                "search_label|Names the search box inside the list.",
+                "group|Places consecutive choices under a shared heading.",
+                "detail|Adds a searchable line below the name.",
+                "required|The form needs a choice before it can be sent."
+            ]
+        },
+        Page {
+            id: "multi_select", title: "Multi-select",
+            intro: "Choose several values from the same list.",
+            caption: "Topics for a weekly digest", sample: sample_multi_select(),
+            tip: "Press Enter to add or remove a topic. Choose Done to close the list.",
+            options: [
+                "name|Each selected value is sent under this field name.",
+                "selected|Mark any number of choices to start with.",
+                "empty|Message shown when a search has no matches.",
+                "done|Label for the button that closes the list."
+            ]
+        },
+        Page {
+            id: "menu", title: "Menu",
+            intro: "Keep related commands behind one button.",
+            caption: "Edit a draft title", sample: sample_menu(),
+            tip: "Change the title and choose Restore original. The form handles the reset. Your page handles the other commands.",
+            options: [
+                "label|Names the button that opens the menu.",
+                "value|Identifies the command when someone presses it.",
+                "kind|Use Button for a page action, Reset to restore fields or Submit to send a form.",
+                "destructive|Marks a command that removes work."
+            ]
+        },
+        Page {
+            id: "table", title: "Table",
+            intro: "Compare records, sort columns and select rows.",
+            caption: "Workspace projects", sample: sample_table(),
+            tip: "Choose Files twice to reverse the order. The top checkbox selects every available project.",
+            options: [
+                "caption|Names the table for everyone.",
+                "hide_caption|Keep the name available to screen readers when the page already shows it.",
+                "selection|Give each row a checkbox with its own label and value.",
+                "sort_form|The form that receives the column key and the next direction.",
+                "actions|Show a compact menu button in each cell of this column."
+            ]
+        },
+        Page {
+            id: "tabs", title: "Tabs",
+            intro: "Switch between panels in the same part of a page.",
+            caption: "Project details and activity", sample: sample_tabs(),
+            tip: "Use the arrow keys to move between tabs. Press Enter or Space to open the focused panel.",
+            options: [
+                "id|A unique name used to connect each tab to its panel.",
+                "initial_key|Opens a specific tab. The first available tab opens by default.",
+                "vertical|Stack tabs and move with Up and Down.",
+                "wrap_focus|Move from the last tab to the first. On by default.",
+                "select_on_focus|Open a panel as soon as its tab receives focus. Off by default."
+            ]
+        }
+    ]
+}
+
+priv fn sample_select() -> blood_cell.Fragment {
+    blood_cell.option_picker(
+        id: "access", name: "access", label: "Project access",
+        items: [
+            .{ label: "Invited people", value: "invited", selected: true },
+            .{ label: "Entire workspace", value: "all" },
+            .{ label: "Anyone with the link", value: "public", disabled: true }
+        ]
+    )
+}
+
+priv fn sample_searchable_select() -> blood_cell.Fragment {
+    blood_cell.search_picker(
+        id: "folder", name: "folder", label: "Destination", required: true,
+        placeholder: "Choose a folder", search_label: "Search folders",
+        items: [
+            .{ label: "Working drafts", value: "drafts", group: "Personal" },
+            .{ label: "Archive", value: "archive", group: "Personal",
+               detail: "Read only", disabled: true },
+            .{ label: "Research", value: "research", group: "Shared",
+               detail: "Notes and interviews" },
+            .{ label: "Design", value: "design", group: "Shared",
+               detail: "Layouts and prototypes" },
+            .{ label: "Releases", value: "releases", group: "Shared",
+               detail: "Published work" }
+        ]
+    )
+}
+
+priv fn sample_multi_select() -> blood_cell.Fragment {
+    blood_cell.multi_picker(
+        id: "topics", name: "topics", label: "Topics",
+        placeholder: "Add topics", search_label: "Search topics",
+        items: [
+            .{ label: "Planning", value: "plan", selected: true },
+            .{ label: "Interviews", value: "interviews" },
+            .{ label: "Reviews", value: "reviews" },
+            .{ label: "Writing", value: "writing" }
+        ]
+    )
+}
+
+priv fn sample_menu() -> blood_cell.Fragment {
+    let title = blood_cell.text_entry(
+        id: "menu-draft-title", name: "title", label: "Draft title", value: "Field notes"
+    )
+    let menu = blood_cell.action_menu(
+        id: "commands", label: "Title actions",
+        items: [
+            .{ label: "Name a copy", value: "duplicate" },
+            .{ label: "Restore original", value: "reset", kind: .Reset },
+            .{ label: "Clear title", value: "clear", destructive: true }
+        ]
+    )
+    blood_cell.submission(
+        id: "menu-draft", label: "Edit draft title",
+        body: blood_cell.stack([title, menu])
+    )
+}
+
+priv fn sample_table() -> blood_cell.Fragment {
+    let projects = [
+        ["brief", "Design brief", "Draft", "24", "Today"],
+        ["guide", "Field guide", "In review", "8", "Today"],
+        ["journal", "Journal", "Published", "106", "Yesterday"],
+        ["notes", "Meeting notes", "Shared", "32", "12 May"],
+        ["research", "Research log", "Draft", "16", "10 May"]
+    ]
+    let rows: Vec<Vec<blood_cell.Fragment>> = []
+    let selection: Vec<blood_cell.Choice> = []
+    for project in projects {
+        let key = project[0]
+        let title = project[1]
+        selection.push(blood_cell.Choice {
+            label: "Select $title", value: key.clone(), checked: key == "guide"
+        })
+        let menu = blood_cell.action_menu(
+            id: "actions-$key", label: "Actions for $title", size: .Compact,
+            items: [
+                .{ label: "Toggle selection", value: "select" },
+                .{ label: "Select only this project", value: "only" }
+            ]
+        )
+        rows.push([
+            blood_cell.text(title), blood_cell.text(project[2]),
+            blood_cell.metric(project[3], .Note), blood_cell.text(project[4]), menu
+        ])
+    }
+    let table = blood_cell.table(
+        caption: "Workspace projects", hide_caption: true, density: .Compact,
+        sort_form: "sort-projects", sorted_by: "title",
+        selection: selection, selection_name: "project", all_label: "Select all projects",
+        columns: [
+            .{ label: "Project", row_heading: true, sort_key: "title" },
+            .{ label: "Status", sort_key: "status" },
+            .{ label: "Files", align: .End, sort_key: "files" },
+            .{ label: "Updated" },
+            .{ label: "Actions", actions: true }
+        ],
+        rows: rows
+    )
+    blood_cell.submission(id: "sort-projects", label: "Order projects", method: .Get, body: table)
+}
+
+priv fn sample_tabs() -> blood_cell.Fragment {
+    blood_cell.tab_set(
+        id: "sections", label: "Project",
+        tabs: [
+            .{ label: "Details", key: "details",
+               body: blood_cell.text("Field notes collects interviews for the spring issue.") },
+            .{ label: "Activity", key: "activity",
+               body: blood_cell.text("Two interview transcripts were added today.") },
+            .{ label: "History", key: "history", disabled: true, body: blood_cell.text("") }
+        ]
+    )
+}

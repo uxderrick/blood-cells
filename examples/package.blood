@@ -1,0 +1,6 @@
+Package {
+    name: "specimen"
+    entry: "specimen.main"
+    caps: [.Stdio]
+    deps: [Dep { name: "blood_cell" }]
+}
