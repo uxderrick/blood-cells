@@ -4,9 +4,9 @@ priv fn field_pages() -> Vec<Page> {
     [
         Page {
             id: "date_picker", title: "Date picker",
-            intro: "Choose a calendar day using the browser’s date control.",
+            intro: "Choose one day and limit which dates are available.",
             caption: "Book a studio visit", sample: sample_date_picker(),
-            tip: "The browser displays dates in the reader’s format. The form sends the year, month and day as YYYY-MM-DD.",
+            tip: "Arrow keys move by day or week. Page Up and Page Down change the month. Enter selects the day and Escape closes the calendar. Forms send YYYY-MM-DD.",
             options: [
                 "value|The day shown initially and restored on reset.",
                 "min|The earliest valid day.",

@@ -74,7 +74,7 @@ priv fn guide(source: str) -> str {
     html.push(symbols())
     html.push("""
       <a href="#main" class="skip">Skip to example</a>
-      <header class="mast frame">
+      <header class="topbar"><div class="mast frame">
         <div class="identity">
           <button id="browse" class="tool" aria-label="Browse pages" aria-controls="index" aria-expanded="false"><svg aria-hidden="true"><use href="#i-menu"/></svg></button>
           <a class="brand" aria-label="Blood Cell" href="#overview"><img width="22" height="24" src="mark.svg" alt=""><span>Blood Cell</span></a>
@@ -98,7 +98,7 @@ priv fn guide(source: str) -> str {
           <label title="Light"><input type="radio" name="theme" aria-label="Light" value="light"><svg aria-hidden="true"><use href="#i-light"/></svg></label>
           <label title="Dark"><input type="radio" name="theme" aria-label="Dark" value="dark"><svg aria-hidden="true"><use href="#i-dark"/></svg></label>
         </fieldset>
-      </header>
+      </div></header>
       <div class="frame layout">
         <nav id="index" aria-label="Documentation">
     """)
@@ -209,7 +209,7 @@ priv fn start() -> str {
       </section>
       <section id="assets" data-jump="Styles and scripts"><h2>Styles and scripts</h2>
         <p>Run <code>./check</code> in the checkout. Copy <code>build/blood-cell-components.css</code> and <code>build/LICENSE</code> to your app. Wrap the markup in <code>data-cell="auto"</code>.</p>
-        <p>Load <code>blood-cell.js</code> with <code>defer</code> to add list navigation, group selection, tabs and dialogs. Plain forms work on their own.</p>
+        <p>Load <code>blood-cell.js</code> with <code>defer</code> to add calendars, list navigation, group selection, tabs and dialogs. Plain forms work on their own.</p>
       </section>
     </article>
     """

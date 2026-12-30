@@ -1,7 +1,7 @@
 * { box-sizing: border-box }
 body, h1, h2, h3, p, pre, dl, dd, fieldset:not(.sample *) { margin: 0 }
 [hidden] { display: none !important }
-html { scroll-padding-block-start: 1.5rem; scrollbar-gutter: stable }
+html { --bar-height: 3.25rem; --section-top: calc(var(--bar-height) + 1.5rem); scroll-padding-block-start: var(--section-top); scrollbar-gutter: stable }
 a:not(.sample *) { color: inherit; text-decoration: none }
 :where(.tool, .tools button, .find input) { border: 0; background: none; font: inherit; color: inherit; padding: 0 }
 :where(.tool, .tools button) { cursor: pointer }
@@ -13,9 +13,23 @@ a:not(.sample *) { color: inherit; text-decoration: none }
 }
 .frame { max-inline-size: 69rem; padding-inline: 1.25rem; margin-inline: auto }
 .identity, .brand, .tool, .tools, .toolbar, .setup-bar, .segment, .prompt, .find, .setup-line { display: flex; align-items: center }
+.topbar {
+  position: sticky; inset-block-start: 0; z-index: 4;
+  background: var(--cell-page);
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .topbar {
+    background: color-mix(in srgb, var(--cell-page) 78%, transparent);
+    -webkit-backdrop-filter: blur(18px) saturate(135%);
+    backdrop-filter: blur(18px) saturate(135%)
+  }
+}
+@media (prefers-reduced-transparency: reduce), (forced-colors: active), (prefers-contrast: more) {
+  .topbar { background: var(--cell-page); -webkit-backdrop-filter: none; backdrop-filter: none }
+}
 .mast {
   display: grid; align-items: center; grid-template-columns: 1fr minmax(0, 19rem) 1fr;
-  min-block-size: 3.25rem; gap: .625rem
+  min-block-size: var(--bar-height); gap: .625rem
 }
 .identity { gap: .5rem; white-space: nowrap }
 #theme { grid-column: 3 }
@@ -31,8 +45,8 @@ a:not(.sample *) { color: inherit; text-decoration: none }
   display: grid; align-items: start; grid-template-columns: 10.25rem minmax(0, 1fr);
   column-gap: clamp(1.5rem, 18vw - 8.25rem, 4.5rem); padding-block: 2rem 5rem
 }
-nav { position: sticky; inset-block-start: 1.5rem; font-size: .84375rem; line-height: 1.35 }
-#index { max-block-size: calc(100dvh - 3rem); overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; padding: .25rem; margin: -.25rem }
+nav { position: sticky; inset-block-start: var(--section-top); font-size: .84375rem; line-height: 1.35 }
+#index { max-block-size: calc(100dvh - var(--section-top) - 1.5rem); overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; padding: .25rem; margin: -.25rem }
 nav p { color: var(--cell-supporting-text); font-size: .78125rem; font-weight: 500; margin: 0 0 .5rem }
 #index p { padding-inline: .5rem }
 #index div + div { margin-block-start: 1.35rem }
@@ -154,6 +168,10 @@ dl > div { display: grid; grid-template-columns: minmax(6.5rem,25%) 1fr; gap: 1r
   .ready #browse { display: flex; margin-inline-start: -.5rem }
   #index { position: static; max-block-size: 64dvh; padding: .25rem; margin-block-end: 1rem }
   .ready #index:not(.open) { display: none }
+  .ready #index.open {
+    position: fixed; inset: var(--bar-height) 1rem auto; z-index: 3; margin: 0; padding: .875rem;
+    background: var(--cell-menu); box-shadow: var(--cell-shadow-menu); border-radius: var(--cell-radius-menu)
+  }
   #index a { min-block-size: 2.25rem; padding-block: .5rem }
   .mast { position: relative; grid-template-columns: 1fr auto auto; gap: .5rem }
   .ready #open-search { display: flex; width: 2.25rem; height: 2.25rem; color: var(--cell-text) }
@@ -201,7 +219,7 @@ dl > div { display: grid; grid-template-columns: minmax(6.5rem,25%) 1fr; gap: 1r
   [aria-pressed=true], #theme label:has(:checked), nav [aria-current] { outline: 1px solid }
 }
 @media print {
-  .mast, nav, #contents, .tools, .copy, #feedback { display: none !important }
+  .topbar, nav, #contents, .tools, .copy, #feedback { display: none !important }
   .ready .layout { display: block }
 }
 
@@ -209,11 +227,11 @@ dl > div { display: grid; grid-template-columns: minmax(6.5rem,25%) 1fr; gap: 1r
 .variant { margin-block-start: 1.5rem }
 .variant .stage { min-block-size: 9.5rem }
 :is(#accordion,#alert,#combo-box,#date-picker,#number-field,#input-group,#field-group,#progress,#item,#empty-state) .sample { width: min(100%, 24rem) }
-#contents { max-height: calc(100dvh - 3rem); overflow: auto }
+#contents { max-height: calc(100dvh - var(--section-top) - 1.5rem); overflow: auto }
 .tool:disabled { opacity: .45; cursor: default }
 article [tabindex="-1"]:focus { outline: none }
 
-main > article { scroll-margin-block-start: 5.5rem }
+main > article { scroll-margin-block-start: .5rem }
 #colour .sample > div { justify-items: center }
 #colour [data-cell-divider] { width: 100% }
 #colour [data-cell-type=note] { color: var(--cell-supporting-text) }

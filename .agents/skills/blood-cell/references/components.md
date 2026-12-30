@@ -9,7 +9,7 @@ Use `blood map --sig 'blood_cell.*'` to find a builder. Inspect its options with
 | Run a command | `action(label: "Save", kind: .Submit)`. The default `.Button` leaves the form alone. Use `.Reset` to restore it. |
 | Group buttons | `action_group` takes a label and actions. Each button keeps its tab stop. |
 | Edit text | `text_entry` for one line, `multiline` for a draft. Both require `id`, `name` and `label`. |
-| Pick a day | `date_picker` uses the browser calendar. Supply `value`, `min` and `max` as YYYY-MM-DD. |
+| Pick a day | `date_picker` opens a calendar. Supply `value`, `min` and `max` as YYYY-MM-DD. |
 | Enter a quantity | `number_field` accepts limits and a step. Use `step: "0.01"` for hundredths. |
 | Group fields | `field_group(legend, fields)`. Pass `true` as the third argument to disable them together. |
 | Send a form | `submission` takes `id`, `label` and `body`. It posts to the current page. Use `.Get` for a query. |
@@ -97,6 +97,7 @@ Load `blood-cell.js` with `defer` or choose individual files. Each enhances the 
 
 | File | Adds | Without it |
 | --- | --- | --- |
+| `calendar.js` | Date navigation, allowed days and selection | Native date field |
 | `choices.js` | Group and table selection | Individual boxes |
 | `pickers.js` | Styled lists, search, details and arrow navigation | Native selects and command buttons |
 | `tabs.js` | Arrows move focus. Enter or Space selects. | Links to visible sections |
