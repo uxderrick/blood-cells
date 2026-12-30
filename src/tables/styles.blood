@@ -182,7 +182,7 @@ priv fn table_styles() -> str {
     :where([data-cell] [data-cell-table] tr:has(> [data-cell-selection] [data-cell-row-check]:checked)) {
       --cell-row-fill: var(--cell-table-row-selected);
     }
-    :where([data-cell] [data-cell-table] th[scope=row] > [data-cell-row]) { flex-wrap: nowrap; }
+    [data-cell] [data-cell-table] th[scope=row] > [data-cell-row] { flex-wrap: nowrap; }
     @media (width < 48rem) {
       :where([data-cell] [data-cell-table]) { --cell-col-pad: var(--cell-pad-field); }
     }
