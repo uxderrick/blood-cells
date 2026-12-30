@@ -2,7 +2,7 @@
 
 Blood Cell is a web component library written in Blood. People and agents should be able to build and check a settings page offline using only the installed package and a browser.
 
-**The visual foundations are in place.** Interactive controls are proposals. [Component choices](skills/blood-cell/references/components.md) lists all 39 by phase and explains when to choose each one.
+**The visual foundations are in place.** Interactive controls are proposals. [Component choices](.agents/skills/blood-cell/references/components.md) lists all 39 by phase and explains when to choose each one.
 
 ## Foundations
 
@@ -71,7 +71,7 @@ Keep three destinations in the guide. **Start** gives a working first page. **Fo
 
 Generate a task index, a Markdown page per control and a versioned machine-readable index from the same release. Each entry should point to the public declaration, required inputs, defaults, supported states, a working example and its checks. Test the exact example people copy. Keep these files available offline.
 
-The [build skill](skills/blood-cell/SKILL.md) should lead an agent from the task to the smallest working example. Check the installed declaration before writing code. Name any missing option. The [review skill](skills/blood-cell-review/SKILL.md) should check the result against the user’s task, including one failure and recovery.
+The [build skill](.agents/skills/blood-cell/SKILL.md) should lead an agent from the task to the smallest working example. Check the installed declaration before writing code. Name any missing option. The [review skill](.agents/skills/blood-cell-review/SKILL.md) should check the result against the user’s task, including one failure and recovery.
 
 Run the same requests with and without the skill in clean projects. Hold the model, tools, package version and starting files fixed. Repeat each request at least three times per condition.
 
