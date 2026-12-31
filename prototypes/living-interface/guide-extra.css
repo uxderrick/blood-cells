@@ -1,0 +1,31 @@
+.results [role=option]{display:flex;align-items:center;justify-content:space-between;gap:.75rem}
+#matches{isolation:isolate}
+#matches [role=option]{position:relative}
+#matches [aria-selected=true]{background:transparent}
+.result-highlight{position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit;background:var(--cell-menu-item-hover)}
+.results small{font:400 .72rem Geist,sans-serif;color:var(--cell-supporting-text)}
+.confirmed{color:var(--cell-primary-action)}
+.adjustments:not([hidden]){display:flex;align-items:flex-end;gap:.7rem;flex-wrap:wrap;padding:.875rem .25rem 1rem}
+.adjustments label{display:grid;gap:.35rem;font-size:.76rem;color:var(--cell-supporting-text);min-width:0;flex:1 1 6.75rem}
+.adjustments label:has(input){flex-basis:10rem}
+.adjustments :is(select,input,button){font:400 .84rem Geist,sans-serif;color:var(--cell-text);border:1px solid var(--cell-divider);border-radius:.5rem;background:var(--cell-card);padding:.35rem .5rem;min-width:0;height:2.15rem}
+.adjustments button{border-color:transparent;background:transparent;cursor:pointer}
+.adjustments button:disabled{color:var(--cell-supporting-text);opacity:.6;cursor:default}
+.adjustments :focus-visible{outline:var(--cell-outline)}
+.ready .playing>.source{position:static;max-height:16rem}
+.playing .sample{overflow-wrap:anywhere}
+.playing [data-cell-action]{max-width:100%;white-space:normal}
+#sizes-example [data-cell-field][hidden]{display:none}
+@container(max-width:32rem){
+ .toolbar .segment button{padding-inline:.4rem}
+ .toolbar .tools{gap:.05rem}
+}
+@media(prefers-reduced-motion:no-preference) and (forced-colors:none){
+ .results:not([hidden]){animation:reveal-results .15s ease-out}
+ .confirmed svg{animation:confirm-copy .24s ease-out}
+ #feedback:not(:empty),.adjustments:not([hidden]){animation:reveal-results .16s ease-out}
+ @keyframes reveal-results{from{opacity:0;translate:0 -3px}}
+ @keyframes confirm-copy{from{opacity:.35;scale:.8}65%{scale:1.08}}
+}
+.ready .playing>.source:has(code.highlighted){white-space:pre-wrap;overflow-wrap:anywhere}
+.playing>.source code.highlighted{inline-size:100%}

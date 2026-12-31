@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blood Cell — Living Interface</title>
+<style>
+@font-face{font-family:Geist;src:url(data:font/woff2;base64,FONTDATA);font-weight:100 900}
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#f5f2ea;--red:#ff6538}
+body{margin:0;background:#0b0b0b;color:var(--ink);font:400 15px Geist,Arial,sans-serif}
+main{position:relative;height:100svh;min-height:460px;isolation:isolate;overflow:hidden}
+canvas{position:absolute;inset:0;pointer-events:none;z-index:-1}
+header{position:absolute;top:7%;left:8.5%;right:7%;display:flex;align-items:center;justify-content:space-between}
+.brand,nav,.visit{display:flex;align-items:center}
+.brand{font-size:17px;gap:13px;letter-spacing:-.4px}
+.brand svg{width:20px}
+nav{gap:clamp(18px,3vw,46px);font-size:14px}
+a{color:inherit;text-decoration:none;transition:color .18s;padding:10px 0}
+a:hover{color:var(--red)}
+a:focus-visible,button:focus-visible{outline:1px solid #f6b49b;outline-offset:3px;border-radius:6px}
+section{position:absolute;left:8.5%;top:50%;transform:translateY(-40%);pointer-events:none}
+h1{font-size:clamp(19px,1.45vw,24px);font-weight:400;line-height:1.32;margin:0;letter-spacing:.005em}
+p{margin:7px 0 30px;font-size:clamp(14px,1.08vw,17px);color:#a39f9a;letter-spacing:-.01em}
+.visit{font:13px ui-monospace,monospace;color:var(--red);gap:10px;pointer-events:auto;width:fit-content}
+.visit:hover{color:#ffd5bf}
+.arrow{width:11px;height:11px;transition:transform .22s}
+a:hover .arrow{transform:translate(2px,-2px)}
+.cell{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;opacity:0;pointer-events:none}
+.cell.ready{pointer-events:auto}
+.cell.releasing{transition:opacity .26s ease-out}
+button{background:none;border:none;padding:0;color:inherit;font:14px Geist;min-width:46px;height:48px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#power{width:90px}
+#count{gap:0}
+#count output{width:26px;text-align:center;font-variant-numeric:tabular-nums}
+.cell small{position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);font:11px ui-monospace,monospace;color:#bbb5ae;letter-spacing:.05em;white-space:nowrap;pointer-events:none}
+.cell:focus-within{z-index:2}
+@media(max-width:720px), (hover:none) and (max-height:500px){
+ main{min-height:320px;height:100dvh}
+ header{top:4%;left:7%;right:7%}
+ .brand{font-size:15px;gap:8px}
+ nav{font-size:13px}
+ section{top:auto;bottom:max(6svh,env(safe-area-inset-bottom,0px));left:7%;transform:none}
+ p{margin-bottom:12px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.opening :is(.brand span,nav,h1,section p,.visit,.cell-mark g){opacity:0}
+.opening .cell-mark ellipse{animation:none!important}
+#guide{position:fixed;inset:0;width:100%;height:100%;border:0;opacity:0}
+#guide[inert]{pointer-events:none}
+</style>
+<main>
+<script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.currentScript.parentElement.classList.add('opening')</script>
+<canvas aria-hidden="true"></canvas>
+<header>
+<div class="brand">MARKDATA<span>Blood Cell</span></div>
+<nav><a href="guide/" target="_blank" rel="noopener">Guide</a>
+<a href="https://github.com/uxderrick/blood-cells" target="_blank" rel="noopener">GitHub ARROW</a></nav>
+</header>
+<section><h1>Interfaces, down to the cell.</h1><p>Web components for Blood.</p>
+<a class="visit" href="guide/#button">Explore components ARROW</a></section>
+<div class="cell" id="check"><button role="checkbox" aria-checked="true" aria-label="Checkbox"></button><small>checkbox</small></div>
+<div class="cell" id="choice"><button aria-pressed="true" aria-label="List view"></button><button aria-pressed="false" aria-label="Grid view"></button><small>toggle group</small></div>
+<div class="cell" id="switch"><button id="power" role="switch" aria-checked="true" aria-label="Switch"></button><small>switch</small></div>
+<div class="cell" id="heart"><button aria-pressed="false" aria-label="Favourite"></button><small>toggle</small></div>
+<div class="cell" id="count"><button aria-label="Decrease"></button><output>3</output><button aria-label="Increase"></button><small>stepper</small></div>
+</main>
+<iframe id="guide" title="Blood Cell component guide" src="guide/#button" inert></iframe>
+<script>
+const main=document.querySelector('main'), canvas=document.querySelector('canvas'), ctx=canvas.getContext('2d');
+const reduced=matchMedia('(prefers-reduced-motion:reduce)');
+const positions=[[.54,.275],[.861,.284],[.711,.498],[.51,.706],[.843,.741]];
+const phone=matchMedia('(max-width:720px), (hover:none) and (max-height:500px)');
+const mobile=[[.227,.252],[.739,.25],[.49,.455],[.207,.619],[.74,.614]];
+let seed=4734;
+function rand(){seed=seed*16807%2147483647;return seed/2147483647}
+const clamp=x=>Math.min(1,Math.max(0,x));
+const curve=x=>clamp(x)**2*(3-2*clamp(x));
+const tau=Math.PI*2;
+let width,height,narrow;
+const cursor={x:-1000,y:-1000}, dust=[], ripples=[];
+const cells=Array.from(document.querySelectorAll('.cell'),(el,i)=>{
+ const cell={el,i,x:0,y:0,dots:[],state:i<3?1:0,mix:i<3?1:0};
+ function dot(x,y,mode='always',size=.87){
+  const a=tau*rand(),d=16+rand()**1.5*122;
+  cell.dots.push({x,y,mode,size,a,d,phase:rand(),bright:.66+rand()*.34})
+ }
+ function line(x,y,u,v,mode,step=3.45,size){
+  const n=Math.ceil(Math.hypot(u-x,v-y)/step);
+  for(let j=0;j<n;j++)dot(x+(u-x)*j/n,y+(v-y)*j/n,mode,size)
+ }
+ function circle(x,y,r,mode){
+  for(let j=0;j<=r;j+=3.15){
+   const n=Math.max(1,Math.round(tau*j/3.2));
+   for(let k=0;k<n;k++) dot(x+j*Math.cos(k*tau/n+j),y+j*Math.sin(k*tau/n+j),mode,1.05)
+  }
+ }
+ function rect(x,y,w,h,r,mode){
+  const path=document.createElementNS('http://www.w3.org/2000/svg','path');
+  path.setAttribute('d', 'M'+(x+r)+' '+y+'h'+(w-2*r)+'a'+r+' '+r+' 0 0 1 '+r+' '+r+'v'+(h-2*r)+'a'+r+' '+r+' 0 0 1 -'+r+' '+r+'h-'+(w-2*r)+'a'+r+' '+r+' 0 0 1 -'+r+' -'+r+'v-'+(h-2*r)+'a'+r+' '+r+' 0 0 1 '+r+' -'+r);
+  const length=path.getTotalLength(),n=Math.round(length/3.2);
+  for(let k=0;k<n;k++){const p=path.getPointAtLength(k*length/n);dot(p.x,p.y,mode)}
+ }
+ if(i===0){
+  rect(-17,-17,34,34,8);line(-9,0,-2,7,'on',2.4,1.1);line(-2,7,11,-8,'on',2.4,1.1)
+ }else if(i===1){
+  rect(-45,-19,90,38,12);
+  rect(-41,-15,36,30,8,'on');rect(5,-15,36,30,8,'off');
+  for(let y of [-6,0,6])line(-31,y,-13,y,'always',2.7);
+  for(let x of [18,27])for(let y of [-5,4])rect(x-2.6,y-2.6,5.2,5.2,1.5)
+ }else if(i===2){
+  rect(-43,-19,86,38,19);circle(0,0,12.8,'thumb')
+ }else if(i===3){
+  for(let k=0;k<45;k++){
+   const a=k*tau/45;
+   dot(18*Math.sin(a)**3,-1.11*(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))-3,'always',1.08)
+  }
+  for(let y=-11;y<=11;y+=3)for(let x=-15;x<=15;x+=3){
+   if(Math.abs(x)<Math.min(15,14-y)&&y>-7-Math.abs(x)*.65)dot(x,y,'on',.96)
+  }
+ }else{
+  rect(-57,-19,114,38,18);
+  line(-46,0,-32,0,'always',2.3,1.1);line(33,0,47,0,'always',2.3,1.1);line(39,-6,39,8,'always',2.3,1.1)
+ }
+ el.querySelectorAll('button').forEach((button,index)=>button.addEventListener('click',()=>{
+  if(i===4){const output=el.querySelector('output');output.value=Number(output.value)+(index?1:-1)}
+  else if(i===1){cell.state=1-index;el.querySelectorAll('button').forEach((b,k)=>b.setAttribute('aria-pressed',k===index))}
+  else{cell.state=1-cell.state;button.setAttribute(i===3?'aria-pressed':'aria-checked',!!cell.state)}
+  if(!reduced.matches)ripples.push({x:cell.x,y:cell.y,start:performance.now()});
+  wake()
+ }));
+ return cell
+});
+// The particles have different amounts of drag. Each keeps its position
+// as the cursor stops, so the trail itself resolves into the control.
+const swarm=Array.from({length:Math.max(...cells.map(c=>c.dots.length))+22},(_,i)=>({
+ x:0,y:0,a:rand()*tau,orbit:10+rand()**1.7*55,lag:52+rand()**1.7*245,
+ size:.64+rand()*.62,glow:.14+rand()**2*.59,phase:rand(),alpha:0
+}));
+const pauseMs=330,assemblyMs=1200;
+let inside=false,active=null,keyboard=false,held=false,press=false;
+let pauseTimer,stopX,stopY,anchorX,anchorY,formed=0,blocked=[];
+// Reuse the same vein paths for pointer light and quiet mobile pulses.
+const vessels=document.createElement('canvas'), ink=vessels.getContext('2d');
+const lights=[],junctions=[],pulses=[];
+const sources=[[.38,.34],[.72,.53],[.31,.59],[.64,.24],[.47,.45]];
+const desktopSources=[[.38,.31],[.79,.59],[.23,.75],[.68,.25],[.52,.68]];
+let sourceIndex=0,nextLight=0;
+function buildVessels(dpr){
+ junctions.length=0;pulses.length=0;
+ const scale=Math.min(dpr,1.5);
+ vessels.width=Math.round(width*scale);vessels.height=Math.round(height*scale);
+ ink.scale(scale,scale);ink.lineCap='round';ink.strokeStyle='#e66548';
+ let s=167;
+ const random=()=> (s=s*16807%2147483647)/2147483647;
+ function branch(node,angle,length,thickness,depth){
+  let {x,y}=node;
+  let bend=0,side=random()<.5?1:-1;
+  const steps=Math.ceil(length/8);
+  let fork=2+Math.floor(random()*4);
+  for(let j=0;j<steps;j++){
+   const r=1-j/steps;
+   bend=.64*bend+(random()-.5)*.23;
+   angle+=bend;
+   const step=6+random()*4;
+   const nextX=x+step*Math.cos(angle),nextY=y+step*Math.sin(angle);
+   ink.beginPath();ink.moveTo(x,y);ink.lineTo(nextX,nextY);
+   ink.lineWidth=thickness*(.32+.68*r);
+   ink.globalAlpha=.4+.46*r;
+   ink.stroke();
+   const next={x:nextX,y:nextY,edges:[]};
+   node.edges.push({to:next,step,width:ink.lineWidth});
+   next.edges.push({to:node,step,width:ink.lineWidth});
+   if(ink.lineWidth>.65)junctions.push(node);
+   node=next;
+   x=nextX;y=nextY;
+   if(depth&&j===fork&&r>.17){
+    branch(node,angle+side*(.38+random()*.66),length*r*(.31+random()*.28),thickness*.64,depth-1);
+    side*=-1;fork+=4+Math.floor(random()*6)
+   }
+  }
+ }
+ for(let y=-160;y<height+200;y+=132){
+  for(let x=-230;x<width+190;x+=190){
+   const a=-.61+Math.sin(x*.005+y*.004)*.57;
+   const root={x:x+random()*130,y:y+random()*92,edges:[]};
+   branch(root,a,255+random()*140,1.55,3);
+   branch(root,a+Math.PI,155+random()*120,1.55,3)
+  }
+ }
+}
+// Distance follows the vessel through its forks, never across a gap.
+function sendPulse(now,x,y,ambient=false){
+ const last=pulses.at(-1);
+ if(!ambient&&last&&!last.ambient&&(now-last.born<235||Math.hypot(x-last.x,y-last.y)<66))return;
+ let source,nearest=ambient?145:98;
+ for(const node of junctions){
+  const dx=node.x-x,dy=node.y-y;
+  if(Math.abs(dx)>nearest||Math.abs(dy)>nearest)continue;
+  if(ambient&&(node.x<28||node.x>width-28||node.y<70||node.y>height*(narrow ? .69 : .88)))continue;
+  const d=Math.sqrt(dx*dx+dy*dy)+(node.edges.length>=3?0:ambient?55:16);
+  if(d<nearest){nearest=d;source=node}
+ }
+ if(!source)return;
+ const spans=[],reach=narrow?222:290;
+ function walk(node,previous,distance){
+  for(const edge of node.edges){
+   if(edge.to===previous)continue;
+   const end=distance+edge.step;
+   spans.push({from:node,to:edge.to,width:edge.width,d:(end+distance)/2});
+   if(end<reach)walk(edge.to,node,end)
+  }
+ }
+ walk(source,null,0);
+ pulses.push({x,y,born:now,spans,reach,source,ambient,strength:1,duration:ambient?3260:narrow?1860:2120})
+}
+function tracePulses(now){
+ ctx.save();ctx.lineCap='round';
+ for(const pulse of pulses){
+  const age=clamp((now-pulse.born)/pulse.duration);
+  const head=age*(pulse.reach+100);
+  const fade=curve(age/.09)*(1-curve((age-.58)/.42));
+  const light=fade*pulse.strength*(pulse.ambient ? .83 : 1-.26*formed);
+  for(const span of pulse.spans){
+   const tail=head-span.d;
+   if(tail < -30||tail>100)continue;
+   const intensity=light*curve(1-Math.abs(tail)/(tail<0?30:100))*(1-.35*span.d/pulse.reach);
+   ctx.beginPath();ctx.moveTo(span.from.x,span.from.y);ctx.lineTo(span.to.x,span.to.y);
+   ctx.strokeStyle='#ed4d23';ctx.globalAlpha=.034*intensity;ctx.lineWidth=span.width+4;ctx.stroke();
+   ctx.strokeStyle='#ff7946';ctx.globalAlpha=.34*intensity;ctx.lineWidth=span.width;ctx.stroke()
+  }
+ }
+ ctx.restore()
+}
+function sampleLight(){
+ if(reduced.matches)return;
+ const now=performance.now();
+ // Reset idle time even when the pointer moves less than one light sample.
+ nextLight=now+4400;
+ for(const pulse of pulses)if(pulse.ambient&&!pulse.interrupted)pulse.interrupted=now;
+ const lastLight=lights.at(-1);
+ if(!lastLight||Math.hypot(lastLight.x-cursor.x,lastLight.y-cursor.y)>24){
+  lights.push({x:cursor.x,y:cursor.y,born:now});
+  sendPulse(now,cursor.x,cursor.y);
+  if(lights.length>9)lights.shift()
+ }
+}
+function illuminate(now,still){
+ if(still){lights.length=0;pulses.length=0;return false}
+ for(let i=pulses.length-1;i>=0;i--){
+  const p=pulses[i];
+  p.strength=p.interrupted?1-curve((now-p.interrupted)/420):1;
+  if(now-p.born>=p.duration||!p.strength)pulses.splice(i,1)
+ }
+ if(!opening&&now>=nextLight&&!pulses.length&&!keyboard&&!press){
+  const spots=narrow?sources:desktopSources;
+  for(let i=0;i<spots.length;i++){
+   const [x,y]=spots[sourceIndex++%spots.length];
+   if(!narrow&&active&&Math.hypot(x*width-active.x,y*height-active.y)<Math.min(260,width*.23))continue;
+   sendPulse(now,x*width,y*height,true);
+   if(pulses.length)break
+  }
+  nextLight=now+4250
+ }
+ while(lights.length&&now-lights[0].born>820)lights.shift();
+ if(!lights.length&&!inside&&!pulses.length)return false;
+ ctx.save();
+ const radius=narrow?142:204;
+ function glow(x,y,amount){
+  const g=ctx.createRadialGradient(x,y,0,x,y,radius);
+  g.addColorStop(0,'rgba(0,0,0,'+amount+')');
+  g.addColorStop(.46,'rgba(0,0,0,'+amount*.55+')');
+  g.addColorStop(1,'transparent');
+  ctx.fillStyle=g;ctx.fillRect(x-radius,y-radius,2*radius,2*radius)
+ }
+ for(const l of lights)glow(l.x,l.y,.047*(1-curve((now-l.born)/820)));
+ for(const p of pulses)if(p.ambient){
+  const age=clamp((now-p.born)/p.duration);
+  glow(p.source.x,p.source.y,.17*p.strength*curve(age/.18)*(1-curve((age-.28)/.61)))
+ }
+ if(inside)glow(cursor.x,cursor.y,.22-.15*formed);
+ ctx.globalCompositeOperation='source-in';
+ ctx.drawImage(vessels,0,0,width,height);
+ ctx.restore();
+ tracePulses(now);
+ return lights.length>0||pulses.length>0
+}
+function place(cell,x,y){
+ const pad=Math.max(58,cell.el.offsetWidth/2+16);
+ const fitX=u=>Math.min(width-pad,Math.max(pad,u));
+ const fitY=v=>Math.min(height-60,Math.max(40,v));
+ const options=[[fitX(x),fitY(y)]];
+ for(const b of blocked){
+  options.push([fitX(x),b.top-63],[fitX(x),b.bottom+43],[b.right+pad,fitY(y)],[b.left-pad,fitY(y)])
+ }
+ const clear=([u,v])=>u>=pad&&u<=width-pad&&v>=40&&v<=height-60&&
+  blocked.every(b=>u+pad<=b.left||u-pad>=b.right||v+63<=b.top||v-43>=b.bottom);
+ const distance=([u,v])=>Math.hypot(x-u,y-v);
+ const [u,v]=options.filter(clear).sort((a,b)=>distance(a)-distance(b))[0]||[width/2,height-65];
+ cell.x=u;cell.y=v;cell.el.style.left=u+'px';cell.el.style.top=v+'px'
+}
+// One timeline per navigation. Keep entrance particles separate from live controls.
+const mark=main.querySelector('.cell-mark');
+const fragments=[...mark.querySelectorAll('g')].map(g=>{
+ const ellipse=g.querySelector('ellipse');
+ return {g,x:ellipse.cx.baseVal.value,y:ellipse.cy.baseVal.value,rotation:g.getAttribute('transform')}
+});
+const seedDot=document.createElementNS(mark.namespaceURI,'circle');
+seedDot.setAttribute('cx',22);seedDot.setAttribute('cy',24);mark.append(seedDot);
+const splitAt=315,splitMs=610,stagger=24;
+const pulseAt=splitAt+splitMs+(fragments.length-1)*stagger+15,travelMs=1400;
+const textAt=pulseAt+travelMs-130;
+const lineGap=140;
+let nextLineAt=textAt;
+const copy=[
+ ['.brand span',480],['nav',700],['h1',1100],['section p',950],['.visit',810]
+].map(([selector,duration])=>{
+ const start=nextLineAt;
+ nextLineAt+=duration+lineGap;
+ return {el:main.querySelector(selector),start,duration}
+});
+const entranceMs=nextLineAt;
+let opening=!reduced.matches,started,cut,origin,paths=[];
+function measureCopy(box){
+ for(const item of copy){
+  const rect=item.el.getBoundingClientRect();
+  const range=document.createRange();range.selectNodeContents(item.el);
+  item.x=rect.left-box.left;item.y=rect.top-box.top+rect.height/2;
+  item.width=Math.max(1,range.getBoundingClientRect().right-rect.left)
+ }
+}
+function prepareOpening(box){
+ const logo=mark.getBoundingClientRect();
+ origin=[logo.left-box.left+logo.width/2,logo.top-box.top+logo.height/2];
+ paths=[];
+ measureCopy(box);
+ // Each secondary path starts on its parent at the instant the pulse reaches it.
+ function vein(start,end,at,duration,bow,weight){
+  const [x,y]=start,dx=end[0]-x,dy=end[1]-y;
+  const length=Math.hypot(dx,dy)||1;
+  const count=Math.max(12,Math.ceil(length/5));
+  const pts=[];
+  for(let i=0;i<=count;i++){
+   const u=i/count;
+   const offset=Math.sin(Math.PI*u)*(bow+Math.sin(12*u+weight)*length*.025+Math.sin(28*u)*1.3);
+   pts.push([x+u*dx-offset*dy/length,y+u*dy+offset*dx/length])
+  }
+  paths.push({pts,at,duration,weight});
+  if(weight>1){
+   for(let j=0;j<6;j++){
+    const u=.13+j*.136,side=j%2?1:-1;
+    const [a,b]=pts[Math.round(count*u)];
+    const run=length*(.095+.04*Math.cos(j*3)),rise=side*length*(.058+.035*Math.sin(j*2));
+    vein([a,b],[a+(dx*run-dy*rise)/length,b+(dy*run+dx*rise)/length],
+      at+u*duration,280+45*(j%3),side*12,.72)
+   }
+  }
+  return pts
+ }
+ const [name,nav,title,description,link]=copy;
+ const port=item=>[item.x-5,item.y];
+ const junction=[Math.max(9,title.x-16),title.y-23];
+ const destination=narrow?[width*.57,title.y-80]:[width*.88,height*.62];
+ const trunk=vein(origin,destination,pulseAt,travelMs,narrow?-width*.26:height*.095,1.32);
+ // Light peels off the trunk and forks just before the first letter of each line.
+ const u=narrow?.68:.27;
+ const fork=trunk[Math.round((trunk.length-1)*u)];
+ const depart=pulseAt+u*travelMs,arrive=title.start-95;
+ vein(fork,junction,depart,arrive-depart,narrow?12:Math.min(47,height*.054),1.16);
+ vein(junction,port(title),arrive,title.start-arrive,4,.99);
+ vein(port(title),port(description),description.start-lineGap,lineGap,Math.min(10,title.x*.35),.94);
+ vein(port(description),port(link),link.start-lineGap,lineGap,Math.min(13,title.x*.43),.88);
+ const top=trunk[Math.round((trunk.length-1)*.23)];
+ vein(top,port(nav),pulseAt+.23*travelMs,nav.start-pulseAt-.23*travelMs,narrow?16:-Math.min(height*.024,20),1.04);
+ vein(origin,port(name),name.start-120,120,-1,.86)
+}
+// One moving coordinate drives the warm edge, its halo and the reveal mask.
+function writeLight(ms,skip,lines=copy){
+ ctx.save();
+ for(const {el,start,duration,x,y,width:w} of lines){
+  const t=clamp((ms-start)/duration);
+  const distance=(w+26)*t-5;
+  const head=distance+(w+21-distance)*skip;
+  el.style.opacity=t>0||skip>0?1:0;
+  if(head>=w+20){
+   el.style.removeProperty('mask-image');
+   continue
+  }
+  const mask='linear-gradient(90deg,black '+(head-20)+'px,transparent '+(head+5)+'px)';
+  el.style.maskImage=mask;
+  if(!t||skip)continue;
+  const px=x+head;
+  const strength=(1-curve((head-w+4)/24));
+  const glow=ctx.createRadialGradient(px,y,0,px,y,17);
+  glow.addColorStop(0,'rgba(255,130,58,.48)');
+  glow.addColorStop(.31,'rgba(255,89,29,.135)');
+  glow.addColorStop(1,'rgba(255,69,17,0)');
+  ctx.globalAlpha=strength;ctx.fillStyle=glow;
+  ctx.fillRect(px-17,y-17,34,34);
+  ctx.fillStyle='#ffad74';
+  point(px,y,1.32,.94*strength);
+  for(let j=1;j<13;j++){
+   const a=j*2.399+ms*.004;
+   point(px-j*1.5,y+Math.sin(a)*j*.72,.72,strength*(1-j/13)*.77)
+  }
+ }
+ ctx.restore()
+}
+function finishOpening(){
+ opening=false;paths.length=0;seedDot.remove();
+ for(const f of fragments){f.g.setAttribute('transform',f.rotation);f.g.style.removeProperty('opacity')}
+ for(const item of copy){item.el.style.removeProperty('opacity');item.el.style.removeProperty('mask-image')}
+ main.classList.remove('opening')
+}
+function takeOver(){
+ if(!opening||cut!==undefined)return;
+ cut=performance.now();wake()
+}
+function entrance(now,still){
+ if(!opening)return;
+ if(started===undefined)started=now;
+ const ms=now-started,skip=cut===undefined?0:curve((now-cut)/190);
+ if(still||ms>=entranceMs||skip>=1){finishOpening();return}
+ const split=curve((ms-splitAt)/splitMs);
+ seedDot.setAttribute('r',6.3*curve(ms/265)*(1-split)*(1-skip));
+ fragments.forEach(({g,x,y,rotation},i)=>{
+  const t=curve((ms-splitAt-i*stagger)/splitMs),k=t+(1-t)*skip;
+  g.style.opacity=curve(k*2.8);
+  g.setAttribute('transform','translate('+(22+(x-22)*k)+' '+(24+(y-24)*k)+') scale('+(.16+.84*k)+') translate('+(-x)+' '+(-y)+') '+rotation)
+ });
+ const fade=curve((ms-pulseAt)/100)*(1-curve((ms-copy.at(-1).start)/350))*(1-skip);
+ if(fade>0){
+  ctx.save();ctx.lineCap='round';
+  for(const {pts,at,duration,weight} of paths){
+   const t=(ms-at)/duration;
+   if(t<0||t>1+480/duration)continue;
+   const k=Math.min(1,t)*(pts.length-1),i=Math.floor(k);
+   if(weight>1){
+    const [x,y]=pts[i],radius=narrow?124:184;
+    const glow=ctx.createRadialGradient(x,y,0,x,y,radius);
+    glow.addColorStop(0,'#fff');glow.addColorStop(1,'transparent');
+    ctx.globalAlpha=.27*fade*(1-curve((t-1)*3));ctx.fillStyle=glow;
+    ctx.fillRect(x-radius,y-radius,radius*2,radius*2)
+   }
+  }
+  ctx.globalAlpha=1;ctx.globalCompositeOperation='source-in';
+  ctx.drawImage(vessels,0,0,width,height);ctx.restore();
+  ctx.save();ctx.lineCap='round';ctx.strokeStyle='#ff6935';
+  for(const {pts,at,duration,weight} of paths){
+   const progress=(ms-at)/duration;
+   if(progress>=0&&progress<=1&&weight>=.86){
+    const k=progress*(pts.length-1),j=Math.min(pts.length-2,Math.floor(k));
+    const [x,y]=pts[j], [u,v]=pts[j+1];
+    ctx.fillStyle='#ff985a';
+    point(x+(u-x)*(k-j),y+(v-y)*(k-j),1.3*weight,fade*.84)
+   }
+   ctx.lineWidth=weight;
+   for(let i=1;i<pts.length;i++){
+    const age=ms-at-duration*i/(pts.length-1);
+    if(age<0||age>455)continue;
+    const brightness=.45*fade*curve(age/26)*(1-curve(age/455));
+    ctx.globalAlpha=brightness*(1-.42*i/pts.length);
+    ctx.beginPath();ctx.moveTo(...pts[i-1]);ctx.lineTo(...pts[i]);ctx.stroke()
+   }
+  }
+  ctx.fillStyle='#ff632d';
+  for(const [cell,progress] of [[cells[0],.37],[cells[2],.75]]){
+   const trunk=paths[0].pts;
+   const [x,y]=trunk[Math.round((trunk.length-1)*progress)];
+   const t=(ms-pulseAt-progress*travelMs+90)/540;
+   if(t<=0||t>=1)continue;
+   for(const dot of cell.dots){
+    if(dot.phase<.34)continue;
+    const strength=Math.sin(t*Math.PI)**2;
+    const spread=14*(1-strength);
+    point(x+dot.x+(dot.mode==='thumb'?24:0)+Math.cos(dot.a)*spread,
+      y+dot.y+Math.sin(dot.a)*spread,dot.size,fade*strength*dot.bright*.69)
+   }
+  }
+  ctx.restore()
+ }
+ writeLight(ms,skip);
+ wake()
+}
+
+function resize(){
+ width=main.clientWidth;height=main.clientHeight;narrow=phone.matches;
+ const dpr=Math.min(2,devicePixelRatio);
+ canvas.width=width*dpr;canvas.height=height*dpr;canvas.style.width=width+'px';canvas.style.height=height+'px';
+ ctx.setTransform(dpr,0,0,dpr,0,0);
+ lights.length=0;nextLight=performance.now()+280;buildVessels(dpr);
+ const box=main.getBoundingClientRect();
+ blocked=Array.from(main.querySelectorAll('.brand,nav,section'),el=>{
+  const b=el.getBoundingClientRect();
+  return {left:b.left-box.left,right:b.right-box.left,top:b.top-box.top,bottom:b.bottom-box.top}
+ });
+ for(const c of cells){
+  const [x,y]=(narrow?mobile:positions)[c.i];place(c,x*width,y*height)
+ }
+ dust.length=0;
+ for(let k=0;k<Math.min(3700,width*height/480);k++)dust.push([rand()*width,rand()*height,rand(),rand()*tau]);
+ if(opening){prepareOpening(box);nextLight=performance.now()+entranceMs+500}
+ if(!keyboard)leave();wake()
+}
+function clearControl(scatter=false){
+ clearTimeout(pauseTimer);
+ if(active){
+  const release=scatter&&!reduced.matches&&formed>.1;
+  active.el.classList.toggle('releasing',release);
+  active.el.classList.remove('ready');active.el.style.opacity=0;
+  if(release){
+   const start=performance.now();
+   for(let i=0;i<active.dots.length;i++){
+    const p=swarm[i];
+    if(p.alpha<.04)continue;
+    // Retain the exact pose, including a partially formed or moving switch.
+    p.release={start,x:p.x,y:p.y,alpha:p.alpha,size:p.radius,strength:formed}
+   }
+  }
+ }
+ active=null;held=false;formed=0;wake()
+}
+function reveal(touch=false){
+ clearControl(true);
+ anchorX=cursor.x;anchorY=cursor.y;
+ // Regions choose what appears, never whether something can appear.
+ const u=anchorX/width,v=anchorY/height;
+ const center=narrow?.455:.5;
+ const nearMiddle=Math.hypot((u-.5)*1.1,v-center)<.225;
+ const index=nearMiddle?2:v<center?(u<.5?0:1):(u<.5?3:4);
+ active=cells[index];held=touch;
+ active.el.classList.remove('releasing');
+ place(active,anchorX,anchorY);wake()
+}
+function track(e){
+ const box=main.getBoundingClientRect();
+ cursor.x=e.clientX-box.left;cursor.y=e.clientY-box.top;
+ sampleLight();
+ if(!inside){
+  for(const p of swarm)if(!p.release){p.x=cursor.x+Math.cos(p.a)*p.orbit;p.y=cursor.y+Math.sin(p.a)*p.orbit;p.alpha=0}
+  inside=true
+ }
+ wake()
+}
+function inReach(){
+ // Keep the path from the pause point to an edge-adjusted control open.
+ const dx=active.x-anchorX,dy=active.y-anchorY;
+ const t=clamp(((cursor.x-anchorX)*dx+(cursor.y-anchorY)*dy)/(dx*dx+dy*dy||1));
+ return Math.hypot(cursor.x-anchorX-dx*t,cursor.y-anchorY-dy*t)<42||
+  (Math.abs(cursor.x-active.x)<active.el.offsetWidth/2+16&&Math.abs(cursor.y-active.y)<52)
+}
+function follow(e){
+ if(e.pointerType==='touch'||press)return;
+ keyboard=false;track(e);
+ if(active&&!held&&inReach())return;
+ if(active)clearControl(true);
+ if(e.target.closest('a')){clearTimeout(pauseTimer);stopX=undefined;return}
+ if(stopX!==undefined&&Math.hypot(cursor.x-stopX,cursor.y-stopY)<3)return;
+ stopX=cursor.x;stopY=cursor.y;
+ clearTimeout(pauseTimer);
+ pauseTimer=setTimeout(()=>{stopX=undefined;reveal()},pauseMs)
+}
+for(const name of ['pointermove','pointerdown','keydown','focusin']){
+ document.addEventListener(name,takeOver,{capture:true,passive:true})
+}
+main.addEventListener('pointermove',follow);
+let revealTap=false;
+main.addEventListener('click',e=>{
+ if(revealTap&&e.detail>0&&e.target.closest('.cell')){
+  e.preventDefault();e.stopPropagation()
+ }
+ revealTap=false
+},true);
+main.addEventListener('pointerdown',e=>{
+ revealTap=e.pointerType==='touch'&&!e.target.closest('.cell');
+ if(e.target.closest('.cell')){press=true;return}
+ if(e.target.closest('a')){leave();return}
+ if(e.pointerType==='touch'){keyboard=false;track(e);reveal(true)}
+ else follow(e)
+});
+window.addEventListener('pointerup',()=>{press=false});
+window.addEventListener('pointercancel',()=>{press=false;leave()});
+function leave(){
+ inside=false;stopX=undefined;cursor.x=cursor.y=-1000;
+ if(!keyboard)clearControl(true)
+}
+main.addEventListener('pointerleave',e=>{if(e.pointerType!=='touch')leave()});
+window.addEventListener('blur',()=>{keyboard=press=false;leave()});
+document.addEventListener('focusin',e=>{
+ const c=cells.find(item=>item.el.contains(e.target));
+ if(!c||!e.target.matches(':focus-visible')||press)return;
+ keyboard=true;clearControl();active=c;
+ c.el.classList.remove('releasing');
+ const [x,y]=(narrow?mobile:positions)[c.i];
+ place(c,x*width,y*height);anchorX=c.x;anchorY=c.y;wake()
+});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Tab'||e.key==='Escape'){
+  keyboard=false;leave();
+  if(e.key==='Escape')document.activeElement.blur()
+ }
+});
+function point(x,y,r,alpha){
+ if(alpha<.012)return;
+ ctx.globalAlpha=alpha;ctx.beginPath();ctx.arc(x,y,r,0,tau);ctx.fill()
+}
+const guide=document.querySelector('#guide'),visit=main.querySelector('.visit');
+let passage=null;
+const launch=440,flight=1370,trail=260,arrival=launch+flight+trail;
+// Both directions cover the same path in 735 ms, with a short tail of particles.
+const flightRate=flight/735;
+const logoAt=(launch+flight)/flightRate;
+function guideStages(doc){
+ const groups=[
+  ['.brand span, #browse, .mast > :not(.identity)',240],
+  ['#index',260],
+  ['#button-title, #button > .lead',260],
+  ['#button-example',295],
+  ['#contents, #setup, #button > section:not(.example)',310]
+ ];
+ const stages=[];
+ for(const [selector,duration] of groups){
+  const elements=[...doc.querySelectorAll(selector)];
+  // The article may still be switching back to Button after a previous visit.
+  if(selector==='#index'&&!elements[0].getClientRects().length)continue;
+  stages.push({elements,at:logoAt+115+stages.length*175,duration})
+ }
+ return stages
+}
+function clearPassage(){
+ if(!passage)return;
+ if(passage.returning){
+  main.style.zIndex='';guide.style.maskImage='';mark.style.opacity='';
+  for(const {el} of copy){el.style.opacity='';el.style.maskImage=''}
+ }
+ for(const stage of passage.stages)for(const el of stage.elements){
+  el.style.removeProperty('opacity');el.style.removeProperty('mask-image')
+ }
+ passage=null
+}
+// Sample the visible lines of the current article, including scrolled examples.
+function dissolvePoints(doc,u,v,radius){
+ const points=[];
+ const walker=doc.createTreeWalker(doc.body,NodeFilter.SHOW_TEXT);
+ const range=doc.createRange();
+ while(walker.nextNode()){
+  const node=walker.currentNode;
+  if(!node.textContent.trim()||node.parentElement.closest('[hidden],script,style,svg'))continue;
+  range.selectNodeContents(node);
+  for(const rect of range.getClientRects()){
+   if(rect.bottom<0||rect.top>height||rect.width<3)continue;
+   for(let x=rect.left+rand()*7;x<Math.min(rect.right,width);x+=7+rand()*9){
+    const y=rect.top+rect.height*(.2+rand()*.6);
+    const distance=Math.hypot(x-u,y-v);
+    if(x<0||distance<20)continue;
+    const at=380*(1-distance/radius)+rand()*42;
+    points.push({x,y,at,land:530+rand()*145,bow:(rand()-.5)*Math.min(145,distance*.42),size:.55+rand()*.64})
+   }
+  }
+ }
+ return points
+}
+function beginReturn(home){
+ if(reduced.matches){returnHome();return}
+ const logo=home.querySelector('.cell-mark').getBoundingClientRect();
+ const u=logo.left+logo.width/2,v=logo.top+logo.height/2;
+ const radius=Math.hypot(width-u,height-v);
+ const box=main.getBoundingClientRect(),arrow=visit.querySelector('svg').getBoundingClientRect();
+ const x=arrow.left+arrow.width/2-box.left,y=arrow.top+arrow.height/2-box.top;
+ measureCopy(box);
+ const points=dissolvePoints(guide.contentDocument,u,v,radius);
+ const times=[[0,250],[155,305],[370,355],[620,290],[835,275]];
+ const lines=copy.map((line,i)=>({...line,start:times[i][0],duration:times[i][1]}));
+ passage={returning:true,start:performance.now(),stages:[],points,u,v,radius,x,y,lines};
+ guide.inert=true;
+ main.style.zIndex=1;main.style.visibility='';
+ for(const el of main.querySelectorAll('header,section'))el.style.opacity='';
+ mark.style.opacity=0;writeLight(-1,0,lines);
+ nextLight=passage.start+2300;
+ wake()
+}
+function drawReturn(now){
+ const {start,points,u,v,radius,x,y,lines}=passage;
+ const ms=now-start;
+ // Start the flight while the last particles are still arriving at the logo.
+ const flightTime=arrival+(485-ms)*flightRate;
+ const reveal=ms-700;
+ if(reduced.matches||reveal>=lines.at(-1).start+lines.at(-1).duration){returnHome();return}
+ if(ms<680){
+  const edge=Math.max(16,radius*(1-ms/380));
+  guide.style.maskImage='radial-gradient(circle at '+u+'px '+v+'px,black '+edge+'px,transparent '+(edge+radius*.14)+'px)';
+  guide.style.opacity=(1-.36*curve(ms/390))*(1-curve((ms-360)/230));
+  ctx.fillStyle='#ff743a';
+  for(const p of points){
+   const t=clamp((ms-p.at)/(p.land-p.at));
+   if(!t||t===1)continue;
+   const travel=curve(t),bend=p.bow*Math.sin(Math.PI*t);
+   point(p.x+(u-p.x)*travel+bend,p.y+(v-p.y)*travel-bend*.42,p.size,
+     .61*curve(t/.14)*(1-curve((t-.76)/.24)))
+  }
+ }else guide.style.opacity=0;
+ if(reveal>=0){
+  if(reveal>=475&&!passage.lit){sendPulse(now,x,y);passage.lit=true}
+  illuminate(now,false);
+  ctx.fillStyle='#ff5b28';
+  for(const [dx,dy,f] of dust)point(dx,dy,f>.982?1.04:.4+f*.48,curve(reveal/700)*(f>.982?.32:.042*f));
+  mark.style.opacity=curve(reveal/220);
+  writeLight(reveal,0,lines)
+ }
+ if(flightTime>0&&flightTime<arrival+190)drawFlight(flightTime);
+ wake()
+}
+function returnHome(){
+ clearPassage();
+ guide.inert=true;guide.style.opacity=0;
+ main.inert=false;main.style.visibility='';
+ for(const el of main.querySelectorAll('header,section'))el.style.opacity='';
+ nextLight=performance.now()+500;
+ visit.focus({preventScroll:true});wake()
+}
+function showGuide(){
+ clearPassage();
+ guide.style.opacity=1;guide.inert=false;
+ main.style.visibility='hidden';
+ guide.focus()
+}
+guide.addEventListener('load',()=>{
+ const home=guide.contentDocument.querySelector('.brand');
+ if(!home)return;
+ if(location.hash==='#guide'&&!main.inert){
+  if(opening)finishOpening();
+  main.inert=true;showGuide()
+ }
+ home.setAttribute('aria-label','Back to Blood Cell');
+ home.addEventListener('click',event=>{
+  event.preventDefault();
+  history.replaceState(null,'',location.pathname+location.search);
+  beginReturn(home)
+ })
+});
+window.addEventListener('popstate',()=>{
+ if(location.hash==='#guide'){
+  main.inert=true;showGuide()
+ }else if(main.inert)returnHome()
+});
+visit.addEventListener('click',event=>{
+ if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||event.button!==0)return;
+ const target=guide.contentDocument?.querySelector('.brand .cell-mark');
+ if(!target)return;
+ if(guide.contentWindow.location.hash!=='#button')guide.contentWindow.location.replace(visit.href);
+ guide.contentWindow.scrollTo(0,0);
+ event.preventDefault();
+ if(main.inert)return;
+ if(opening)finishOpening();
+ keyboard=false;leave();
+ history.pushState(null,'','#guide');
+ main.inert=true;
+ if(reduced.matches){showGuide();return}
+ const arrow=visit.querySelector('svg').getBoundingClientRect();
+ const box=main.getBoundingClientRect(),dest=target.getBoundingClientRect();
+ const x=arrow.left+arrow.width/2-box.left,y=arrow.top+arrow.height/2-box.top;
+ const u=dest.left+dest.width/2,v=dest.top+dest.height/2;
+ const start=performance.now();
+ const stages=guideStages(guide.contentDocument);
+ const lastStage=stages.at(-1);
+ const end=lastStage.at+lastStage.duration;
+ passage={start,x,y,u,v,stages,end,header:main.querySelector('header'),section:main.querySelector('section')};
+ sendPulse(start,x,y);
+ nextLight=start+end+500;
+ wake()
+});
+function drawFlight(ms){
+ const {x,y,u,v,returning}=passage;
+ // Each particle gathers at the arrow, then takes the same curved route with a slight delay.
+ ctx.fillStyle='#ff763f';
+ for(const p of swarm){
+  const gather=curve((ms-p.phase*110)/405);
+  const t=curve((ms-launch-p.phase*trail)/flight);
+  const bend=Math.sin(Math.PI*t);
+  const px=x+(u-x)*t+bend*(narrow?45:64)+Math.sin(t*13)*bend*5;
+  const py=y+(v-y)*t;
+  const r=(1-gather)*p.orbit+gather*(2+9*bend)*p.phase;
+  const angle=p.a+gather+2*t;
+  const opacity=(1-curve((ms-arrival+100)/285))*(.14+.52*p.glow);
+  point(px+r*Math.cos(angle),py+r*Math.sin(angle),p.size,
+    returning?opacity*curve(ms/360):p.alpha+(opacity-p.alpha)*curve(ms/240))
+ }
+ const t=curve((ms-launch-(returning?trail:0))/flight);
+ const bend=Math.sin(t*Math.PI);
+ const px=x+(u-x)*t+bend*((narrow?45:64)+5*Math.sin(t*13)),py=y+(v-y)*t;
+ const glow=ctx.createRadialGradient(px,py,0,px,py,23);
+ glow.addColorStop(0,'#ff5c2866');glow.addColorStop(1,'#ff5c2800');
+ ctx.fillStyle=glow;ctx.globalAlpha=curve(ms/220)*(1-curve((ms-arrival)/190));
+ ctx.fillRect(px-23,py-23,46,46);
+ ctx.fillStyle='#ffbe8b';point(px,py,1.55,ctx.globalAlpha);
+ ctx.globalAlpha=1;
+}
+function drawPassage(now){
+ const {start,stages,end,header,section}=passage;
+ const ms=now-start;
+ if(ms>=end||reduced.matches){showGuide();return}
+ header.style.opacity=1-curve(ms/285);
+ section.style.opacity=1-curve((ms-35)/310);
+ illuminate(now,false);
+ ctx.fillStyle='#ff5b28';
+ for(const [dx,dy,f] of dust)point(dx,dy,f>.982?1.04:.4+f*.48,f>.982?.32:.042*f);
+ ctx.globalAlpha=1-curve((ms-140)/410);
+ ctx.globalCompositeOperation='destination-in';ctx.fillRect(0,0,width,height);
+ ctx.globalCompositeOperation='source-over';
+ // Light the mark on first contact while the tail is still travelling.
+ if(ms*flightRate<arrival+190)drawFlight(ms*flightRate);
+ if(ms>=logoAt){
+  for(const {elements,at,duration} of stages){
+   const progress=clamp((ms-at)/duration);
+   const edge=progress*150-50;
+   for(const el of elements){
+    el.style.opacity=curve(progress/.72);
+    el.style.maskImage=progress>0&&progress<1
+     ?'linear-gradient(125deg,black '+edge+'%,transparent '+(edge+50)+'%)':''
+   }
+  }
+  guide.style.opacity=curve((ms-logoAt)/180)
+ }
+ wake()
+}
+
+let frame=0,last=0;
+function wake(){if(!frame)frame=requestAnimationFrame(draw)}
+function draw(now){
+ frame=0;
+ const dt=Math.min(50,now-last);last=now;
+ const still=reduced.matches,time=still?0:now*.00065;
+ ctx.clearRect(0,0,width,height);
+ if(passage){if(passage.returning)drawReturn(now);else drawPassage(now);return}
+ if(main.inert)return;
+ entrance(now,still);
+ let moving=illuminate(now,still);
+ const dustFade=opening?curve((now-started-pulseAt)/travelMs):1;
+ ctx.fillStyle='#ff5b28';
+ for(const [x,y,f,a] of dust){
+  const resting=dustFade*(f>.982?.32+.26*Math.sin(time*1.6+a):.042*f);
+  if(f>.992){
+   ctx.globalAlpha=resting;ctx.beginPath();ctx.ellipse(x,y,2.35,.8,a+time*.2,0,tau);ctx.fill()
+  }else point(x,y,f>.982?1.04:.4+f*.48,resting)
+ }
+ const c=active;
+ if(c){
+  formed=still||keyboard?1:Math.min(1,formed+dt/assemblyMs);
+  c.mix+=(c.state-c.mix)*(still?1:1-Math.exp(-dt/64));
+  if(Math.abs(c.state-c.mix)<.002)c.mix=c.state;
+  c.el.style.opacity=curve((formed-.57)/.39);
+  c.el.classList.toggle('ready',formed>.68);
+  moving=moving||formed<1||c.mix!==c.state
+ }
+ for(let i=0;i<swarm.length;i++){
+  const p=swarm[i],dot=c?.dots[i];
+  // Stagger arrivals so the outline builds up a few points at a time.
+  const q=curve((formed-.16*p.phase)/(.42+.42*p.phase));
+  const a=p.a+.43*Math.sin(time*1.4+p.phase*9)+.7*q;
+  const r=p.orbit*(1+.17*Math.sin(time*2+p.a));
+  let x=(c?c.x:cursor.x)+Math.cos(a)*r,y=(c?c.y:cursor.y)+Math.sin(a)*r*.78;
+  let alpha=inside&&!still?p.glow*(.80+.20*Math.sin(time*3+p.a)):0;
+  if(dot){
+   x+=(c.x+dot.x+(dot.mode==='thumb'?48*c.mix-24:0)-x)*q;
+   y+=(c.y+dot.y-y)*q;
+   const state=dot.mode==='on'?c.mix:dot.mode==='off'?1-c.mix:dot.mode==='thumb'?.52+.48*c.mix:1;
+   alpha+=(dot.bright*state-alpha)*q
+  }else if(c)alpha*=1-q*.53;
+  let radius=dot?p.size+(dot.size-p.size)*q:p.size;
+  if(p.release&&(still||keyboard))p.release=null;
+  const from=p.release;
+  if(from){
+   const age=(now-from.start)/(.48+.52*from.strength);
+   const peel=curve((age-230*p.phase)/370);
+   const follow=curve((age-80-255*p.phase)/610);
+   const spread=peel*(14+p.orbit*.65);
+   const angle=p.a+.88*peel;
+   const startX=from.x+Math.cos(angle)*spread,startY=from.y+Math.sin(angle)*spread;
+   x=inside?startX+(x-startX)*follow:startX;
+   y=inside?startY+(y-startY)*follow:startY;
+   alpha=from.alpha+(alpha-from.alpha)*(.45*peel+.55*follow);
+   radius=from.size+(radius-from.size)*peel;
+   if(follow===1)p.release=null;
+   moving=true
+  }
+  const lag=from?Math.min(p.lag,78):c?Math.min(p.lag,80):p.lag;
+  const ease=still||keyboard?1:1-Math.exp(-dt/(lag*(1-q)+16*q));
+  if(inside||c||from){
+   p.x+=(x-p.x)*ease;p.y+=(y-p.y)*ease;
+   if(!still&&Math.abs(x-p.x)+Math.abs(y-p.y)>1.5)moving=true
+  }
+  p.alpha+=(alpha-p.alpha)*(still||keyboard?1:1-Math.exp(-dt/64));
+  if(Math.abs(alpha-p.alpha)>.02)moving=true;
+  p.radius=radius;
+  point(p.x,p.y,radius,p.alpha)
+ }
+ for(let i=ripples.length-1;i>=0;i--){
+  const r=ripples[i],t=(now-r.start)/540;
+  if(t>=1){ripples.splice(i,1);continue}
+  for(let j=0;j<26;j++){
+   const a=j*2.4,d=25+(1-(1-t)**3)*(32+j%7*4);
+   point(r.x+Math.cos(a)*d,r.y+Math.sin(a)*d*.65,.86,.68*(1-t)**2)
+  }
+ }
+ ctx.globalAlpha=1;
+ if(moving||ripples.length)wake()
+}
+setInterval(()=>{if(!main.inert&&!reduced.matches&&!document.hidden)wake()},65);
+if(!opening)finishOpening();
+window.addEventListener('resize',resize);reduced.addEventListener('change',wake);resize();document.fonts.ready.then(resize)
+</script>
+<!-- LICENSEDATA -->
+</html>
