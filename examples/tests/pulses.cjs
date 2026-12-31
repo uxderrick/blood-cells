@@ -13,7 +13,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
   return [n,x/(n||1),y/(n||1)]
  });
  const layout=()=>p.evaluate(()=>[...document.querySelectorAll('#button h1,#button-example .stage,#button-example .sample button,#setup,#index')].map(el=>el.getBoundingClientRect().toJSON()));
- const url='http://127.0.0.1:4197/guide/#button';
+ const url='http://127.0.0.1:4197/guide.html#button';
  for(const mobile of [false,true]){
   if(mobile)await p.setViewportSize({width:390,height:844});
   await p.route('**/preview.js',r=>r.fulfill({contentType:'text/javascript',body:''}));

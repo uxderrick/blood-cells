@@ -6,7 +6,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
  p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(5000);
  const q=p.locator('#query'),row=p.locator('.result-highlight'),list=p.locator('.results');
  const aligned=async()=>{await p.waitForTimeout(220);assert.equal(await row.count(),1);const target=p.locator('#matches [aria-selected=true]');assert.deepEqual(await row.boundingBox(),await target.boundingBox());assert.equal(await target.getAttribute('id'),await q.getAttribute('aria-activedescendant'))};
- await p.goto('http://127.0.0.1:4197/guide/?v=slide#button');await q.fill('bu');await aligned();
+ await p.goto('http://127.0.0.1:4197/guide.html?v=slide#button');await q.fill('bu');await aligned();
  for(const mode of ['key','pointer']){
   const from=(await row.boundingBox()).y;
   if(mode==='key')await q.press('ArrowDown');else await p.locator('#result-button').hover();

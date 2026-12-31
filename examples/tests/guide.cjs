@@ -5,7 +5,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
  const p=await b.newPage({viewport:{width:1280,height:844},hasTouch:true}),errors=[];
  p.on('pageerror',e=>{console.log(e.message);errors.push(e.message)});p.setDefaultTimeout(3800)
  await p.addInitScript(()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:async t=>{if(window.deny)throw Error('denied');window.copied=t}}}))
- const url='http://127.0.0.1:4197/guide/?v=lab#button',loc=s=>p.locator(s),wait=ms=>p.waitForTimeout(ms)
+ const url='http://127.0.0.1:4197/guide.html?v=lab#button',loc=s=>p.locator(s),wait=ms=>p.waitForTimeout(ms)
  await p.goto(url);await p.evaluate(()=>document.fonts.ready)
  console.log('missing',await p.evaluate(()=>[...document.querySelectorAll('.example:not(:has([data-view=play]))')].map(el=>el.id)))
  const ex=loc('#button-example'),view=name=>ex.locator('[data-view='+name+']').click(),source=ex.locator('.source'),code=()=>source.textContent(),initial=await code()

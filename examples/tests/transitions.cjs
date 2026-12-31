@@ -5,7 +5,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
  const p=await b.newPage({viewport:{width:1280,height:840},hasTouch:true}),clock=p.clock,errors=[];
  p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(5000);
  await clock.install({time:new Date('2026-01-01T00:00:00Z')});await clock.pauseAt(new Date('2026-01-01T00:00:01Z'));
- const url='http://127.0.0.1:4197/guide/?v=morph#button';
+ const url='http://127.0.0.1:4197/guide.html?v=morph#button';
  const link=id=>p.locator('#index a[href="#'+id+'"]'),layers=p.locator('.example-body > [inert][aria-hidden] canvas');
  const move=async(id,key=false)=>{
   if(key)await link(id).press('Enter');else await link(id).click();

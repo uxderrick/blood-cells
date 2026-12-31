@@ -17,18 +17,22 @@ blood build cell_css.components.main -o "$bin/components_css"
 "$bin/components_css" > build/blood-cell-components.css
 blood build specimen.main -o "$bin/specimen"
 cat examples/*.blood | "$bin/specimen" > "$bin/index.html"
-sed '/<!-- cell-mark -->/ {
+render_page() {
+    sed '/<!-- cell-mark -->/ {
 r examples/mark.svg
 d
-}' "$bin/index.html" > build/index.html
-grep -q 'class="cell-mark"' build/index.html
+}' "$1" > "$2"
+    grep -q 'class="cell-mark"' "$2"
+}
+render_page "$bin/index.html" build/guide.html
+render_page examples/index.html build/index.html
 cp src/entries/calendar.js src/choices/choices.js src/pickers/pickers.js src/tabs/tabs.js src/modal/modal.js build/
 cat build/pickers.js build/tabs.js build/modal.js build/choices.js build/calendar.js > build/blood-cell.js
 mkdir -p build/fonts build/art
 cp examples/art/*.svg build/art/
 cp examples/fonts/*.woff2 examples/fonts/OFL.txt build/fonts/
-cp examples/fonts.css examples/guide.css examples/guide.js examples/highlight.css examples/highlight.js examples/mark.svg build/
-for asset in build/blood-cell-components.css build/blood-cell.js build/index.html; do
+cp examples/fonts.css examples/guide.css examples/guide.js examples/guide-extra.css examples/preview.js examples/play.js examples/highlight.css examples/highlight.js examples/mark.svg build/
+for asset in build/blood-cell-components.css build/blood-cell.js build/guide.html build/index.html; do
     test -s "$asset"
     printf 'Wrote %s (%s bytes)\n' "$asset" "$(wc -c < "$asset" | tr -d ' ')"
 done

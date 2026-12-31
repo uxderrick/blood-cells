@@ -37,9 +37,33 @@ const mac = /Mac|iPhone|iPad/.test(navigator.platform)
 document.querySelector(".find kbd").classList.toggle("mac", mac)
 find.setAttribute("aria-keyshortcuts", mac ? "Meta+k" : "Control+k")
 const normalise = text => text.toLowerCase().replace(/[\s_-]+/g, "")
-const entries = links.map(link => ({link, key: normalise(link.textContent)}))
+const aliases = {
+  button: "action cta", switch: "setting onoff", dialog: "modal popup",
+  checkbox: "check", input: "textfield textentry", textarea: "multiline",
+  "date-picker": "calendar", "combo-box": "autocomplete", select: "dropdown optionpicker",
+  "searchable-select": "searchpicker", kbd: "keyboard shortcut", colour: "color palette",
+  start: "install setup", menu: "commands", disclosure: "expand collapse", progress: "loading"
+}
+const entries = links.map(link => {
+  const id = link.hash.slice(1)
+  const source = byId(id)?.querySelector(".source")?.textContent || ""
+  const api = source.match(/blood_cell\.([a-z_]+)/)?.[1]
+  const names = (aliases[id] || "").split(" ").filter(Boolean)
+  if (api) names.push(normalise(api))
+  return {link, key:normalise(link.textContent), names, group:link.parentElement.querySelector("p").textContent}
+})
+const highlightRow = document.createElement("span")
+highlightRow.className = "result-highlight"
+highlightRow.setAttribute("aria-hidden","true")
+const quietSearch = matchMedia("(prefers-reduced-motion: reduce), (forced-colors: active)")
+let glide
+quietSearch.addEventListener("change", () => glide?.cancel())
 let selected
+let pointerPosition
+results.addEventListener("pointerleave",()=>{pointerPosition=null})
 function clearResults() {
+  glide?.cancel()
+  highlightRow.remove()
   popup.hidden = true
   find.setAttribute("aria-expanded", "false")
   find.removeAttribute("aria-activedescendant")
@@ -66,23 +90,53 @@ searchButton.onclick = () => {
 }
 function selectResult(option) {
   if (!option || selected === option) return
+  // Measure the moving highlight before scrolling or redirecting a rapid selection.
+  const from = selected && highlightRow.getBoundingClientRect().top
+  glide?.cancel()
   selected?.setAttribute("aria-selected", "false")
   selected = option
   option.setAttribute("aria-selected", "true")
   find.setAttribute("aria-activedescendant", option.id)
-  option.scrollIntoView({block:"nearest"})
+  const top = option.getBoundingClientRect().top - popup.getBoundingClientRect().top
+  if (top < 0) popup.scrollTop += top - 4
+  else if (top + option.offsetHeight > popup.clientHeight) popup.scrollTop += top + option.offsetHeight - popup.clientHeight + 4
+  option.prepend(highlightRow)
+  if (from == null || quietSearch.matches) return
+  const delta = from - highlightRow.getBoundingClientRect().top
+  if (Math.abs(delta) < 1) return
+  const limit = option.offsetHeight * 3
+  const offset = Math.max(-limit, Math.min(limit, delta))
+  glide = highlightRow.animate([
+    {transform: "translateY(" + offset + "px)"},
+    {transform: "translateY(0)"}
+  ], {duration: 165, easing:"cubic-bezier(.22,.72,.22,1)"})
 }
 function search() {
   const term = normalise(find.value)
-  const matches = entries.filter(entry => entry.key.includes(term))
-  matches.sort((a,b) => a.key.indexOf(term) - b.key.indexOf(term))
+  function rank({key,names}) {
+    if (!term || key === term) return 0
+    if (key.startsWith(term)) return 1
+    if (names.includes(term)) return 2
+    if (key.includes(term)) return 3
+    return names.some(name => name.startsWith(term)) ? 4 : 5
+  }
+  const matches = entries.filter(entry => rank(entry)<5).sort((a,b)=>rank(a)-rank(b))
   clearResults()
-  results.replaceChildren(...matches.map(({link}) => {
+  results.replaceChildren(...matches.map(({link,group}) => {
     const option = document.createElement("div")
     option.id = "result-" + link.hash.slice(1)
     option.setAttribute("role", "option")
-    option.textContent = link.textContent
-    option.onpointermove = () => selectResult(option)
+    const title = document.createElement("span")
+    title.textContent = link.textContent
+    const category = document.createElement("small")
+    category.textContent = group
+    option.append(title,category)
+    option.onpointermove = event => {
+      if (event.pointerType === "touch") return
+      if (pointerPosition?.x === event.clientX && pointerPosition.y === event.clientY) return
+      pointerPosition = {x:event.clientX,y:event.clientY}
+      selectResult(option)
+    }
     option.onclick = () => {
       find.value = ""
       closeSearch()
@@ -111,11 +165,20 @@ find.onblur = event => {
 results.onmousedown = event => event.preventDefault()
 find.onkeydown = event => {
   if (event.isComposing) return
-  if (event.key === "Escape") {
+  if (["PageUp","PageDown"].includes(event.key) && !popup.hidden) {
+    event.preventDefault()
+    const options = [...results.children]
+    const step = Math.max(1,Math.floor(popup.clientHeight/(options[0]?.offsetHeight || 1))-1)
+    const next = options.indexOf(selected) + (event.key==="PageDown" ? step : -step)
+    selectResult(options[Math.max(0,Math.min(next,options.length-1))])
+  } else if (event.key === "Escape") {
     event.preventDefault()
     find.value = ""
     closeSearch()
     if (searchButton.offsetWidth) searchButton.focus()
+    else if (searchOrigin?.isConnected && searchOrigin!==document.body) searchOrigin.focus({preventScroll:true})
+    else find.blur()
+    searchOrigin=null
   } else if (event.key === "Enter" && selected) {
     event.preventDefault()
     selected.click()
@@ -126,8 +189,13 @@ find.onkeydown = event => {
       : selected?.previousElementSibling || results.lastElementChild)
   }
 }
+let searchOrigin
 document.addEventListener("keydown", event => {
-  if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k" && !document.querySelector(":modal")) {
+  if (event.isComposing || document.querySelector(":modal")) return
+  const slash = event.key === "/" && !event.altKey && !event.ctrlKey && !event.metaKey &&
+    !event.target.closest("input,textarea,select,[contenteditable]")
+  if (slash || ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k")) {
+    if (document.activeElement !== find) searchOrigin = document.activeElement
     event.preventDefault()
     openSearch()
   }
@@ -230,7 +298,8 @@ function setMethod(method) {
 }
 
 let notice
-async function copy(text) {
+const confirmations = new WeakMap()
+async function copy(text,control) {
   const status = byId("feedback")
   try {
     await navigator.clipboard.writeText(text)
@@ -250,6 +319,20 @@ async function copy(text) {
     field.select()
     return
   }
+  const icon = control?.querySelector("use")
+  if (icon) {
+    const previous = confirmations.get(control)
+    clearTimeout(previous?.timer)
+    const href = previous?.href || icon.getAttribute("href")
+    icon.setAttribute("href","#i-check")
+    control.classList.add("confirmed")
+    const timer = setTimeout(()=>{
+      control.classList.remove("confirmed")
+      icon.setAttribute("href",href)
+      confirmations.delete(control)
+    },1450)
+    confirmations.set(control,{href,timer})
+  }
   clearTimeout(notice)
   notice = setTimeout(() => { status.textContent = "" }, 1600)
 }
@@ -261,7 +344,7 @@ const testText = byId("try-type")
 for (const item of specimens) {
   const sample = item.querySelector("[data-cell-type]")
   const initial = sample.textContent
-  item.querySelector(".tool").onclick = () => copy('data-cell-type="' + sample.dataset.cellType + '"')
+  item.querySelector(".tool").onclick = event => copy('data-cell-type="' + sample.dataset.cellType + '"',event.currentTarget)
   testText.addEventListener("input", () => { sample.textContent = testText.value.trim() ? testText.value : initial })
 }
 function showScale(layout) {
@@ -292,10 +375,15 @@ for (const example of document.querySelectorAll(".example")) {
     stage.dataset.cell = toggle.querySelector("use").getAttribute("href").slice(3)
     setIcon(example)
   }
-  example.querySelector(".copy").onclick = () => copy(code.textContent)
+  example.querySelector(".copy").onclick = event => copy(code.textContent,event.currentTarget)
   const buttons = example.querySelectorAll("[data-view]")
   for (const button of buttons) button.onclick = () => {
     const reading = button.dataset.view === "code"
+    if (example.classList.contains("playing")) {
+      stage.after(code)
+      example.classList.remove("playing")
+      example.querySelector(".adjustments").hidden = true
+    }
     stage.inert = reading
     code.hidden = !reading
     toggle.disabled = reading
@@ -306,14 +394,14 @@ for (const example of document.querySelectorAll(".example")) {
 }
 for (const option of setup.querySelectorAll("[data-method]")) option.onclick = () => setMethod(option.dataset.method)
 const setupCode = () => setup.querySelector("[data-step]:not([hidden]) code").textContent
-setup.querySelector(".copy").onclick = () => copy(setupCode())
-setup.querySelector(".prompt").onclick = () => {
+setup.querySelector(".copy").onclick = event => copy(setupCode(),event.currentTarget)
+setup.querySelector(".prompt").onclick = event => {
   const label = current.querySelector("h1").textContent
   const sample = current.querySelector(".source")?.textContent || byId("overview").querySelector(".source").textContent
   const tip = current.querySelector("[data-jump=Usage] p")?.textContent || ""
   copy("Build the " + label + " example in Blood Cell. Check the installed API and reuse the page theme. " +
     "If needed, add the library from the sibling workspace folder.\n\n" + setupCode() + "\n\n" +
-    sample + "\n\n" + tip + " Check keyboard use and the result in both themes.")
+    sample + "\n\n" + tip + " Check keyboard use and the result in both themes.",event.currentTarget)
 }
 
 function report(source, message) {

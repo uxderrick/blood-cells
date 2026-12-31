@@ -2,9 +2,11 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Blood Cell — Living Interface</title>
+<title>Blood Cell</title>
+<link rel="icon" href="mark.svg">
+<link rel="license" href="LICENSE">
 <style>
-@font-face{font-family:Geist;src:url(data:font/woff2;base64,FONTDATA);font-weight:100 900}
+@font-face{font-family:Geist;src:url(fonts/Geist-Variable.woff2);font-weight:100 900}
 *{box-sizing:border-box}
 :root{color-scheme:dark;--ink:#f5f2ea;--red:#ff6538}
 body{margin:0;background:#0b0b0b;color:var(--ink);font:400 15px Geist,Arial,sans-serif}
@@ -52,19 +54,21 @@ button{background:none;border:none;padding:0;color:inherit;font:14px Geist;min-w
 <script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.currentScript.parentElement.classList.add('opening')</script>
 <canvas aria-hidden="true"></canvas>
 <header>
-<div class="brand">MARKDATA<span>Blood Cell</span></div>
-<nav><a href="guide/" target="_blank" rel="noopener">Guide</a>
-<a href="https://github.com/uxderrick/blood-cells" target="_blank" rel="noopener">GitHub ARROW</a></nav>
+<div class="brand">
+<!-- cell-mark -->
+<span>Blood Cell</span></div>
+<nav><a class="guide-link" href="guide.html#button">Guide</a>
+<a href="https://github.com/uxderrick/blood-cells" target="_blank" rel="noopener">GitHub <svg class="arrow" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M1 11L11 1M2 1H11V10"/></svg></a></nav>
 </header>
 <section><h1>Interfaces, down to the cell.</h1><p>Web components for Blood.</p>
-<a class="visit" href="guide/#button">Explore components ARROW</a></section>
+<a class="visit" href="guide.html#button">Explore components <svg class="arrow" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M1 11L11 1M2 1H11V10"/></svg></a></section>
 <div class="cell" id="check"><button role="checkbox" aria-checked="true" aria-label="Checkbox"></button><small>checkbox</small></div>
 <div class="cell" id="choice"><button aria-pressed="true" aria-label="List view"></button><button aria-pressed="false" aria-label="Grid view"></button><small>toggle group</small></div>
 <div class="cell" id="switch"><button id="power" role="switch" aria-checked="true" aria-label="Switch"></button><small>switch</small></div>
 <div class="cell" id="heart"><button aria-pressed="false" aria-label="Favourite"></button><small>toggle</small></div>
 <div class="cell" id="count"><button aria-label="Decrease"></button><output>3</output><button aria-label="Increase"></button><small>stepper</small></div>
 </main>
-<iframe id="guide" title="Blood Cell component guide" src="guide/#button" inert></iframe>
+<iframe id="guide" title="Blood Cell component guide" inert></iframe>
 <script>
 const main=document.querySelector('main'), canvas=document.querySelector('canvas'), ctx=canvas.getContext('2d');
 const reduced=matchMedia('(prefers-reduced-motion:reduce)');
@@ -724,9 +728,12 @@ function showGuide(){
  guide.focus()
 }
 guide.addEventListener('load',()=>{
- const home=guide.contentDocument.querySelector('.brand');
+ const home=guide.contentDocument?.querySelector('.brand');
  if(!home)return;
- if(location.hash==='#guide'&&!main.inert){
+ guide.contentWindow.addEventListener('hashchange',()=>{
+  if(main.inert)history.replaceState(null,'',guide.contentWindow.location.hash || '#guide')
+ });
+ if(location.hash&&!main.inert){
   if(opening)finishOpening();
   main.inert=true;showGuide()
  }
@@ -737,12 +744,22 @@ guide.addEventListener('load',()=>{
   beginReturn(home)
  })
 });
+const guideHash=()=>location.hash && location.hash!=='#guide' ? location.hash : '#button';
+// Browsers isolate local files. Keep normal links usable when opening index.html directly.
+if(location.protocol==='file:'){
+ if(location.hash)location.replace('guide.html'+guideHash())
+}else{
+ guide.src='guide.html'+guideHash()
+}
 window.addEventListener('popstate',()=>{
- if(location.hash==='#guide'){
+ if(location.hash){
+  if(guide.contentDocument && guide.contentWindow.location.hash!==guideHash())
+   guide.contentWindow.location.replace('guide.html'+guideHash());
+  if(opening)finishOpening();
   main.inert=true;showGuide()
  }else if(main.inert)returnHome()
 });
-visit.addEventListener('click',event=>{
+for(const link of [visit,main.querySelector('.guide-link')])link.addEventListener('click',event=>{
  if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||event.button!==0)return;
  const target=guide.contentDocument?.querySelector('.brand .cell-mark');
  if(!target)return;
@@ -908,5 +925,4 @@ setInterval(()=>{if(!main.inert&&!reduced.matches&&!document.hidden)wake()},65);
 if(!opening)finishOpening();
 window.addEventListener('resize',resize);reduced.addEventListener('change',wake);resize();document.fonts.ready.then(resize)
 </script>
-<!-- LICENSEDATA -->
 </html>

@@ -54,7 +54,7 @@ priv fn guide(source: str) -> str {
     chapter(mut nav, mut pages, parts, "Content", [feedback_pages(), avatar_pages(), block_pages(), basic_pages()])
     let html = """
     <!doctype html>
-    <html lang="en" data-cell="auto">
+    <html lang="en" data-cell="dark">
     <head>
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -71,7 +71,10 @@ priv fn guide(source: str) -> str {
       </script>
       <script defer src="blood-cell.js"></script>
       <script defer src="highlight.js"></script>
+      <link rel="stylesheet" href="guide-extra.css">
       <script defer src="guide.js"></script>
+      <script defer src="preview.js"></script>
+      <script defer src="play.js"></script>
     </head>
     <body>
     """
@@ -81,7 +84,7 @@ priv fn guide(source: str) -> str {
       <header class="topbar"><div class="mast frame">
         <div class="identity">
           <button id="browse" class="tool" aria-label="Browse pages" aria-controls="index" aria-expanded="false"><svg aria-hidden="true"><use href="#i-menu"/></svg></button>
-          <a class="brand" aria-label="Blood Cell" href="#overview">
+          <a class="brand" aria-label="Back to Blood Cell" href="index.html">
             <!-- cell-mark -->
             <span>Blood Cell</span>
           </a>
@@ -101,9 +104,9 @@ priv fn guide(source: str) -> str {
         </div>
         <fieldset id="theme" class="segment">
           <legend class="sr">Appearance</legend>
-          <label title="Use device appearance"><input type="radio" name="theme" aria-label="System" value="auto" checked><svg aria-hidden="true"><use href="#i-system"/></svg></label>
+          <label title="Use device appearance"><input type="radio" name="theme" aria-label="System" value="auto"><svg aria-hidden="true"><use href="#i-system"/></svg></label>
           <label title="Light"><input type="radio" name="theme" aria-label="Light" value="light"><svg aria-hidden="true"><use href="#i-light"/></svg></label>
-          <label title="Dark"><input type="radio" name="theme" aria-label="Dark" value="dark"><svg aria-hidden="true"><use href="#i-dark"/></svg></label>
+          <label title="Dark"><input type="radio" name="theme" aria-label="Dark" value="dark" checked><svg aria-hidden="true"><use href="#i-dark"/></svg></label>
         </fieldset>
       </div></header>
       <div class="frame layout">

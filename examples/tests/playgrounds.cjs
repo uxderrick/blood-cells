@@ -3,7 +3,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
  const b=await chromium.launch({channel:'chrome',headless:true});
  try{
  const p=await b.newPage({viewport:{width:1280,height:850}}),errors=[];p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(4500)
- await p.goto('http://127.0.0.1:4197/guide/#overview');await p.evaluate(()=>document.fonts.ready)
+ await p.goto('http://127.0.0.1:4197/guide.html#overview');await p.evaluate(()=>document.fonts.ready)
  for(const width of [1280,390,320]){
   await p.setViewportSize({width,height:844})
   const res=await p.evaluate(async()=>{
