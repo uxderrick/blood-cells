@@ -271,24 +271,70 @@ window.addEventListener("hashchange", () => navigate(true))
 window.addEventListener("scroll", highlight, {passive: true})
 window.addEventListener("resize", highlight)
 const dark = matchMedia("(prefers-color-scheme: dark)")
+function selectedTheme() {
+  const mode = byId("theme").querySelector(":checked").value
+  // Resolve System here so device changes use the same transition as clicks.
+  const device = dark.matches ? "dark" : "light"
+  return mode === "auto" ? device : mode
+}
 function setMode() {
-  root.dataset.cell = byId("theme").querySelector(":checked").value
+  root.dataset.cell = selectedTheme()
   for (const example of document.querySelectorAll(".example")) setIcon(example)
 }
 function previewTheme(example) {
   const theme = example.querySelector(".stage").dataset.cell
-  const mode = theme === "inherit" ? root.dataset.cell : theme
-  return mode === "dark" || (mode === "auto" && dark.matches) ? "dark" : "light"
+  return theme === "inherit" ? root.dataset.cell : theme
 }
 function setIcon(example) {
   const isDark = previewTheme(example) === "dark"
-  example.querySelector(".invert use").setAttribute("href", isDark ? "#i-light" : "#i-dark")
+  example.querySelector(".invert").dataset.nextTheme = isDark ? "light" : "dark"
 }
-byId("theme").onchange = () => {
-  for (const stage of document.querySelectorAll(".stage")) stage.dataset.cell = "inherit"
-  setMode()
+let themeTimer, themeWave
+const instantTheme = matchMedia("(prefers-reduced-motion: reduce), (forced-colors: active)")
+function changeTheme(reset = false) {
+  function apply() {
+    if (reset) for (const stage of document.querySelectorAll(".stage")) stage.dataset.cell = "inherit"
+    root.classList.add("changing-theme")
+    clearTimeout(themeTimer)
+    themeTimer = setTimeout(() => root.classList.remove("changing-theme"), 380)
+    setMode()
+  }
+  const interrupted = !!themeWave
+  themeWave?.skipTransition()
+  if (interrupted || instantTheme.matches || document.hidden || !document.startViewTransition ||
+      !CSS.registerProperty || selectedTheme() === root.dataset.cell) {
+    apply()
+    return
+  }
+  const icon = byId("theme").querySelector(":checked").getBoundingClientRect()
+  const x = icon.left + icon.width / 2, y = icon.top + icon.height / 2
+  const reach = Math.hypot(Math.max(x, innerWidth-x), innerHeight-y)
+  root.style.setProperty("--pulse-origin", x+"px "+y+"px")
+  root.style.setProperty("--pulse-end", reach+"px")
+  const veins = document.createElement("div")
+  veins.className = "theme-veins"
+  veins.setAttribute("aria-hidden","true")
+  veins.append(byId("theme-branches").content.cloneNode(true))
+  const branches = veins.firstElementChild
+  branches.style.width = x+"px"
+  branches.style.height = innerHeight-y+"px"
+  const wave = document.startViewTransition(() => {
+    apply()
+    document.body.append(veins)
+  })
+  themeWave = wave
+  wave.finished.finally(() => {
+    veins.remove()
+    themeWave = null
+    root.style.removeProperty("--pulse-origin")
+    root.style.removeProperty("--pulse-end")
+  })
 }
-dark.addEventListener("change", setMode)
+instantTheme.addEventListener("change", () => themeWave?.skipTransition())
+byId("theme").onchange = () => changeTheme(true)
+dark.addEventListener("change", () => {
+  if (byId("theme").querySelector("[value=auto]").checked) changeTheme()
+})
 
 function setMethod(method) {
   for (const button of setup.querySelectorAll("[data-method]")) {
@@ -308,6 +354,7 @@ async function copy(text,control,message = "Copied") {
     await navigator.clipboard.writeText(text)
     status.textContent = message
   } catch {
+    control?.classList.remove("confirmed")
     // A local file may not have clipboard permission.
     const dialog = document.createElement("dialog")
     dialog.className = "fallback"
@@ -324,17 +371,19 @@ async function copy(text,control,message = "Copied") {
   }
   const icon = control?.querySelector("use")
   if (icon) {
-    const previous = confirmations.get(control)
-    clearTimeout(previous?.timer)
-    const href = previous?.href || icon.getAttribute("href")
-    icon.setAttribute("href","#i-check")
+    if (!icon.nextElementSibling) {
+      const check = icon.cloneNode(false)
+      check.setAttribute("href","#i-check")
+      icon.after(check)
+      icon.parentElement.classList.add("copy-feedback")
+    }
+    clearTimeout(confirmations.get(control))
     control.classList.add("confirmed")
     const timer = setTimeout(()=>{
       control.classList.remove("confirmed")
-      icon.setAttribute("href",href)
       confirmations.delete(control)
     },1450)
-    confirmations.set(control,{href,timer})
+    confirmations.set(control,timer)
   }
   clearTimeout(notice)
   notice = setTimeout(() => { status.textContent = "" }, 1600)
@@ -375,11 +424,12 @@ for (const example of document.querySelectorAll(".example")) {
   const toggle = example.querySelector(".invert")
   code.hidden = true
   toggle.onclick = () => {
-    stage.dataset.cell = toggle.querySelector("use").getAttribute("href").slice(3)
+    stage.dataset.cell = toggle.dataset.nextTheme
     setIcon(example)
   }
   example.querySelector(".copy").onclick = event => copy(code.textContent,event.currentTarget)
-  const buttons = example.querySelectorAll("[data-view]")
+  // Play is appended after the guide initializes. Keep the view list live.
+  const buttons = example.querySelector(".segment").children
   for (const button of buttons) button.onclick = () => {
     const reading = button.dataset.view === "code"
     if (example.classList.contains("playing")) {

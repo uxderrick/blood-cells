@@ -41,7 +41,15 @@ a:not(.sample *) { color: inherit; text-decoration: none }
 #theme { grid-column: 3 }
 .brand { gap: .4rem; font-size: 1.0625rem; line-height: 1; font-weight: 500; letter-spacing: -.022em }
 .brand .cell-mark { width: 1.375rem; height: 1.5rem }
-#theme { margin-inline-start: auto; border: 0; min-inline-size: 0; border-radius: 2rem }
+#theme { position: relative; margin-inline-start: auto; border: 0; min-inline-size: 0; border-radius: 2rem }
+#theme::before {
+  content: ""; position: absolute; pointer-events: none;
+  inset: .15rem auto .15rem .15rem; width: calc((100% - .3rem) / 3);
+  border-radius: inherit; background: var(--cell-active-segment); box-shadow: var(--cell-shadow-edge)
+}
+#theme:has([value=light]:checked)::before { transform: translateX(100%) }
+#theme:has([value=dark]:checked)::before { transform: translateX(200%) }
+#theme label:has(:checked) { color: var(--cell-text) }
 #theme label { display: grid; place-items: center; position: relative; border-radius: 2rem; width: 2rem; height: 1.75rem }
 #theme input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer }
 #theme label:has(:focus-visible) { outline: var(--cell-outline); outline-offset: 1px }
@@ -133,16 +141,19 @@ section > p > a { color: var(--cell-link); text-decoration: underline; text-unde
 .toolbar, .setup-bar { justify-content: space-between; gap: .375rem .625rem; flex-wrap: wrap }
 .toolbar { padding-block: .375rem; padding-inline: .875rem .4375rem; min-height: 2.75rem }
 .toolbar :is(h2,h3) { font-size: .875rem; font-weight: 500 }
-.tools { gap: .25rem; margin-inline-start: auto }
+.tools { --tool-gap: .25rem; gap: var(--tool-gap); margin-inline-start: auto }
 .segment { background: var(--cell-field); border-radius: .625rem; padding: .15rem; color: var(--cell-supporting-text) }
 .segment button, .prompt { font-size: .8125rem; font-weight: 500; line-height: 1.25; padding: .3rem .55rem; min-height: 1.625rem; border-radius: .5rem }
-.segment [aria-pressed=true], #theme label:has(:checked) {
+.segment:has(.view-highlight) { isolation: isolate }
+.segment [data-view]:has(.view-highlight) { position: relative; background: none; box-shadow: none }
+.view-highlight { position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit }
+.view-highlight, .segment [aria-pressed=true] {
   background: var(--cell-active-segment); color: var(--cell-text); box-shadow: var(--cell-shadow-edge)
 }
 .tool { justify-content: center; width: 2rem; height: 2rem; border-radius: .5rem; color: var(--cell-supporting-text) }
 .invert + .copy { position: relative; margin-inline-start: .25rem }
 .invert + .copy::before { content: ""; position: absolute; inset-inline-start: -.25rem; height: .875rem; border-inline-start: 1px solid color-mix(in oklab, currentColor 25%, transparent) }
-.stage, .source, .setup-line, #workspace pre {
+.stage, .source, .play-exit-code, .setup-line, #workspace pre {
   border-radius: .8rem; border: 1px solid var(--cell-divider); background: var(--cell-card);
   box-shadow: 0 1px 2px light-dark(rgb(0 0 0 / 4%), transparent)
 }
@@ -234,7 +245,7 @@ dl > div { display: grid; grid-template-columns: minmax(6.5rem,25%) 1fr; gap: 1r
   :is(#overview,#card) [data-cell-card] { padding: var(--cell-pad-card) }
   .toolbar :is(h2,h3) { font-size: .8125rem }
   .toolbar { padding-inline-start: .625rem }
-  .tools { gap: .15rem }
+  .tools { --tool-gap: .15rem }
   .setup-bar h2 { font-size: 1.3125rem }
   #sizes .sample > div { grid-template-columns: repeat(2, minmax(0,1fr)) }
 }

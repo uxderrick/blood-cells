@@ -9,13 +9,118 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
  await p.goto(url);await p.evaluate(()=>document.fonts.ready)
  console.log('missing',await p.evaluate(()=>[...document.querySelectorAll('.example:not(:has([data-view=play]))')].map(el=>el.id)))
  const ex=loc('#button-example'),view=name=>ex.locator('[data-view='+name+']').click(),source=ex.locator('.source'),code=()=>source.textContent(),initial=await code()
- for(const mode of ['code','preview']){
-  await view(mode);await wait(285);
+ const appearance=()=>p.evaluate(()=>{
+  const theme=document.querySelector('#theme')
+  const marker=getComputedStyle(theme,'::before')
+  const colors=['html','.topbar','#button-example','#button-example .stage'].map(s=>getComputedStyle(document.querySelector(s)).backgroundColor)
+  return {x:new DOMMatrix(marker.transform).m41,colors}
+ })
+ await p.emulateMedia({colorScheme:'light'})
+ for(const mode of ['light','auto','dark']){
+  const before=await appearance()
+  await loc('#theme input[value='+mode+']').press('Space')
+  await wait(130)
+  const mid=await appearance()
+  const wave=loc('.theme-veins')
+  if(mode==='light'){
+   assert.equal(await wave.count(),1)
+   assert.equal(await wave.evaluate(el=>getComputedStyle(el).pointerEvents),'none')
+   assert(await wave.evaluate(el=>el.getAnimations().length>0))
+   assert(await loc('#theme input[value=dark]').evaluate(el=>{
+    const r=el.getBoundingClientRect()
+    return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===el
+   }),'the outgoing snapshot must allow another tap')
+  }
+  await wait(320)
+  const after=await appearance()
+  assert(mid.x>Math.min(before.x,after.x)&&mid.x<Math.max(before.x,after.x),'theme highlight should slide')
+  await wave.waitFor({state:'detached'})
+  if(mode==='auto'){
+   await p.emulateMedia({colorScheme:'dark'})
+   await wait(130)
+   const deviceMid=await appearance()
+   await wait(320)
+   const deviceEnd=await appearance()
+   assert.notEqual(deviceMid.colors[0],after.colors[0])
+   assert.notEqual(deviceMid.colors[0],deviceEnd.colors[0])
+   assert.equal(deviceEnd.x,after.x)
+   await wave.waitFor({state:'detached'})
+   assert.equal(await loc('html').getAttribute('data-cell'),'dark')
+  }
+  if(mode==='light')mid.colors.forEach((color,i)=>{
+   assert.notEqual(color,before.colors[i])
+   assert.notEqual(color,after.colors[i])
+  })
+ }
+ const themeToggle=ex.locator('.invert')
+ const themeFrame=()=>ex.evaluate(el=>({
+  background:getComputedStyle(el.querySelector('.stage')).backgroundColor,
+  icons:[...el.querySelectorAll('.invert use')].map(icon=>Number(getComputedStyle(icon).opacity)),
+  page:document.documentElement.dataset.cell
+ }))
+ const initialTheme=await themeFrame()
+ for(const target of ['light','dark']){
+  const before=await themeFrame()
+  await themeToggle.press('Enter');await wait(100)
+  const mid=await themeFrame()
+  await wait(300)
+  const after=await themeFrame()
+  assert.equal(await ex.locator('.stage').getAttribute('data-cell'),target)
+  assert.equal(after.page,initialTheme.page)
+  assert.notEqual(before.background,after.background)
+  assert(![before.background,after.background].includes(mid.background),'preview background should interpolate')
+  assert.equal(mid.icons.length,2)
+  assert(mid.icons.every(opacity=>opacity>0&&opacity<1))
+  assert.deepEqual(after.icons,target==='light'?[1,0]:[0,1])
+ }
+ // Cover every directed pair, including the two views that share the stage.
+ for(const mode of ['code','preview','play','code','play','preview']){
+  const height=()=>ex.evaluate(el=>el.getBoundingClientRect().height)
+  const before=await height(),leavingPlay=await ex.locator('.adjustments').isVisible()
+  const left=el=>el.getBoundingClientRect().left-el.closest('.segment').getBoundingClientRect().left
+  const selected=ex.locator('[data-view][aria-pressed=true]')
+  const tabLeft=()=>ex.locator('.segment').evaluate(el=>el.getBoundingClientRect().left)
+  const share=ex.locator('.share'),beforeTabs=await tabLeft()
+  const start=await selected.evaluate(left)
+  await view(mode);await wait(140)
+  const duringTabs=await tabLeft()
+  if(mode==='play'||leavingPlay){
+   const opacity=await share.evaluate(el=>Number(getComputedStyle(el).opacity))
+   assert(opacity>0&&opacity<1,'Share should fade while tabs move')
+  }
+  const marker=ex.locator('.view-highlight')
+  assert.equal(await marker.count(),1)
+  const x=await marker.evaluate(left),end=await selected.evaluate(left)
+  assert(x>Math.min(start,end)&&x<Math.max(start,end),'highlight should travel between tabs')
+  await wait(145);
+  const midway=await height()
   const layer=ex.locator('.example-body > [inert][aria-hidden] canvas')
-  assert.equal(await layer.count(),1)
+  assert.equal(await ex.locator('[data-view][aria-pressed=true]').getAttribute('data-view'),mode)
+  assert.equal(await layer.count(),1,mode)
   assert(await layer.evaluate(el=>el.getContext('2d').getImageData(0,0,el.width,el.height).data.some(v=>v>20)))
+  assert.equal(await source.count(),1)
+  assert.equal(await ex.locator('.stage').evaluate(el=>el.inert),mode==='code')
+  if(leavingPlay){
+   const fading=ex.locator('.adjustments[inert],.play-exit-code[inert]')
+   assert.equal(await fading.count(),2)
+   assert(await fading.evaluateAll(els=>els.every(el=>{
+    const opacity=Number(getComputedStyle(el).opacity)
+    return el.offsetHeight>0&&opacity>0&&opacity<1
+   })))
+  }else assert.equal(await ex.locator('.adjustments').isVisible(),mode==='play')
   await ex.screenshot({path:'transition-'+mode+'.png'})
-  await wait(510);assert.equal(await layer.count(),0);assert.equal(await source.isVisible(),mode==='code')
+  await wait(510);assert.equal(await layer.count(),0);assert.equal(await source.isVisible(),mode!=='preview')
+  assert.equal(await ex.locator('.play-exit-code,.adjustments[inert]').count(),0)
+  assert.equal(await ex.locator('.adjustments').isVisible(),mode==='play')
+  assert.equal(await marker.count(),0)
+  const afterTabs=await tabLeft()
+  assert.equal(await share.isVisible(),mode==='play')
+  if(mode==='play')assert(beforeTabs>duringTabs&&duringTabs>afterTabs)
+  if(leavingPlay)assert(beforeTabs<duringTabs&&duringTabs<afterTabs)
+  const after=await height()
+  if(mode==='play')assert(before<midway&&midway<after,'Play should expand smoothly')
+  if(leavingPlay)assert(before>midway&&midway>after,'Play should collapse smoothly')
+  assert(await ex.locator('.sample,.adjustments,.source').evaluateAll(els=>els.every(el=>!el.style.opacity)))
  }
  await view('play');const form=ex.locator('.adjustments')
  assert(await source.isVisible()&&await ex.locator('.stage').isVisible())
@@ -44,7 +149,24 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
  assert.deepEqual(await edit.allTextContents(),['.Large'])
  assert((await code()).includes('label: "Add track", glyph: .Plus, look: .Secondary, size: .Large'))
  assert.equal(await ex.locator('[data-cell-action]').first().textContent(),'Add track')
- await ex.locator('.copy').click();await wait(100);assert.equal(await p.evaluate(()=>window.copied),await code());assert.equal(await ex.locator('.copy use').getAttribute('href'),'#i-check')
+ for(const [name,original] of [['copy','#i-copy'],['share','#i-link']]){
+  const button=ex.locator('.'+name)
+  const icons=()=>button.locator('use').evaluateAll(els=>els.map(el=>[el.getAttribute('href'),Number(getComputedStyle(el).opacity)]))
+  await button.click();await wait(100)
+  if(name==='copy')assert.equal(await p.evaluate(()=>window.copied),await code())
+  else assert.match(await p.evaluate(()=>window.copied),/play=/)
+  const entering=await icons()
+  assert.deepEqual(entering.map(([href])=>href),[original,'#i-check'])
+  assert(entering.every(([,opacity])=>opacity>0&&opacity<1))
+  await wait(210)
+  assert.deepEqual(await icons(),[[original,0],['#i-check',1]])
+  await button.press('Enter')
+  await p.waitForFunction(el=>!el.classList.contains('confirmed'),await button.elementHandle())
+  await wait(100)
+  assert((await icons()).every(([,opacity])=>opacity>0&&opacity<1))
+  await wait(210)
+  assert.deepEqual(await icons(),[[original,1],['#i-check',0]])
+ }
  await p.screenshot({path:'play.png'})
  const beforeFade=await code()
  await edit.waitFor({state:'detached'})
@@ -102,7 +224,12 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
  await q.press('Escape');assert.equal(await q.getAttribute('aria-expanded'),'false')
  await p.keyboard.press('Control+k');await q.fill('textfield');await q.press('Enter');await loc('#input h1').waitFor();await wait(1050)
  await loc('#path').fill('first');await p.keyboard.press('/');assert.equal(await loc('#path').inputValue(),'first/')
- await p.setViewportSize({width:390,height:844});await p.goto(url);await wait(150);await view('play');await wait(240);await p.screenshot({path:'phone.png'})
+ await p.setViewportSize({width:390,height:844});await p.goto(url);await wait(150)
+ const toolbarHeight=()=>ex.locator('.toolbar').evaluate(el=>el.offsetHeight)
+ const phoneHeight=await toolbarHeight()
+ await view('play');await wait(240);assert.equal(await toolbarHeight(),phoneHeight)
+ await p.screenshot({path:'phone.png'})
+ await wait(200);assert.equal(await toolbarHeight(),phoneHeight)
  await loc('#open-search').tap();await q.fill('switch');await q.press('Enter');await loc('#switch h1').waitFor();await wait(1050)
  const sw=loc('#switch-example')
  await sw.locator('[data-view=play]').click()

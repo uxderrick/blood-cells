@@ -4,7 +4,12 @@
 #matches [aria-selected=true]{background:transparent}
 .result-highlight{position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit;background:var(--cell-menu-item-hover)}
 .results small{font:400 .72rem Geist,sans-serif;color:var(--cell-supporting-text)}
-.confirmed{color:var(--cell-primary-action)}
+.invert use,.copy-feedback use{transform-origin:center}
+.copy-feedback use:last-child{color:var(--cell-primary-action)}
+.invert[data-next-theme=light] use[href="#i-dark"],
+.invert[data-next-theme=dark] use[href="#i-light"],
+.confirmed .copy-feedback use:first-child,
+:not(.confirmed)>.copy-feedback use:last-child{opacity:0;scale:.84}
 .adjustments:not([hidden]){display:flex;align-items:flex-end;gap:.7rem;flex-wrap:wrap;padding:.875rem .25rem 1rem}
 .adjustments>[data-cell-field]{flex:1 1 6.75rem}
 .adjustments>[data-cell-field]:has([data-cell-entry]){flex-basis:10rem}
@@ -19,23 +24,37 @@
  #button-example .adjustments:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 .adjustments :focus-visible{outline:var(--cell-outline)}
-.ready .playing>.source{position:static;max-height:16rem}
+.ready .playing>.source,.play-exit-code{position:static;max-height:16rem}
 .playing .sample{overflow-wrap:anywhere}
 .playing [data-cell-action]{max-width:100%;white-space:normal}
 #sizes-example [data-cell-field][hidden]{display:none}
 @container(max-width:32rem){
  .toolbar .segment button{padding-inline:.4rem}
- .toolbar .tools{gap:.05rem}
+ .toolbar .tools{--tool-gap:.05rem}
 }
 @media(prefers-reduced-motion:no-preference) and (forced-colors:none){
  .results:not([hidden]){animation:reveal-results .15s ease-out}
- .confirmed svg{animation:confirm-copy .24s ease-out}
- #feedback:not(:empty),.adjustments:not([hidden]){animation:reveal-results .16s ease-out}
+ #theme::before{
+  transition:transform .38s cubic-bezier(.32,0,.18,1),background-color .32s ease-in-out,box-shadow .32s ease-in-out
+ }
+ /* Keep component-specific transitions in control of their own properties. */
+ @layer blood-cell{
+  :where(.changing-theme,.changing-theme *){
+   transition:background-color .32s ease-in-out,color .32s ease-in-out,border-color .32s ease-in-out,box-shadow .32s ease-in-out
+  }
+ }
+ .stage:is([data-cell=light],[data-cell=dark]){
+  transition:background-color .32s ease-in-out,border-color .32s ease-in-out,color .32s ease-in-out
+ }
+ .invert use,.copy-feedback use{transition:opacity .2s ease-in-out,scale .24s cubic-bezier(.32,0,.18,1)}
+ @starting-style{
+  .confirmed .copy-feedback use:last-child{opacity:0;scale:.84}
+ }
+ #feedback:not(:empty),.adjustments:not([hidden],[inert]){animation:reveal-results .16s ease-out}
  @keyframes reveal-results{from{opacity:0;translate:0 -3px}}
- @keyframes confirm-copy{from{opacity:.35;scale:.8}65%{scale:1.08}}
 }
-.ready .playing>.source:has(code.highlighted){white-space:pre-wrap;overflow-wrap:anywhere}
-.playing>.source code.highlighted{inline-size:100%}
+.ready .playing>.source:has(code.highlighted),.play-exit-code:has(code.highlighted){white-space:pre-wrap;overflow-wrap:anywhere}
+.playing>.source code.highlighted,.play-exit-code code.highlighted{inline-size:100%}
 
 .adjustments [data-cell-field]{gap:.35rem;min-width:0}
 .adjustments [data-cell-field]>label{font:400 .76rem Geist,sans-serif;color:var(--cell-supporting-text)}
@@ -51,7 +70,24 @@
  @keyframes code-edit{35%{background-color:var(--edit-color)}to{background-color:transparent;box-shadow:0 0 0 0 transparent}}
 }
 
-.example:not(.playing) .share{display:none}
+/* Keep the toolbar on the same row as Share opens and closes. */
+@container(width > 24rem){
+ .example:not(.playing) .toolbar .tools:has(.share){padding-inline-start:calc(2rem + var(--tool-gap))}
+}
+.toolbar .share{min-width:0;overflow:clip}
+.toolbar .share svg{flex:none}
+.example:not(.playing) .share{
+ width:0;margin-inline-start:calc(-1 * var(--tool-gap));
+ opacity:0;visibility:hidden;pointer-events:none;interactivity:inert
+}
+@media(prefers-reduced-motion:no-preference) and (forced-colors:none){
+ .toolbar .tools:has(.share){transition-property:padding-inline-start}
+ .toolbar .share{transition-property:width,margin-inline-start,opacity,visibility}
+ .toolbar .tools:has(.share),.toolbar .share{
+  transition-duration:380ms;
+  transition-timing-function:cubic-bezier(.32,0,.18,1)
+ }
+}
 
 :is(#button-save,#switch-notifications,#progress-download,#form-example) .adjustments>div:has(input[name=fail]){flex-basis:9rem}
 @media(prefers-reduced-motion:no-preference){
@@ -104,4 +140,38 @@
 .adjustments textarea{resize:vertical;min-height:4rem}
 @media(max-width:480px){
  .adjustments > [data-cell-field]:has([data-cell-date],textarea){flex-basis:100%}
+}
+
+/* The outgoing page and the moving light use the same radial distance. */
+@property --pulse-radius{
+ syntax:"<length>";
+ inherits:false;
+ initial-value:0px
+}
+@keyframes theme-dim{to{opacity:0}}
+@keyframes theme-spread{
+ to{--pulse-radius:calc(var(--pulse-end) + 44vmax)}
+}
+.theme-veins{
+ position:fixed;inset:0;pointer-events:none;z-index:6;color:#fc703d;
+ mask-image:radial-gradient(circle at var(--pulse-origin),
+  transparent calc(var(--pulse-radius) - 44vmax),
+  black calc(var(--pulse-radius) - 29vmax),
+  transparent calc(var(--pulse-radius) - 18vmax));
+ animation:theme-spread 1.06s cubic-bezier(.28,.15,.4,1) both
+}
+.theme-veins svg{position:absolute;bottom:0;left:0;opacity:.26}
+.theme-veins path{vector-effect:non-scaling-stroke}
+/* Capture only the outgoing theme so the live page remains interactive. */
+:root:has(.theme-veins){view-transition-name:none}
+:root:has(.theme-veins)::view-transition,
+:root:has(.theme-veins)::view-transition-group(root),
+:root:has(.theme-veins)::view-transition-image-pair(root),
+:root:has(.theme-veins)::view-transition-old(root){pointer-events:none}
+:root:has(.theme-veins)::view-transition-group(root){animation:none}
+:root:has(.theme-veins)::view-transition-old(root){
+ z-index:1;mix-blend-mode:normal;
+ mask-image:radial-gradient(circle at var(--pulse-origin),
+  transparent calc(var(--pulse-radius) - 46vmax),black var(--pulse-radius));
+ animation:theme-spread 1.06s cubic-bezier(.28,.15,.4,1) both,theme-dim .98s ease-in both
 }

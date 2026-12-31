@@ -322,9 +322,11 @@ const guideMotion = (() => {
   if(!animation)return;
   cancelAnimationFrame(animation.frame);
   animation.layer.remove();
+  animation.clearExit?.();
   document.documentElement.removeAttribute('data-changing');
   animation.sample.style.opacity='';
   animation.sample.style.zIndex='';
+  for(const panel of animation.panels)panel.style.opacity='';
   animation=null
  }
  function outline(sample){
@@ -393,21 +395,77 @@ const guideMotion = (() => {
   const button=event.target.closest('[data-view]');
   if(!button||still.matches||button.getAttribute('aria-pressed')==='true')return;
   const example=button.closest('.example');
-  if(!example||example.classList.contains('playing')||button.dataset.view==='play')return;
+  if(!example)return;
+  const segment=button.closest('.segment');
+  // Share appears in Play, so measure the highlight relative to the tab group.
+  const moving=segment.querySelector('.view-highlight');
+  const from=(moving||segment.querySelector('[aria-pressed=true]')).getBoundingClientRect();
+  const left=from.left-segment.getBoundingClientRect().left;
+  moving?.remove();
   const stage=example.querySelector('.stage'),preview=stage.querySelector('.sample');
   const code=example.querySelector('.source');
-  const reading=button.dataset.view==='code';
-  const old=capture(reading?preview:code);
-  if(!reading){
-   old.ghost.style.cssText='position:absolute;inset:0;margin:0;pointer-events:none';
-   old.ghost.style.overflow='hidden'
+  // Play keeps the preview on stage and moves the live code below its controls.
+  // Measure before cancelling so a quick reversal starts at the visible height.
+  const height=example.getBoundingClientRect().height;
+  const resizing=example.getAnimations().find(a=>a.id==='play-height');
+  resizing?.cancel();
+  const controls=example.querySelector('.adjustments');
+  const leaving=example.classList.contains('playing');
+  const scroll=code.scrollTop;
+  const old=capture(stage.inert?code:preview);
+  if(stage.inert){
+   old.scrollTop=code.scrollTop;
+   old.ghost.classList.remove('source');
+   old.ghost.style.cssText='position:absolute;inset:0;margin:0;pointer-events:none;overflow:hidden';
+   old.ghost.style.backgroundColor=getComputedStyle(code).backgroundColor
   }
-  document.addEventListener("click",()=>{
-   if(stage.inert!==reading)return;
-   animate(old,stage,reading?code:preview,true)
+  document.addEventListener('click',()=>{
+   if(button.getAttribute('aria-pressed')!=='true')return;
+   const marker=document.createElement('span');
+   marker.className='view-highlight';
+   marker.setAttribute('aria-hidden','true');
+   button.append(marker);
+   const to=button.getBoundingClientRect();
+   const dx=left+segment.getBoundingClientRect().left-to.left;
+   const slide=marker.animate([
+    {left:dx+'px',width:from.width+'px'},
+    {left:'0px',width:to.width+'px'}
+   ],{duration:moving?260:380,easing:'cubic-bezier(.32,0,.18,1)'});
+   slide.onfinish=slide.oncancel=()=>marker.remove();
+   const panels=button.dataset.view==='play'?[controls,code]:[];
+   const target=example.getBoundingClientRect().height;
+   if(Math.abs(target-height)>1){
+    const duration=resizing?380:560;
+    const collapse=example.animate([
+     {height:height+'px',overflow:'clip'},
+     {height:target+'px',overflow:'clip'}
+    ],{id:'play-height',duration,easing:leaving?'cubic-bezier(.48,0,.32,1)':'cubic-bezier(.32,0,.18,1)'});
+    if(leaving){
+     // The live source already belongs to the destination view.
+     const copy=code.cloneNode(true);
+     copy.className='play-exit-code';
+     copy.removeAttribute('id');
+     copy.hidden=controls.hidden=false;
+     copy.inert=controls.inert=true;
+     controls.after(copy);
+     copy.scrollTop=scroll;
+     const fades=[controls,copy].map(el=>el.animate([{opacity:1},{opacity:0}],
+      {duration:duration*.9,easing:'ease-in-out',fill:'forwards'}));
+     old.clearExit=()=>{
+      if(!copy.isConnected)return;
+      collapse.onfinish=collapse.oncancel=null;
+      controls.hidden=true;
+      controls.inert=false;
+      copy.remove();
+      fades.forEach(fade=>fade.cancel())
+     };
+     collapse.onfinish=collapse.oncancel=old.clearExit
+    }
+   }
+   animate(old,stage,stage.inert?code:preview,true,panels)
   },{once:true})
  },true);
- function animate(old,stage,sample,view=false){
+ function animate(old,stage,sample,view=false,panels=[]){
   const box=stage.getBoundingClientRect(),rect=sample.getBoundingClientRect();
   const layer=document.createElement('div');
   layer.setAttribute('aria-hidden','true');layer.inert=true;
@@ -429,6 +487,7 @@ const guideMotion = (() => {
   layer.append(canvas);
   // Keep the stage background and all live controls in their existing positions.
   stage.parentElement.append(layer);
+  if(old.scrollTop)old.ghost.scrollTop=old.scrollTop;
   const target=outline(sample);
   document.documentElement.setAttribute('data-changing','');
   const count=Math.min(530,Math.max(110,old.points.length,target.length));
@@ -442,13 +501,14 @@ const guideMotion = (() => {
   });
   for(const d of dots){d.a=d.x;d.b=d.y}
   const begin=performance.now();
-  animation={layer,sample,dots};
+  animation={layer,sample,dots,panels,clearExit:old.clearExit};
   function paint(now){
    const t=clamp((now-begin)/(old.redirect?510:view?670:960));
    if(t===1||(!view&&stage.inert)||stage.closest('[hidden]')){finish();return}
    old.ghost.style.opacity=1-ease(t/.29);
    if(view&&stage.inert)layer.style.opacity=1-ease((t-.77)/.23);
    sample.style.opacity=ease((t-.67)/.31);
+   panels.forEach((panel,i)=>{panel.style.opacity=ease((t-.54-i*.11)/.34)});
    ctx.clearRect(0,0,w,h);
    ctx.fillStyle='#ff743f';
    for(const d of dots){
