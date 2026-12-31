@@ -29,9 +29,21 @@ priv fn table_styles() -> str {
       color: inherit;
       font-variant-numeric: tabular-nums;
     }
+    /* Extend the caption fill behind the rounded top of the column headings. */
+    :where([data-cell] [data-cell-table] > table:has(> caption:not([data-cell-table-hidden]))) {
+      --cell-caption-fill: color-mix(in oklab, var(--cell-table-heading), var(--cell-text) 7%);
+      background: linear-gradient(var(--cell-caption-fill) var(--cell-table-corner), transparent var(--cell-table-corner));
+    }
     :where([data-cell] [data-cell-table] > table > caption) {
+      background: var(--cell-caption-fill, transparent);
       text-align: start;
       padding: var(--cell-pad-card);
+    }
+    :where([data-cell] [data-cell-table] > table > caption:not([data-cell-table-hidden]) + thead > tr:first-child > :first-child) {
+      border-start-start-radius: var(--cell-table-corner);
+    }
+    :where([data-cell] [data-cell-table] > table > caption:not([data-cell-table-hidden]) + thead > tr:first-child > :last-child) {
+      border-start-end-radius: var(--cell-table-corner);
     }
     [data-cell] :is([data-cell-table-hidden], [data-cell-selection] label > span:last-child) {
       position: absolute;

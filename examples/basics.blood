@@ -5,11 +5,13 @@ priv fn basic_pages() -> Vec<Page> {
         Page {
             id: "empty_state", title: "Empty state",
             intro: "Explain why a collection is empty and how to fill it.",
-            caption: "A new reading list", sample: sample_empty_state(),
+            caption: "Your first project", sample: sample_empty_state(),
             tip: "Show an empty state once loading finishes. Explain a failed request separately.",
             options: [
                 "title|Name what is missing.",
                 "description|Suggest a useful next step.",
+                "icon|None, Folder, Search, Check or Offline. Decorative and optional.",
+                "align|Center by default. Use Start for an inline message.",
                 "actions|Offer controls below the description. Defaults to an empty list."
             ]
         },
@@ -50,19 +52,24 @@ priv fn basic_pages() -> Vec<Page> {
 
 priv fn basic_variants(id: str) -> Vec<Variant> {
     match id {
-        "empty_state" => [variant("empty_state_help", "With a first step", sample_empty_state_help())]
+        "empty_state" => [
+            variant("empty_state_search", "No search results", sample_empty_state_search()),
+            variant("empty_state_tags", "No filtered results", sample_empty_state_tags()),
+            variant("empty_state_retry", "Failed request", sample_empty_state_retry()),
+            variant("empty_state_help", "With a first step", sample_empty_state_help()),
+            variant("empty_state_filter", "All caught up", sample_empty_state_filter())
+        ]
         "item" => [variant("item_setting", "With a preference", sample_item_setting())]
-        "kbd" => [variant("kbd_pair", "Two keys together", sample_kbd_pair())]
-        "progress" => [variant("progress_unknown", "Unknown total", sample_progress_unknown())]
+        "kbd" => [
+            variant("kbd_pair", "Two keys together", sample_kbd_pair()),
+            variant("kbd_search", "Clear a search", sample_kbd_search())
+        ]
+        "progress" => [
+            variant("progress_unknown", "Unknown total", sample_progress_unknown()),
+            variant("progress_download", "Offline reading", sample_progress_download())
+        ]
         _ => []
     }
-}
-
-priv fn sample_empty_state() -> blood_cell.Fragment {
-    blood_cell.empty_state(
-        title: "No saved articles",
-        description: "Choose Save on an article to read it later."
-    )
 }
 
 priv fn sample_empty_state_help() -> blood_cell.Fragment {
@@ -92,9 +99,14 @@ priv fn sample_item_setting() -> blood_cell.Fragment {
 }
 
 priv fn sample_kbd() -> blood_cell.Fragment {
-    blood_cell.group([
-        blood_cell.text("Press "), blood_cell.kbd("Escape"),
-        blood_cell.text(" to close the dialog.")
+    blood_cell.stack([
+        blood_cell.group([
+            blood_cell.text("Press "), blood_cell.kbd("Escape"),
+            blood_cell.text(" to close the dialog.")
+        ]),
+        blood_cell.modal_opener(target: "key-demo", label: "Try shortcut"),
+        blood_cell.modal(id: "key-demo", title: "Keyboard shortcut",
+            body: blood_cell.row([blood_cell.kbd("Escape"), blood_cell.text("Close dialog")]))
     ])
 }
 

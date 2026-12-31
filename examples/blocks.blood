@@ -44,9 +44,9 @@ priv fn block_pages() -> Vec<Page> {
             caption: "From order details to delivery", sample: sample_divider(),
             tip: "Use spacing alone when the next line continues the same thought.",
             options: [
-                "Arguments|None.",
-                "Output|A horizontal rule with the native separator role.",
-                "Spacing|The surrounding layout sets the gap on either side."
+                "divider|A horizontal rule with the native separator role.",
+                "vertical|Use styled_divider in a row to separate adjacent items.",
+                "spacious|Add extra space on both sides of a styled divider."
             ]
         },
         Page {
@@ -94,7 +94,7 @@ priv fn sample_card() -> blood_cell.Fragment {
 
 priv fn sample_badge() -> blood_cell.Fragment {
     blood_cell.row([
-        blood_cell.badge("Draft"),
+        blood_cell.badge("Draft", .Neutral),
         blood_cell.badge("In review", .Caution),
         blood_cell.badge("Approved", .Confirm)
     ])
@@ -103,11 +103,11 @@ priv fn sample_badge() -> blood_cell.Fragment {
 priv fn sample_disclosure() -> blood_cell.Fragment {
     blood_cell.stack([
         blood_cell.disclosure(
-            label: "When will I get a proof?", family: "print-order",
+            label: "When will I get a proof?", family: "print-order", open: false,
             body: blood_cell.text("Your proof arrives within two working days.")
         ),
         blood_cell.disclosure(
-            label: "Can I change the paper?", family: "print-order",
+            label: "Can I change the paper?", family: "print-order", open: false,
             body: blood_cell.text("You can choose a new stock until you approve the proof.")
         )
     ])
@@ -116,7 +116,7 @@ priv fn sample_disclosure() -> blood_cell.Fragment {
 priv fn sample_divider() -> blood_cell.Fragment {
     blood_cell.stack([
         blood_cell.words("Pocket edition · 250 copies", .Label),
-        blood_cell.divider(),
+        blood_cell.styled_divider(vertical: false, spacious: false),
         blood_cell.text("Collect from the studio on Friday.")
     ])
 }

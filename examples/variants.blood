@@ -12,16 +12,21 @@ priv fn variant(move id: str, move caption: str, move sample: blood_cell.Fragmen
 
 priv fn variants(id: str) -> Vec<Variant> {
     match id {
-        "avatar" => [variant("avatar_initials", "Initials", sample_avatar_initials())]
+        "avatar" => [
+            variant("avatar_initials", "Initials", sample_avatar_initials()),
+            variant("avatar_profile", "Profile initials", sample_avatar_profile())
+        ]
         "button" => [
             variant("button_looks", "Emphasis", sample_button_looks()),
             variant("button_sizes", "Sizes", sample_button_sizes()),
-            variant("button_states", "Icons and states", sample_button_states())
+            variant("button_states", "Icons and states", sample_button_states()),
+            variant("button_save", "Saving changes", sample_button_save())
         ]
         "button_group" => [variant("group_column", "Vertical layout", sample_group_column())]
         "input" => [
             variant("input_amount", "Decimal amount", sample_input_amount()),
-            variant("input_invalid", "Correction", sample_input_invalid())
+            variant("input_invalid", "Correction", sample_input_invalid()),
+            variant("input_username", "Username availability", sample_input_username())
         ]
         "textarea" => [variant("textarea_locked", "Read only", sample_textarea_locked())]
         "form" => [variant("form_group", "Field group", sample_form_group())]
@@ -57,6 +62,11 @@ priv fn sample_button_sizes() -> blood_cell.Fragment {
     ])
 }
 
+priv fn sample_button_save() -> blood_cell.Fragment {
+    // Set busy to true while the save is in progress.
+    blood_cell.action(id: "save-changes", label: "Save changes", busy: false)
+}
+
 priv fn sample_button_states() -> blood_cell.Fragment {
     blood_cell.row([
         blood_cell.action(label: "Add file", glyph: .Plus, icon_only: true),
@@ -70,6 +80,15 @@ priv fn sample_group_column() -> blood_cell.Fragment {
         .{ label: "Save and close" },
         .{ label: "Keep editing", look: .Secondary }
     ])
+}
+
+priv fn sample_input_username() -> blood_cell.Fragment {
+    blood_cell.text_entry(
+        id: "username", name: "username", label: "Username", value: "",
+        placeholder: "Choose a username", autocomplete: "off",
+        min_length: 3, max_length: 20, pattern: "[A-Za-z0-9_]+",
+        note: "Try alex or alex_42."
+    )
 }
 
 priv fn sample_input_amount() -> blood_cell.Fragment {

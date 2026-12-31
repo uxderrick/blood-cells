@@ -49,3 +49,10 @@ test "a form has a name, a method and a real fieldset" {
     assert html.ends_with("</fieldset></form>")
     assert submission(id: "q", label: "Look up", method: .Get, body: text("")).html().contains("method=\"get\"")
 }
+
+test "a vertical divider keeps its orientation and spacing" {
+    let vertical = styled_divider(vertical: true, spacious: true).html()
+    assert vertical.contains("aria-orientation=\"vertical\"")
+    assert vertical.contains("data-cell-spacious")
+    assert divider().html() == "<hr data-cell-divider>"
+}

@@ -1,0 +1,56 @@
+namespace specimen
+
+priv fn sample_avatar_profile() -> blood_cell.Fragment {
+    blood_cell.stack([
+        blood_cell.avatar(initials: "ML", label: "Mina Lee"),
+        blood_cell.text_entry(id: "profile-name", name: "name", label: "Display name", value: "Mina Lee")
+    ])
+}
+
+priv fn sample_badge_review() -> blood_cell.Fragment {
+    blood_cell.stack([
+        blood_cell.row([blood_cell.words("Spring issue", .Label), blood_cell.badge("Draft")]),
+        blood_cell.check(id: "send-review", name: "review", label: "Submit for review")
+    ])
+}
+
+priv fn sample_divider_receipt() -> blood_cell.Fragment {
+    blood_cell.stack([
+        blood_cell.text("Studio print · €24"),
+        blood_cell.check(id: "add-frame", name: "frame", label: "Oak frame · €16"),
+        blood_cell.divider(),
+        blood_cell.row([blood_cell.words("Total", .Label), blood_cell.metric("€24")])
+    ])
+}
+
+priv fn sample_metric_quote() -> blood_cell.Fragment {
+    blood_cell.stack([
+        blood_cell.number_field(id: "ticket-count", name: "tickets", label: "Studio passes",
+            min: "1", max: "12", value: "2", note: "€18 per person"),
+        blood_cell.row([blood_cell.words("Total", .Label), blood_cell.metric("€36", .Title)])
+    ])
+}
+
+priv fn sample_empty_state_filter() -> blood_cell.Fragment {
+    blood_cell.when_checked(
+        blood_cell.Check { id: "unread-only", name: "unread", label: "Unread only", checked: true },
+        blood_cell.empty_state(title: "All caught up", description: "Turn off Unread only to see what you’ve read.", icon: .Check),
+        blood_cell.item(title: "The night garden", description: "Read yesterday")
+    )
+}
+
+priv fn sample_kbd_search() -> blood_cell.Fragment {
+    blood_cell.stack([
+        blood_cell.text_entry(id: "article-query", name: "query", label: "Find an article", value: "",
+            placeholder: "Search titles"),
+        blood_cell.row([blood_cell.kbd("Escape"), blood_cell.text("Clear search")])
+    ])
+}
+
+priv fn sample_progress_download() -> blood_cell.Fragment {
+    // Save the articles for offline reading.
+    blood_cell.stack([
+        blood_cell.progress(label: "Reading list", value: .Some(0), max: 6),
+        blood_cell.action(id: "download-list", label: "Save offline")
+    ])
+}

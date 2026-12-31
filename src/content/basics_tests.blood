@@ -38,3 +38,21 @@ test "progress keeps totals positive and counts within range" {
     assert html.contains("1 / 1")
     assert html.contains("<progress max=\"1\" value=\"1\">")
 }
+
+test "empty state keeps its icon optional and aligns to the reading direction" {
+    let plain = empty_state(title: "Inbox").html()
+    assert !plain.contains("<svg")
+    assert !plain.contains("data-cell-start")
+    let view = empty_state(title: "Inbox", icon: .Check, align: .Start).html()
+    assert view.contains("data-cell-start")
+    assert view.contains("<svg aria-hidden=\"true\"")
+}
+
+test "conditional results expose one status after the checkbox" {
+    let view = when_checked(Check { id: "unread", name: "unread", label: "Unread", checked: true },
+        empty_state(title: "Caught up"), text("A & B")).html()
+    assert view.contains("data-cell-conditional")
+    assert view.contains(" checked>")
+    assert view.contains("role=\"status\" aria-atomic=\"true\"")
+    assert view.contains("<div>A &amp; B</div>")
+}

@@ -1,4 +1,4 @@
-// The page owns example state. Form values stay in this document.
+// Only explicitly shared playground properties travel in links.
 const byId = id => document.getElementById(id)
 const root = document.documentElement
 const index = byId("index")
@@ -37,9 +37,33 @@ const mac = /Mac|iPhone|iPad/.test(navigator.platform)
 document.querySelector(".find kbd").classList.toggle("mac", mac)
 find.setAttribute("aria-keyshortcuts", mac ? "Meta+k" : "Control+k")
 const normalise = text => text.toLowerCase().replace(/[\s_-]+/g, "")
-const entries = links.map(link => ({link, key: normalise(link.textContent)}))
+const aliases = {
+  button: "action cta", switch: "setting onoff", dialog: "modal popup",
+  checkbox: "check", input: "textfield textentry", textarea: "multiline",
+  "date-picker": "calendar", "combo-box": "autocomplete", select: "dropdown optionpicker",
+  "searchable-select": "searchpicker", kbd: "keyboard shortcut", colour: "color palette",
+  start: "install setup", menu: "commands", disclosure: "expand collapse", progress: "loading"
+}
+const entries = links.map(link => {
+  const id = link.hash.slice(1)
+  const source = byId(id)?.querySelector(".source")?.textContent || ""
+  const api = source.match(/blood_cell\.([a-z_]+)/)?.[1]
+  const names = (aliases[id] || "").split(" ").filter(Boolean)
+  if (api) names.push(normalise(api))
+  return {link, key:normalise(link.textContent), names, group:link.parentElement.querySelector("p").textContent}
+})
+const highlightRow = document.createElement("span")
+highlightRow.className = "result-highlight"
+highlightRow.setAttribute("aria-hidden","true")
+const quietSearch = matchMedia("(prefers-reduced-motion: reduce), (forced-colors: active)")
+let glide
+quietSearch.addEventListener("change", () => glide?.cancel())
 let selected
+let pointerPosition
+results.addEventListener("pointerleave",()=>{pointerPosition=null})
 function clearResults() {
+  glide?.cancel()
+  highlightRow.remove()
   popup.hidden = true
   find.setAttribute("aria-expanded", "false")
   find.removeAttribute("aria-activedescendant")
@@ -66,23 +90,53 @@ searchButton.onclick = () => {
 }
 function selectResult(option) {
   if (!option || selected === option) return
+  // Measure the moving highlight before scrolling or redirecting a rapid selection.
+  const from = selected && highlightRow.getBoundingClientRect().top
+  glide?.cancel()
   selected?.setAttribute("aria-selected", "false")
   selected = option
   option.setAttribute("aria-selected", "true")
   find.setAttribute("aria-activedescendant", option.id)
-  option.scrollIntoView({block:"nearest"})
+  const top = option.getBoundingClientRect().top - popup.getBoundingClientRect().top
+  if (top < 0) popup.scrollTop += top - 4
+  else if (top + option.offsetHeight > popup.clientHeight) popup.scrollTop += top + option.offsetHeight - popup.clientHeight + 4
+  option.prepend(highlightRow)
+  if (from == null || quietSearch.matches) return
+  const delta = from - highlightRow.getBoundingClientRect().top
+  if (Math.abs(delta) < 1) return
+  const limit = option.offsetHeight * 3
+  const offset = Math.max(-limit, Math.min(limit, delta))
+  glide = highlightRow.animate([
+    {transform: "translateY(" + offset + "px)"},
+    {transform: "translateY(0)"}
+  ], {duration: 165, easing:"cubic-bezier(.22,.72,.22,1)"})
 }
 function search() {
   const term = normalise(find.value)
-  const matches = entries.filter(entry => entry.key.includes(term))
-  matches.sort((a,b) => a.key.indexOf(term) - b.key.indexOf(term))
+  function rank({key,names}) {
+    if (!term || key === term) return 0
+    if (key.startsWith(term)) return 1
+    if (names.includes(term)) return 2
+    if (key.includes(term)) return 3
+    return names.some(name => name.startsWith(term)) ? 4 : 5
+  }
+  const matches = entries.filter(entry => rank(entry)<5).sort((a,b)=>rank(a)-rank(b))
   clearResults()
-  results.replaceChildren(...matches.map(({link}) => {
+  results.replaceChildren(...matches.map(({link,group}) => {
     const option = document.createElement("div")
     option.id = "result-" + link.hash.slice(1)
     option.setAttribute("role", "option")
-    option.textContent = link.textContent
-    option.onpointermove = () => selectResult(option)
+    const title = document.createElement("span")
+    title.textContent = link.textContent
+    const category = document.createElement("small")
+    category.textContent = group
+    option.append(title,category)
+    option.onpointermove = event => {
+      if (event.pointerType === "touch") return
+      if (pointerPosition?.x === event.clientX && pointerPosition.y === event.clientY) return
+      pointerPosition = {x:event.clientX,y:event.clientY}
+      selectResult(option)
+    }
     option.onclick = () => {
       find.value = ""
       closeSearch()
@@ -111,11 +165,20 @@ find.onblur = event => {
 results.onmousedown = event => event.preventDefault()
 find.onkeydown = event => {
   if (event.isComposing) return
-  if (event.key === "Escape") {
+  if (["PageUp","PageDown"].includes(event.key) && !popup.hidden) {
+    event.preventDefault()
+    const options = [...results.children]
+    const step = Math.max(1,Math.floor(popup.clientHeight/(options[0]?.offsetHeight || 1))-1)
+    const next = options.indexOf(selected) + (event.key==="PageDown" ? step : -step)
+    selectResult(options[Math.max(0,Math.min(next,options.length-1))])
+  } else if (event.key === "Escape") {
     event.preventDefault()
     find.value = ""
     closeSearch()
     if (searchButton.offsetWidth) searchButton.focus()
+    else if (searchOrigin?.isConnected && searchOrigin!==document.body) searchOrigin.focus({preventScroll:true})
+    else find.blur()
+    searchOrigin=null
   } else if (event.key === "Enter" && selected) {
     event.preventDefault()
     selected.click()
@@ -126,8 +189,13 @@ find.onkeydown = event => {
       : selected?.previousElementSibling || results.lastElementChild)
   }
 }
+let searchOrigin
 document.addEventListener("keydown", event => {
-  if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k" && !document.querySelector(":modal")) {
+  if (event.isComposing || document.querySelector(":modal")) return
+  const slash = event.key === "/" && !event.altKey && !event.ctrlKey && !event.metaKey &&
+    !event.target.closest("input,textarea,select,[contenteditable]")
+  if (slash || ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k")) {
+    if (document.activeElement !== find) searchOrigin = document.activeElement
     event.preventDefault()
     openSearch()
   }
@@ -146,7 +214,7 @@ function highlight() {
 }
 
 function navigate(focus) {
-  const key = location.hash.slice(1)
+  const key = location.hash.slice(1).split("?")[0]
   const aliases = {tables:"table", buttons:"button", fields:"form", choices:"checkbox-group", dropdowns:"searchable-select", cards:"card"}
   const target = byId(Object.hasOwn(aliases,key) ? aliases[key] : key)
   const owner = key === "main" ? current : target?.closest("article") || pages.find(page => key === page.id + "-installation")
@@ -203,21 +271,70 @@ window.addEventListener("hashchange", () => navigate(true))
 window.addEventListener("scroll", highlight, {passive: true})
 window.addEventListener("resize", highlight)
 const dark = matchMedia("(prefers-color-scheme: dark)")
+function selectedTheme() {
+  const mode = byId("theme").querySelector(":checked").value
+  // Resolve System here so device changes use the same transition as clicks.
+  const device = dark.matches ? "dark" : "light"
+  return mode === "auto" ? device : mode
+}
 function setMode() {
-  root.dataset.cell = byId("theme").querySelector(":checked").value
+  root.dataset.cell = selectedTheme()
   for (const example of document.querySelectorAll(".example")) setIcon(example)
 }
-function setIcon(example) {
+function previewTheme(example) {
   const theme = example.querySelector(".stage").dataset.cell
-  const mode = theme === "inherit" ? root.dataset.cell : theme
-  const isDark = mode === "dark" || (mode === "auto" && dark.matches)
-  example.querySelector(".invert use").setAttribute("href", isDark ? "#i-light" : "#i-dark")
+  return theme === "inherit" ? root.dataset.cell : theme
 }
-byId("theme").onchange = () => {
-  for (const stage of document.querySelectorAll(".stage")) stage.dataset.cell = "inherit"
-  setMode()
+function setIcon(example) {
+  const isDark = previewTheme(example) === "dark"
+  example.querySelector(".invert").dataset.nextTheme = isDark ? "light" : "dark"
 }
-dark.addEventListener("change", setMode)
+let themeTimer, themeWave
+const instantTheme = matchMedia("(prefers-reduced-motion: reduce), (forced-colors: active)")
+function changeTheme(reset = false) {
+  function apply() {
+    if (reset) for (const stage of document.querySelectorAll(".stage")) stage.dataset.cell = "inherit"
+    root.classList.add("changing-theme")
+    clearTimeout(themeTimer)
+    themeTimer = setTimeout(() => root.classList.remove("changing-theme"), 380)
+    setMode()
+  }
+  const interrupted = !!themeWave
+  themeWave?.skipTransition()
+  if (interrupted || instantTheme.matches || document.hidden || !document.startViewTransition ||
+      !CSS.registerProperty || selectedTheme() === root.dataset.cell) {
+    apply()
+    return
+  }
+  const icon = byId("theme").querySelector(":checked").getBoundingClientRect()
+  const x = icon.left + icon.width / 2, y = icon.top + icon.height / 2
+  const reach = Math.hypot(Math.max(x, innerWidth-x), innerHeight-y)
+  root.style.setProperty("--pulse-origin", x+"px "+y+"px")
+  root.style.setProperty("--pulse-end", reach+"px")
+  const veins = document.createElement("div")
+  veins.className = "theme-veins"
+  veins.setAttribute("aria-hidden","true")
+  veins.append(byId("theme-branches").content.cloneNode(true))
+  const branches = veins.firstElementChild
+  branches.style.width = x+"px"
+  branches.style.height = innerHeight-y+"px"
+  const wave = document.startViewTransition(() => {
+    apply()
+    document.body.append(veins)
+  })
+  themeWave = wave
+  wave.finished.finally(() => {
+    veins.remove()
+    themeWave = null
+    root.style.removeProperty("--pulse-origin")
+    root.style.removeProperty("--pulse-end")
+  })
+}
+instantTheme.addEventListener("change", () => themeWave?.skipTransition())
+byId("theme").onchange = () => changeTheme(true)
+dark.addEventListener("change", () => {
+  if (byId("theme").querySelector("[value=auto]").checked) changeTheme()
+})
 
 function setMethod(method) {
   for (const button of setup.querySelectorAll("[data-method]")) {
@@ -230,12 +347,14 @@ function setMethod(method) {
 }
 
 let notice
-async function copy(text) {
+const confirmations = new WeakMap()
+async function copy(text,control,message = "Copied") {
   const status = byId("feedback")
   try {
     await navigator.clipboard.writeText(text)
-    status.textContent = "Copied"
+    status.textContent = message
   } catch {
+    control?.classList.remove("confirmed")
     // A local file may not have clipboard permission.
     const dialog = document.createElement("dialog")
     dialog.className = "fallback"
@@ -250,6 +369,22 @@ async function copy(text) {
     field.select()
     return
   }
+  const icon = control?.querySelector("use")
+  if (icon) {
+    if (!icon.nextElementSibling) {
+      const check = icon.cloneNode(false)
+      check.setAttribute("href","#i-check")
+      icon.after(check)
+      icon.parentElement.classList.add("copy-feedback")
+    }
+    clearTimeout(confirmations.get(control))
+    control.classList.add("confirmed")
+    const timer = setTimeout(()=>{
+      control.classList.remove("confirmed")
+      confirmations.delete(control)
+    },1450)
+    confirmations.set(control,timer)
+  }
   clearTimeout(notice)
   notice = setTimeout(() => { status.textContent = "" }, 1600)
 }
@@ -261,7 +396,7 @@ const testText = byId("try-type")
 for (const item of specimens) {
   const sample = item.querySelector("[data-cell-type]")
   const initial = sample.textContent
-  item.querySelector(".tool").onclick = () => copy('data-cell-type="' + sample.dataset.cellType + '"')
+  item.querySelector(".tool").onclick = event => copy('data-cell-type="' + sample.dataset.cellType + '"',event.currentTarget)
   testText.addEventListener("input", () => { sample.textContent = testText.value.trim() ? testText.value : initial })
 }
 function showScale(layout) {
@@ -289,13 +424,19 @@ for (const example of document.querySelectorAll(".example")) {
   const toggle = example.querySelector(".invert")
   code.hidden = true
   toggle.onclick = () => {
-    stage.dataset.cell = toggle.querySelector("use").getAttribute("href").slice(3)
+    stage.dataset.cell = toggle.dataset.nextTheme
     setIcon(example)
   }
-  example.querySelector(".copy").onclick = () => copy(code.textContent)
-  const buttons = example.querySelectorAll("[data-view]")
+  example.querySelector(".copy").onclick = event => copy(code.textContent,event.currentTarget)
+  // Play is appended after the guide initializes. Keep the view list live.
+  const buttons = example.querySelector(".segment").children
   for (const button of buttons) button.onclick = () => {
     const reading = button.dataset.view === "code"
+    if (example.classList.contains("playing")) {
+      stage.after(code)
+      example.classList.remove("playing")
+      example.querySelector(".adjustments").hidden = true
+    }
     stage.inert = reading
     code.hidden = !reading
     toggle.disabled = reading
@@ -306,41 +447,170 @@ for (const example of document.querySelectorAll(".example")) {
 }
 for (const option of setup.querySelectorAll("[data-method]")) option.onclick = () => setMethod(option.dataset.method)
 const setupCode = () => setup.querySelector("[data-step]:not([hidden]) code").textContent
-setup.querySelector(".copy").onclick = () => copy(setupCode())
-setup.querySelector(".prompt").onclick = () => {
+setup.querySelector(".copy").onclick = event => copy(setupCode(),event.currentTarget)
+setup.querySelector(".prompt").onclick = event => {
   const label = current.querySelector("h1").textContent
   const sample = current.querySelector(".source")?.textContent || byId("overview").querySelector(".source").textContent
   const tip = current.querySelector("[data-jump=Usage] p")?.textContent || ""
   copy("Build the " + label + " example in Blood Cell. Check the installed API and reuse the page theme. " +
     "If needed, add the library from the sibling workspace folder.\n\n" + setupCode() + "\n\n" +
-    sample + "\n\n" + tip + " Check keyboard use and the result in both themes.")
+    sample + "\n\n" + tip + " Check keyboard use and the result in both themes.",event.currentTarget)
 }
 
 function report(source, message) {
   source.closest(".stage").querySelector("output").textContent = message
 }
-for (const id of ["button", "button-group", "colour", "empty-state", "alert"]) {
+// Only the latest change should confirm, even if the user toggles again mid-save.
+function setupNotificationPreference(setting, checkedControl, fail, sync) {
+  const stage = setting.closest(".stage")
+  let saved = setting.checked
+  let timer
+
+  function clearFeedback() {
+    clearTimeout(timer)
+    delete stage.dataset.result
+    report(setting, "")
+  }
+
+  function save() {
+    clearTimeout(timer)
+    stage.dataset.result = "saving"
+    report(setting, "Saving…")
+    fail.disabled = true
+    timer = setTimeout(() => {
+      fail.disabled = false
+      if (setting.hasAttribute("data-fail-next")) {
+        stage.dataset.result = "error"
+        setting.checked = saved
+        fail.checked = false
+        sync()
+        report(setting, "Couldn’t save. Try again.")
+        return
+      }
+      saved = setting.checked
+      stage.dataset.result = "success"
+      report(setting, "Saved")
+      timer = setTimeout(clearFeedback, 1800)
+    }, 900)
+  }
+
+  setting.addEventListener("change", save)
+  checkedControl.addEventListener("change", save)
+  return () => {
+    clearFeedback()
+    fail.disabled = false
+    saved = setting.checked
+  }
+}
+
+// Simulate availability locally. No username leaves the preview.
+function setupUsernameCheck() {
+  const field = byId("username")
+  const note = byId("username-note")
+  const hint = note.textContent
+  const taken = new Set(["alex", "admin", "blood", "derrick", "jane", "john", "test", "username"])
+  let timer
+  note.setAttribute("role", "status")
+  note.setAttribute("aria-atomic", "true")
+  field.spellcheck = false
+  field.autocapitalize = "none"
+
+  function show(state, message) {
+    if (state === "checking") field.setAttribute("aria-busy", "true")
+    else field.removeAttribute("aria-busy")
+    if (state === "error") field.setAttribute("aria-invalid", "true")
+    else field.removeAttribute("aria-invalid")
+    field.setCustomValidity(state === "error" ? message : "")
+    note.dataset.state = state
+    if (note.textContent !== message) note.textContent = message
+  }
+
+  function check(event) {
+    clearTimeout(timer)
+    const name = field.value
+    if (!name || event.isComposing) return show("idle", hint)
+    if (field.validity.patternMismatch || name.length < field.minLength) {
+      const message = field.validity.patternMismatch
+        ? "Use letters, numbers or underscores."
+        : "Use at least 3 characters."
+      show("idle", hint)
+      timer = setTimeout(() => show("error", message), 400)
+      return
+    }
+    show("checking", "Checking availability…")
+    timer = setTimeout(() => {
+      if (taken.has(name.toLowerCase())) show("error", "Username taken. Try another.")
+      else show("available", "Username available")
+    }, 950)
+  }
+
+  field.addEventListener("input", check)
+  field.addEventListener("compositionend", check)
+}
+setupUsernameCheck()
+
+// The guide simulates a request. Editing the example cancels any pending result.
+const saveChanges = byId("save-changes")
+const saveStage = saveChanges.closest(".stage")
+let saveTimer
+function finishSave(message, result = "") {
+  clearTimeout(saveTimer)
+  saveStage.dataset.result = result
+  saveChanges.disabled = false
+  saveChanges.removeAttribute("aria-busy")
+  report(saveChanges, message)
+}
+saveStage.addEventListener("examplechange", () => finishSave(""))
+saveChanges.addEventListener("click", event => {
+  if (saveChanges.disabled) return
+  const keyboard = event.detail === 0 && document.activeElement === saveChanges
+  const fail = saveChanges.hasAttribute("data-fail-next")
+  saveStage.dataset.result = ""
+  saveChanges.setAttribute("aria-busy", "true")
+  saveChanges.disabled = true
+  report(saveChanges, "Saving…")
+  saveTimer = setTimeout(() => {
+    if (fail) {
+      const control = byId("fail-next-save")
+      control.checked = false
+      control.dispatchEvent(new Event("input"))
+      finishSave("Save failed. Try again.", "error")
+    } else finishSave("Changes saved", "success")
+    if (keyboard && document.activeElement === document.body && current.id === "button") {
+      saveChanges.focus({preventScroll:true})
+    }
+  }, 1200)
+})
+
+for (const id of ["button", "colour", "alert"]) {
   byId(id).addEventListener("click", event => {
-    const button = event.target.closest("[data-cell-action]")
-    if (button) report(button, "You pressed “" + (button.getAttribute("aria-label") || button.textContent) + "”.")
+    const button = event.target.closest(".stage [data-cell-action]")
+    if (button && !event.defaultPrevented && !button.closest("[data-guide-actions]") && button !== saveChanges) report(button, "You pressed “" + (button.getAttribute("aria-label") || button.textContent) + "”.")
   })
 }
-for (const id of ["edit", "settings"]) {
-  const form = byId(id)
+{
+  const form = byId("settings")
   form.addEventListener("reset", () => report(form, "Defaults restored."))
   form.addEventListener("submit", event => {
     event.preventDefault()
     const values = new FormData(form)
-    report(form, "Saved “" + values.get("project") + "”" + (id === "settings"
-      ? " · " + byId("visibility").selectedOptions[0].textContent + " · Summary " + (values.has("activity") ? "on" : "off") : ""))
+    report(form, "Saved “" + values.get("project") + "” · " + byId("visibility").selectedOptions[0].textContent +
+      " · Summary " + (values.has("activity") ? "on" : "off"))
   })
 }
+byId("menu-draft").addEventListener("reset", event => {
+  report(event.target, "Original title restored.")
+  queueMicrotask(() => byId("menu-draft-title").dispatchEvent(new Event("change",{bubbles:true})))
+})
+byId("menu-draft-title").addEventListener("input", event => report(event.target, ""))
 byId("menu-draft").onsubmit = event => event.preventDefault()
 byId("menu-draft").addEventListener("click", event => {
   const command = event.target.closest("[data-cell-command]")
-  if (!command || command.type === "reset") return
+  if (!command || command.type === "reset" || event.defaultPrevented) return
   const title = byId("menu-draft-title")
   title.value = command.value === "duplicate" ? title.value + " copy" : ""
+  report(title, command.value === "duplicate" ? "Name the new copy." : "Title cleared.")
+  title.dispatchEvent(new Event("change",{bubbles:true}))
   requestAnimationFrame(() => { title.focus(); title.select() })
 })
 
@@ -388,12 +658,14 @@ byId("rename-form").addEventListener("reset", () => draft.setCustomValidity(""))
 byId("rename-form").addEventListener("submit", event => {
   event.preventDefault()
   const name = draft.value.trim()
-  if (name.length < 3) {
-    draft.setCustomValidity("Use at least three characters.")
+  const taken = name.toLowerCase() === "studio notes"
+  if (name.length < 3 || taken) {
+    draft.setCustomValidity(taken ? "Studio notes is already in use." : "Use at least three characters.")
     draft.reportValidity()
     return
   }
   draft.defaultValue = draft.value = name
+  draft.dispatchEvent(new Event("rename"))
   byId("dialog").querySelector("[data-cell-row] > [data-cell-type=title]").textContent = name
   const dialog = draft.closest("dialog")
   if (dialog.matches(":modal")) dialog.close()

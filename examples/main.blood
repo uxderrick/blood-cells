@@ -54,7 +54,7 @@ priv fn guide(source: str) -> str {
     chapter(mut nav, mut pages, parts, "Content", [feedback_pages(), avatar_pages(), block_pages(), basic_pages()])
     let html = """
     <!doctype html>
-    <html lang="en" data-cell="auto">
+    <html lang="en" data-cell="dark">
     <head>
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -71,17 +71,43 @@ priv fn guide(source: str) -> str {
       </script>
       <script defer src="blood-cell.js"></script>
       <script defer src="highlight.js"></script>
+      <link rel="stylesheet" href="guide-extra.css">
       <script defer src="guide.js"></script>
+      <script defer src="preview.js"></script>
+      <script defer src="share.js"></script>
+      <script defer src="empty.js"></script>
+      <script defer src="properties.js"></script>
+      <script defer src="play.js"></script>
+      <script defer src="quality.js"></script>
+      <script defer src="scenarios.js"></script>
     </head>
     <body>
+    <template id="theme-branches">
+      <svg viewBox="0 0 1000 800" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-linecap="round">
+        <path d="M1000 0 C942 74 892 28 825 122 S691 170 618 284 S430 322 341 460 S130 508 0 696
+          M825 122 C774 204 835 278 756 370 S664 589 552 800
+          M618 284 C560 333 477 232 356 287 S165 298 0 234"/>
+        <path opacity=".58" d="M825 122 Q756 111 666 59 T449 25 M756 370 Q825 419 848 505 T1000 659
+          M341 460 Q287 547 347 619 T393 800 M356 287 Q275 309 218 380 T0 428
+          M756 370 Q645 373 567 512 T347 619 M618 284 Q670 340 622 420
+          M848 505 Q774 542 822 721 M341 460 Q257 483 175 460 M356 287 Q392 219 281 132"/>
+      </svg>
+    </template>
     """
     html.push(symbols())
+    html.push(playground_controls())
+    html.push("<template id=\"action-icons\">")
+    html.push(blood_cell.action(label: "Plus", glyph: .Plus, icon_only: true).html())
+    html.push(blood_cell.action(label: "Check", glyph: .Check, icon_only: true).html())
+    html.push(blood_cell.action(label: "Arrow", glyph: .Arrow, icon_only: true).html())
+    html.push(blood_cell.action(label: "Close", glyph: .Close, icon_only: true).html())
+    html.push("</template>")
     html.push("""
       <a href="#main" class="skip">Skip to example</a>
       <header class="topbar"><div class="mast frame">
         <div class="identity">
           <button id="browse" class="tool" aria-label="Browse pages" aria-controls="index" aria-expanded="false"><svg aria-hidden="true"><use href="#i-menu"/></svg></button>
-          <a class="brand" aria-label="Blood Cell" href="#overview">
+          <a class="brand" aria-label="Back to Blood Cell" href="index.html">
             <!-- cell-mark -->
             <span>Blood Cell</span>
           </a>
@@ -101,9 +127,9 @@ priv fn guide(source: str) -> str {
         </div>
         <fieldset id="theme" class="segment">
           <legend class="sr">Appearance</legend>
-          <label title="Use device appearance"><input type="radio" name="theme" aria-label="System" value="auto" checked><svg aria-hidden="true"><use href="#i-system"/></svg></label>
+          <label title="Use device appearance"><input type="radio" name="theme" aria-label="System" value="auto"><svg aria-hidden="true"><use href="#i-system"/></svg></label>
           <label title="Light"><input type="radio" name="theme" aria-label="Light" value="light"><svg aria-hidden="true"><use href="#i-light"/></svg></label>
-          <label title="Dark"><input type="radio" name="theme" aria-label="Dark" value="dark"><svg aria-hidden="true"><use href="#i-dark"/></svg></label>
+          <label title="Dark"><input type="radio" name="theme" aria-label="Dark" value="dark" checked><svg aria-hidden="true"><use href="#i-dark"/></svg></label>
         </fieldset>
       </div></header>
       <div class="frame layout">
@@ -173,8 +199,9 @@ priv fn example(id: str, caption: str, sample: blood_cell.Fragment, code: str, e
           <button data-view="preview" aria-pressed="true">Preview</button>
           <button data-view="code" aria-pressed="false">Code</button>
         </div>
-        <button class="tool invert" aria-label="Switch preview theme" title="Switch preview theme"><svg aria-hidden="true"><use href="#i-dark"/></svg></button>
+        <button class="tool invert" aria-label="Switch preview theme" title="Switch preview theme"><svg aria-hidden="true"><use href="#i-dark"/><use href="#i-light"/></svg></button>
         <button class="tool copy" aria-label="Copy example" title="Copy example"><svg aria-hidden="true"><use href="#i-copy"/></svg></button>
+        <button type="button" class="tool share" aria-label="Copy playground link" title="Copy playground link"><svg aria-hidden="true"><use href="#i-link"/></svg></button>
       </div>
     </div>
     <div class="example-body"><div class="stage" data-cell="inherit"><div class="sample">

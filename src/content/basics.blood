@@ -1,15 +1,36 @@
 namespace blood_cell
 
+@derive(Copy, Eq)
+pub enum EmptyIcon { None, Folder, Search, Check, Offline }
+
+@derive(Copy, Eq)
+pub enum EmptyAlign { Center, Start }
+
+priv fn empty_mark(icon: EmptyIcon) -> str {
+    let path = match icon {
+        .None => { return "" }
+        .Folder => "M3 9h18M3 17V7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"
+        .Search => "M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6"
+        .Check => "M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM8 12l3 3 5-6"
+        .Offline => "M3 3l18 18M7 8a5 5 0 0 0 0 10h10M10 5a6 6 0 0 1 8 5 4 4 0 0 1 3 6"
+    }
+    "<svg aria-hidden=\"true\" width=\"28\" height=\"28\" viewBox=\"0 0 24 24\" fill=\"none\"><path d=\"$path\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+}
+
 /// Name what is missing and offer a way forward when one is available.
 pub struct EmptyState {
     pub title: str
     pub description: str = ""
+    pub icon: EmptyIcon = .None
+    pub align: EmptyAlign = .Center
     pub actions: Vec<Fragment> = []
 }
 
 pub fn empty_state(options: EmptyState) -> Fragment {
-    let html = "<div data-cell-empty>"
-    html.push("<strong data-cell-type=\"title\">${escape(options.title)}</strong>")
+    let start = flag("data-cell-start", options.align is .Start)
+    let html = "<div data-cell-empty$start>"
+    html.push(empty_mark(options.icon))
+    html.push("<strong data-cell-type=\"prompt\">${escape(options.title)}</strong>")
     if !options.description.is_empty() {
         html.push("<span data-cell-note>${escape(options.description)}</span>")
     }
@@ -17,6 +38,14 @@ pub fn empty_state(options: EmptyState) -> Fragment {
         html.push(row(options.actions).markup)
     }
     html.push("</div>")
+    fragment(move html)
+}
+
+/// Swap two non-interactive results with a checkbox, including without scripts.
+pub fn when_checked(control: Check, selected: Fragment, otherwise: Fragment) -> Fragment {
+    let html = "<div data-cell-stack data-cell-conditional>"
+    html.push(check(control).markup)
+    html.push("<div role=\"status\" aria-atomic=\"true\"><div>${selected.markup}</div><div>${otherwise.markup}</div></div></div>")
     fragment(move html)
 }
 
@@ -68,18 +97,29 @@ pub fn progress(options: Progress) -> Fragment {
 
 priv fn basic_styles() -> str {
     """
-    [data-cell] div[data-cell-empty] {
+    [data-cell] [data-cell-conditional]:has(> div:first-child input:checked) > [role=status] > :last-child,
+    [data-cell] [data-cell-conditional]:not(:has(> div:first-child input:checked)) > [role=status] > :first-child {
+      display: none;
+    }
+    [data-cell] div[data-cell-empty]:not([hidden]) {
       display: grid;
       justify-items: center;
       text-align: center;
-      padding: var(--cell-pad-card);
+      grid-template-columns: minmax(0, 1fr);
+      padding: var(--cell-pad-card) var(--cell-gap);
+      overflow-wrap: anywhere;
       gap: var(--cell-gap);
     }
+    [data-cell] [data-cell-empty] > svg { color: var(--cell-supporting-text); margin-block-end: var(--cell-gap); }
+    [data-cell] [data-cell-empty] > [data-cell-note] { max-inline-size: 36ch; text-wrap: pretty; }
+    [data-cell] div[data-cell-empty][data-cell-start] { justify-items: start; text-align: start; }
+    [data-cell] div[data-cell-empty][data-cell-start] > [data-cell-row] { justify-content: start; }
     [data-cell] div[data-cell-empty] > [data-cell-row] {
+      max-inline-size: 100%;
       justify-content: center;
       margin-block-start: var(--cell-gap);
     }
-    [data-cell] [data-cell-item] {
+    [data-cell] [data-cell-item]:not([hidden]) {
       display: flex;
       align-items: center;
       flex-wrap: wrap;

@@ -26,6 +26,12 @@ priv fn content_styles() -> str {
     [data-cell] [data-cell-card-head] :is(h2,h3,h4,h5,h6,p) { margin: 0; }
     [data-cell] [data-cell-card-foot] { justify-content: end; gap: var(--cell-gap); }
     [data-cell] [data-cell-divider] { margin: 0; border: 0; border-block-start: 1px solid var(--cell-divider); }
+    [data-cell] [data-cell-divider][aria-orientation=vertical] {
+      border: 0; border-inline-start: 1px solid var(--cell-divider);
+      align-self: stretch; min-block-size: 1em;
+    }
+    [data-cell] [data-cell-divider][data-cell-spacious] { margin-block: var(--cell-pair); }
+    [data-cell] [data-cell-divider][data-cell-spacious][aria-orientation=vertical] { margin: 0 var(--cell-pair); }
     [data-cell] [data-cell-badge] {
       display: inline-flex;
       align-items: center;

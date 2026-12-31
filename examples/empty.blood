@@ -1,0 +1,68 @@
+namespace specimen
+
+priv fn sample_empty_state() -> blood_cell.Fragment {
+    blood_cell.empty_state(
+        title: "No projects yet",
+        description: "Start from scratch or explore a sample.",
+        icon: .Folder, align: .Center,
+        actions: [
+            blood_cell.action(label: "Create project"),
+            blood_cell.action(label: "Try a sample", look: .Secondary)
+        ]
+    )
+}
+
+priv fn sample_empty_state_search() -> blood_cell.Fragment {
+    blood_cell.stack([
+        blood_cell.text_entry(id: "find-project", name: "query", label: "Search projects", value: "Winter"),
+        blood_cell.empty_state(
+            title: "No matching projects", description: "Try another name or clear the search.",
+            icon: .Search, actions: [blood_cell.action(label: "Clear search", look: .Secondary)]
+        )
+    ])
+}
+
+priv fn sample_empty_state_tags() -> blood_cell.Fragment {
+    blood_cell.stack([
+        blood_cell.check(id: "archived-only", name: "archived", label: "Archived only", checked: true),
+        blood_cell.empty_state(
+            title: "No archived projects", icon: .Folder,
+            actions: [blood_cell.action(label: "Clear filters", look: .Secondary)]
+        )
+    ])
+}
+
+priv fn sample_empty_state_retry() -> blood_cell.Fragment {
+    blood_cell.empty_state(
+        title: "Projects couldn’t load", description: "Check your connection and try again.",
+        icon: .Offline, actions: [blood_cell.action(label: "Retry")]
+    )
+}
+
+priv fn empty_tools() -> str {
+    let html = play_picker("empty-icon", "Icon", "Folder", ["None", "Folder", "Search", "Check", "Offline"])
+    html.push(play_picker("empty-align", "Alignment", "Center", ["Start", "Center"]))
+    for option in ["description", "primary", "secondary"] {
+        html.push(blood_cell.check(
+            id: "show-$option", name: "show-$option", label: "Show $option", checked: true
+        ).html())
+    }
+    html.push("<template id=\"empty-marks\">")
+    for icon in [blood_cell.EmptyIcon.Folder, .Search, .Check, .Offline] {
+        html.push(blood_cell.empty_state(title: "", icon: icon).html())
+    }
+    html.push("</template><template id=\"project-results\">")
+    html.push(blood_cell.stack([
+        blood_cell.item(title: "Spring issue", description: "Editorial"),
+        blood_cell.item(title: "Studio visits", description: "Research")
+    ]).html())
+    html.push("</template><template id=\"project-created\">")
+    html.push(blood_cell.item(
+        title: "Untitled project", description: "Project created",
+        aside: .Some(blood_cell.action(label: "Undo", look: .Text))
+    ).html())
+    html.push("</template><template id=\"project-replay\">")
+    html.push(blood_cell.action(label: "Simulate failure", look: .Text).html())
+    html.push("</template>")
+    html
+}

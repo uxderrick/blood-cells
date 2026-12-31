@@ -6,7 +6,8 @@ priv fn block_variants(id: str) -> Vec<Variant> {
             variant("card_compact", "Compact card", sample_card_compact())
         ]
         "badge" => [
-            variant("badge_row", "Beside a title", sample_badge_row())
+            variant("badge_row", "Beside a title", sample_badge_row()),
+            variant("badge_review", "Editorial review", sample_badge_review())
         ]
         "disclosure" => [
             variant("disclosure_card", "Within a card", sample_disclosure_card()),
@@ -14,13 +15,15 @@ priv fn block_variants(id: str) -> Vec<Variant> {
             variant("disclosure_fields", "With fields", sample_disclosure_fields())
         ]
         "divider" => [
-            variant("divider_sections", "Labelled sections", sample_divider_sections())
+            variant("divider_sections", "Labelled sections", sample_divider_sections()),
+            variant("divider_receipt", "Order summary", sample_divider_receipt())
         ]
         "dialog" => [
             variant("dialog_sizes", "Paper sizes", sample_dialog_sizes())
         ]
         "metric" => [
-            variant("metric_total", "Monthly total", sample_metric_total())
+            variant("metric_total", "Monthly total", sample_metric_total()),
+            variant("metric_quote", "Ticket estimate", sample_metric_quote())
         ]
         _ => []
     }
@@ -68,10 +71,10 @@ priv fn sample_disclosure_fields() -> blood_cell.Fragment {
         label: "Add a gift note", open: true,
         body: blood_cell.stack([
             blood_cell.text_entry(
-                id: "alt-block-gift-title", name: "occasion", label: "Occasion"
+                id: "alt-block-gift-title", name: "occasion", label: "Occasion", value: ""
             ),
             blood_cell.multiline(
-                id: "alt-block-gift-note", name: "message", label: "Message", rows: 2
+                id: "alt-block-gift-note", name: "message", label: "Message", value: "", rows: 2
             )
         ])
     )
