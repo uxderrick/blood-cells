@@ -50,10 +50,19 @@ priv fn basic_pages() -> Vec<Page> {
 
 priv fn basic_variants(id: str) -> Vec<Variant> {
     match id {
-        "empty_state" => [variant("empty_state_help", "With a first step", sample_empty_state_help())]
+        "empty_state" => [
+            variant("empty_state_help", "With a first step", sample_empty_state_help()),
+            variant("empty_state_filter", "Filter a reading list", sample_empty_state_filter())
+        ]
         "item" => [variant("item_setting", "With a preference", sample_item_setting())]
-        "kbd" => [variant("kbd_pair", "Two keys together", sample_kbd_pair())]
-        "progress" => [variant("progress_unknown", "Unknown total", sample_progress_unknown())]
+        "kbd" => [
+            variant("kbd_pair", "Two keys together", sample_kbd_pair()),
+            variant("kbd_search", "Clear a search", sample_kbd_search())
+        ]
+        "progress" => [
+            variant("progress_unknown", "Unknown total", sample_progress_unknown()),
+            variant("progress_download", "Offline reading", sample_progress_download())
+        ]
         _ => []
     }
 }

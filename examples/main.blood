@@ -76,6 +76,7 @@ priv fn guide(source: str) -> str {
       <script defer src="preview.js"></script>
       <script defer src="share.js"></script>
       <script defer src="play.js"></script>
+      <script defer src="scenarios.js"></script>
     </head>
     <body>
     """

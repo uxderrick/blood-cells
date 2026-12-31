@@ -532,28 +532,31 @@ saveChanges.addEventListener("click", event => {
   }, 1200)
 })
 
-for (const id of ["button", "button-group", "colour", "empty-state", "alert"]) {
+for (const id of ["button", "colour", "empty-state", "alert"]) {
   byId(id).addEventListener("click", event => {
     const button = event.target.closest(".stage [data-cell-action]")
     if (button && button !== saveChanges) report(button, "You pressed “" + (button.getAttribute("aria-label") || button.textContent) + "”.")
   })
 }
-for (const id of ["edit", "settings"]) {
-  const form = byId(id)
+{
+  const form = byId("settings")
   form.addEventListener("reset", () => report(form, "Defaults restored."))
   form.addEventListener("submit", event => {
     event.preventDefault()
     const values = new FormData(form)
-    report(form, "Saved “" + values.get("project") + "”" + (id === "settings"
-      ? " · " + byId("visibility").selectedOptions[0].textContent + " · Summary " + (values.has("activity") ? "on" : "off") : ""))
+    report(form, "Saved “" + values.get("project") + "” · " + byId("visibility").selectedOptions[0].textContent +
+      " · Summary " + (values.has("activity") ? "on" : "off"))
   })
 }
+byId("menu-draft").addEventListener("reset", event => report(event.target, "Original title restored."))
+byId("menu-draft-title").addEventListener("input", event => report(event.target, ""))
 byId("menu-draft").onsubmit = event => event.preventDefault()
 byId("menu-draft").addEventListener("click", event => {
   const command = event.target.closest("[data-cell-command]")
   if (!command || command.type === "reset") return
   const title = byId("menu-draft-title")
   title.value = command.value === "duplicate" ? title.value + " copy" : ""
+  report(title, command.value === "duplicate" ? "Name the new copy." : "Title cleared.")
   requestAnimationFrame(() => { title.focus(); title.select() })
 })
 
@@ -601,8 +604,9 @@ byId("rename-form").addEventListener("reset", () => draft.setCustomValidity(""))
 byId("rename-form").addEventListener("submit", event => {
   event.preventDefault()
   const name = draft.value.trim()
-  if (name.length < 3) {
-    draft.setCustomValidity("Use at least three characters.")
+  const taken = name.toLowerCase() === "studio notes"
+  if (name.length < 3 || taken) {
+    draft.setCustomValidity(taken ? "Studio notes is already in use." : "Use at least three characters.")
     draft.reportValidity()
     return
   }

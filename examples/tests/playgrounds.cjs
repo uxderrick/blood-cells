@@ -50,7 +50,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
    }
    return {bad,count,fields}
   })
-  console.log(width,res,errors.slice(0,3));assert.equal(res.count,86);assert.equal(res.fields,167);assert.deepEqual(res.bad,[]);assert.deepEqual(errors,[])
+  console.log(width,res,errors.slice(0,3));assert.equal(res.count,93);assert.equal(res.fields,182);assert.deepEqual(res.bad,[]);assert.deepEqual(errors,[])
  }
  }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

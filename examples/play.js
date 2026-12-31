@@ -186,6 +186,9 @@
    const walker=document.createTreeWalker(sample,NodeFilter.SHOW_TEXT)
    while(walker.nextNode()&&bindings.length<2){
     const node=walker.currentNode,el=node.parentElement
+    if(example.id==='avatar-profile'&&el.matches('[data-cell-avatar]'))continue
+    if(example.id==='kbd-search'&&el.matches('kbd'))continue
+    if(example.id==='badge-review'&&el.matches('[data-cell-badge]'))continue
     if(example.id==='input-username'&&el.hasAttribute('data-cell-note'))continue
     if(!node.data.trim()||el.closest('script,option,textarea,svg,dialog,template,[popover],.sample [hidden],.sr,[data-cell-table-hidden]'))continue
     if(el.closest('[data-cell-picker], [data-cell-panel], [role=option], [data-cell-combo], [data-cell-selection]'))continue
@@ -212,6 +215,12 @@
      target.toggleAttribute('data-fail-next',checked)
      write(source.indexOf(note),note.length,checked?'// Simulate a failed save, then allow a retry.':note)
     })
+   }
+   if(example.id==='form-example'){
+    failureControl(sample.querySelector('form'),'// Save the project and its digest preference together.','fail-next-project')
+   }
+   if(example.id==='progress-download'){
+    failureControl(sample.querySelector('button'),'// Save the articles for offline reading.','fail-next-download')
    }
    if(example.id==='button-save'){
     failureControl(sample.querySelector('button'),'// Set busy to true while the save is in progress.','fail-next-save')

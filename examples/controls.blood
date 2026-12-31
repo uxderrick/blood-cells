@@ -142,6 +142,7 @@ priv fn sample_textarea() -> blood_cell.Fragment {
 }
 
 priv fn sample_form() -> blood_cell.Fragment {
+    // Save the project and its digest preference together.
     blood_cell.submission(
         id: "edit", label: "Edit project",
         body: blood_cell.stack([

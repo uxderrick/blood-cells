@@ -53,17 +53,17 @@
 
 .example:not(.playing) .share{display:none}
 
-:is(#button-save,#switch-notifications) .adjustments>div:has(input[name=fail]){flex-basis:9rem}
+:is(#button-save,#switch-notifications,#progress-download,#form-example) .adjustments>div:has(input[name=fail]){flex-basis:9rem}
 @media(prefers-reduced-motion:no-preference){
  #switch-notifications [data-result=error] .cell-choice-mark::before{transition-duration:260ms}
 }
 @media(prefers-reduced-motion:reduce){
  #switch-notifications .cell-choice-mark,#switch-notifications .cell-choice-mark::before{transition:none}
 }
-:is(#button-save,#switch-notifications) [data-result=error] output{color:var(--cell-error)}
-:is(#button-save,#switch-notifications) .stage output{display:block;min-block-size:1.5em}
-:is(#button-save,#switch-notifications) [data-result=success] output{color:var(--cell-confirm)}
-:is(#button-save,#switch-notifications) [data-result=success] output::before{
+:is(#button-save,#switch-notifications,#progress-download,#form-example) [data-result=error] output{color:var(--cell-error)}
+:is(#button-save,#switch-notifications,#progress-download,#form-example) .stage output{display:block;min-block-size:1.5em}
+:is(#button-save,#switch-notifications,#progress-download,#form-example) [data-result=success] output{color:var(--cell-confirm)}
+:is(#button-save,#switch-notifications,#progress-download,#form-example) [data-result=success] output::before{
  content:"";display:inline-block;inline-size:.65em;block-size:.35em;
  border:solid currentColor;border-width:0 0 1.5px 1.5px;
  transform:translateY(-.2em) rotate(-45deg);margin-inline-end:.5em
@@ -79,3 +79,8 @@
 @media(prefers-reduced-motion:no-preference){
  :is(#username-note[data-state=checking],#switch-notifications [data-result=saving] output)::before{animation:cell-turn 800ms linear infinite}
 }
+
+.stage.scenario output { overflow-wrap:anywhere; max-inline-size:100% }
+.stage.scenario[data-result=error] output { color:var(--cell-error) }
+#empty-state-filter .sample [hidden] { display:none }
+:is(#avatar-profile,#divider-receipt,#metric-quote,#kbd-search) .sample { width:min(100%,20rem) }

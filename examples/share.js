@@ -45,7 +45,7 @@ const sharePlayground = (() => {
       const theme = params.get("theme")
       if (params.get("play") !== "1" || !["dark", "light"].includes(theme)) return false
       // Links created before the failure control always simulated success.
-      if (["button-save", "switch-notifications"].includes(example.id) && !params.has("fail")) params.set("fail", "0")
+      if (["button-save", "switch-notifications", "form-example"].includes(example.id) && !params.has("fail")) params.set("fail", "0")
       if (params.size !== bindings.length + 2) return false
       const values = new Map()
       for (const {control} of bindings) {
