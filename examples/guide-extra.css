@@ -82,5 +82,13 @@
 
 .stage.scenario output { overflow-wrap:anywhere; max-inline-size:100% }
 .stage.scenario[data-result=error] output { color:var(--cell-error) }
-#empty-state-filter .sample [hidden] { display:none }
 :is(#avatar-profile,#divider-receipt,#metric-quote,#kbd-search) .sample { width:min(100%,20rem) }
+
+#empty-state .stage > output { position:absolute; inline-size:1px; block-size:1px; overflow:hidden; clip-path:inset(50%) }
+#empty-state-example .adjustments > [data-cell-field]:has(input) { flex-basis:45% }
+#empty-state-example .adjustments > [data-cell-field]:has(select) { flex-basis:45% }
+#empty-state-retry .sample [data-cell-stack] > button { justify-self:start }
+@media(max-width:480px){
+ #empty-state-example .adjustments > [data-cell-field]:has(input[data-cell-entry]) { flex-basis:100% }
+ #empty-state-example .adjustments > div:has([data-cell-choice]) { flex-basis:100% }
+}

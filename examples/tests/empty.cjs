@@ -1,0 +1,107 @@
+const { chromium } = require('playwright')
+const assert = require('node:assert/strict')
+
+async function emptyState() {
+  const browser = await chromium.launch({channel:'chrome'})
+  const origin = process.env.GUIDE_ORIGIN || 'http://127.0.0.1:4203'
+  try {
+    const page = await browser.newPage({hasTouch:true})
+    const errors = []
+    page.on('pageerror', error => errors.push(error.message))
+    page.setDefaultTimeout(4000)
+    await page.addInitScript(() => Object.defineProperty(navigator, 'clipboard', {
+      value:{writeText:async text => { window.copied = text }}
+    }))
+    await page.goto(origin + '/guide.html#empty-state')
+    const section = name => page.locator('#empty-state-' + name)
+    const filter = section('filter')
+    const box = page.locator('#unread-only')
+    const original = await filter.locator('.sample').innerHTML()
+    await box.press('Space')
+    await filter.locator('.copy').click()
+    const snippet = await page.evaluate(() => window.copied)
+    assert.match(snippet, /blood_cell.when_checked/)
+    assert.match(snippet, /checked: false/)
+    assert.match(await filter.locator('.sample').ariaSnapshot(), /status:[\s\S]*The night garden/)
+    await filter.locator('[data-view=play]').click()
+    await filter.locator('.share').click()
+    const url = await page.evaluate(() => window.copied)
+    assert.match(url,/checked=0/)
+    await filter.getByRole('button',{name:'Reset'}).click()
+    assert(await box.isChecked())
+    assert(await filter.locator('[data-cell-item]').isHidden())
+    await page.goto(url)
+    const frame = page.frameLocator('#guide')
+    await frame.locator('#empty-state-filter [data-cell-item]').waitFor()
+    assert(!await frame.locator('#unread-only').isChecked())
+    await page.goto(origin + '/guide.html#empty-state')
+
+    const main = section('example')
+    for (const name of ['Create project', 'Try a sample']) {
+      const button = main.getByRole('button',{name,exact:true})
+      await button.press('Enter')
+      const undo = main.getByRole('button',{name:'Undo'})
+      assert(await undo.evaluate(el=>el.matches(':focus')))
+      await undo.press('Space')
+      assert(await button.evaluate(el=>el.matches(':focus')))
+    }
+    await main.locator('[data-view=play]').click()
+    const pick = async (index,name) => {
+      await main.locator('[data-cell-trigger]').nth(index).click()
+      await main.getByRole('option',{name,exact:true}).click()
+    }
+    await pick(0,'Search')
+    await pick(1,'Start')
+    assert.match(await main.locator('code').textContent(),/icon: .Search, align: .Start/)
+    const preview = main.locator('[data-cell-empty]')
+    assert.equal(await preview.evaluate(el => getComputedStyle(el).textAlign),'start')
+    await main.getByLabel('Show description').uncheck()
+    await main.getByLabel('Show primary').uncheck()
+    await main.getByLabel('Show secondary').uncheck()
+    assert(await preview.locator('[data-cell-row]').isHidden())
+    assert(await preview.locator('[data-cell-note]').isHidden())
+    assert.match(await main.locator('code').textContent(),/actions: \[\]/)
+    await main.getByRole('button',{name:'Reset'}).click()
+    assert.equal(await preview.locator('button:visible').count(),2)
+
+    await page.setViewportSize({width:320,height:800})
+    await page.emulateMedia({reducedMotion:'reduce'})
+    await page.locator('#theme label[title=Light]').tap()
+    await main.getByLabel('Primary label').fill('A'.repeat(64))
+    assert(await preview.evaluate(el => el.scrollWidth <= el.clientWidth))
+    await page.locator('#find-project').fill('Spring')
+    assert.equal(await section('search').locator('[data-cell-item]:visible').count(),1)
+    await page.locator('#find-project').fill('Missing')
+    await section('search').getByRole('button',{name:'Clear search'}).tap()
+    assert.equal(await section('search').locator('[data-cell-item]:visible').count(),2)
+    await section('search').locator('[data-view=play]').tap()
+    assert.match(await section('search').locator('code').textContent(),/value: ""/)
+    await section('search').getByRole('button',{name:'Reset'}).tap()
+    assert.equal(await page.locator('#find-project').inputValue(),'Winter')
+    await section('tags').getByRole('button',{name:'Clear filters'}).tap()
+    assert(!await page.locator('#archived-only').isChecked())
+    assert.match(await section('tags').locator('code').textContent(),/checked: false/)
+    const retry = section('retry').getByRole('button',{name:'Retry'})
+    await retry.press('Enter')
+    assert.equal(await retry.getAttribute('aria-busy'),'true')
+    await section('retry').getByRole('button',{name:'Simulate failure'}).click()
+    assert(await retry.isVisible())
+    assert.deepEqual(errors,[])
+    await page.close()
+
+    // Only the library stylesheet, without the guide's global [hidden] override.
+    const plain = await browser.newPage({javaScriptEnabled:false,forcedColors:'active'})
+    await plain.setContent('<link rel="stylesheet" href="'+origin+'/blood-cell-components.css">'+
+      '<main data-cell="light">'+original+original.replaceAll('unread-only','second')+
+      '<div data-cell-empty hidden>Hidden</div><div data-cell-item hidden>Hidden</div></main>')
+    assert.equal(await plain.locator('[hidden]:visible').count(),0)
+    assert.equal(await plain.locator('[data-cell-empty]:visible').count(),2)
+    await plain.locator('#unread-only').press('Space')
+    assert.equal(await plain.locator('[data-cell-empty]:visible').count(),1)
+    assert.equal(await plain.locator('[data-cell-item]:visible').count(),1)
+    console.log('Empty state examples, focus, live results, sharing, reset and standalone rendering passed')
+  } finally {
+    await browser.close()
+  }
+}
+emptyState().catch(error => { console.error(error); process.exitCode=1 })

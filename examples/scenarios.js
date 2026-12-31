@@ -118,13 +118,6 @@
     byId("metric-quote").querySelector("[data-cell-metric]").textContent = valid ? "€" + field.valueAsNumber * 18 : "—"
     feedback(field, valid ? "" : "Choose 1 to 12 passes.", valid ? "" : "error")
   }, "input")
-  function filter(box) {
-    const list = byId("empty-state-filter")
-    list.querySelector("[data-cell-empty]").hidden = !box.checked
-    list.querySelector("[data-cell-item]").hidden = box.checked
-  }
-  filter(byId("unread-only"))
-  onValue("unread-only", filter)
   onValue("article-query", field => {
     const query = field.value.trim().toLowerCase()
     const match = ["The night garden", "Studio notes"].find(title => title.toLowerCase().includes(query))

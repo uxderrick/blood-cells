@@ -33,7 +33,7 @@
    const property=control.type==='checkbox'?'checked':'value'
    const initial=control[property]
    control.addEventListener('input',()=>render(control))
-   if(control.type==='text')control.addEventListener('blur',()=>{if(!control.value.trim())control.value=initial})
+   if(control.type==='text')control.addEventListener('blur',()=>{if(!control.value.trim()&&!control.hasAttribute('data-allow-empty'))control.value=initial})
    bindings.push({control,initial,apply,property})
    return control
   }
@@ -48,19 +48,19 @@
    control.value=initial
    control.maxLength=Math.max(64,initial.length)
    panel.append(field)
-   track(control,apply)
+   return track(control,apply)
   }
   function picker(id,apply){
    const select=document.getElementById('play-'+id)
    panel.append(select.closest('[data-cell-field]'))
-   track(select,apply)
+   return track(select,apply)
   }
   // Resolve edits against the original example, even when two fields have the same new text.
   function renderFields(changed){
    const edits=[]
    for(const {control,apply,initial,property} of bindings){
     const value=control[property]
-    apply(property==='value'&&!value.trim()?initial:value,(start,length,text,skip=0)=>{
+    apply(property==='value'&&!value.trim()&&!control.hasAttribute('data-allow-empty')?initial:value,(start,length,text,skip=0)=>{
      edits.push({start,length,text,skip,highlight:control===changed})
     })
    }
@@ -93,7 +93,9 @@
     write(start,token.length,quoted(value))
    })
   }
-  if(isButton){
+  if(example.id==='empty-state-example'){
+   renderAction=emptyPlayground({sample,panel,entry,picker,track,quoted})
+  }else if(isButton){
    const button=sample.querySelector('button')
    const label=button.querySelector('span')
    const icons=document.getElementById('action-icons').content
@@ -206,6 +208,20 @@
      write(source.indexOf(token),token.length,quoted(value))
     })
    }
+   if(example.id==='empty-state-search'){
+    const query=sample.querySelector('#find-project')
+    const token=quoted(query.value)
+    const edit=entry('Query',query.value,(value,write)=>{
+     if(query.value!==value)query.value=value
+     write(source.indexOf(token),token.length,quoted(value))
+    })
+    edit.setAttribute('data-allow-empty','')
+    query.maxLength=edit.maxLength
+    query.addEventListener('input',()=>{
+     edit.value=query.value
+     render(edit)
+    })
+   }
    function failureControl(target,note,id){
     const field=fields.querySelector('#fail-next-save').closest('label').parentElement.cloneNode(true)
     const fail=field.querySelector('input')
@@ -225,7 +241,7 @@
    if(example.id==='button-save'){
     failureControl(sample.querySelector('button'),'// Set busy to true while the save is in progress.','fail-next-save')
    }
-   if(['checkbox-example','switch-example','switch-notifications','toggle-example'].includes(example.id)){
+   if(['checkbox-example','switch-example','switch-notifications','toggle-example','empty-state-filter','empty-state-tags'].includes(example.id)){
     const input=sample.querySelector('input')
     const field=fields.querySelector('[data-cell-choice]').parentElement.cloneNode(true)
     const state=field.querySelector('input')
@@ -244,7 +260,7 @@
      render(highlightEdit?state:undefined)
     }
     input.addEventListener('change',()=>{
-     if(example.classList.contains('playing'))syncChecked(true)
+     if(example.id.startsWith('empty-state-')||example.classList.contains('playing'))syncChecked(true)
     })
     if(example.id==='switch-notifications'){
      const fail=failureControl(input,'// Save the preference when it changes.','fail-next-notification')

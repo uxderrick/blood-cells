@@ -7,7 +7,7 @@ priv fn primitives(id: str) -> Vec<str> {
         "number_field" => ["number_field", "BoundedField"]
         "field_group" => ["field_group", "Fragment"]
         "input_group" => ["text_entry", "TextEntry"]
-        "empty_state" => ["empty_state", "EmptyState"]
+        "empty_state" => ["empty_state", "EmptyState", "EmptyIcon", "EmptyAlign", "when_checked"]
         "item" => ["item", "Item"]
         "kbd" => ["kbd"]
         "progress" => ["progress", "Progress"]

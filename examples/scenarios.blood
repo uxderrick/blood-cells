@@ -32,11 +32,11 @@ priv fn sample_metric_quote() -> blood_cell.Fragment {
 }
 
 priv fn sample_empty_state_filter() -> blood_cell.Fragment {
-    blood_cell.stack([
-        blood_cell.check(id: "unread-only", name: "unread", label: "Unread only", checked: true),
-        blood_cell.empty_state(title: "All caught up", description: "No unread articles."),
+    blood_cell.when_checked(
+        blood_cell.Check { id: "unread-only", name: "unread", label: "Unread only", checked: true },
+        blood_cell.empty_state(title: "All caught up", description: "Turn off Unread only to see what you’ve read.", icon: .Check),
         blood_cell.item(title: "The night garden", description: "Read yesterday")
-    ])
+    )
 }
 
 priv fn sample_kbd_search() -> blood_cell.Fragment {

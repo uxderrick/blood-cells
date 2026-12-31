@@ -532,7 +532,7 @@ saveChanges.addEventListener("click", event => {
   }, 1200)
 })
 
-for (const id of ["button", "colour", "empty-state", "alert"]) {
+for (const id of ["button", "colour", "alert"]) {
   byId(id).addEventListener("click", event => {
     const button = event.target.closest(".stage [data-cell-action]")
     if (button && button !== saveChanges) report(button, "You pressed “" + (button.getAttribute("aria-label") || button.textContent) + "”.")
