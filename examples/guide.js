@@ -410,10 +410,43 @@ setup.querySelector(".prompt").onclick = event => {
 function report(source, message) {
   source.closest(".stage").querySelector("output").textContent = message
 }
+// The guide simulates a request. Editing the example cancels any pending result.
+const saveChanges = byId("save-changes")
+const saveStage = saveChanges.closest(".stage")
+let saveTimer
+function finishSave(message, result = "") {
+  clearTimeout(saveTimer)
+  saveStage.dataset.result = result
+  saveChanges.disabled = false
+  saveChanges.removeAttribute("aria-busy")
+  report(saveChanges, message)
+}
+saveStage.addEventListener("examplechange", () => finishSave(""))
+saveChanges.addEventListener("click", event => {
+  if (saveChanges.disabled) return
+  const keyboard = event.detail === 0 && document.activeElement === saveChanges
+  const fail = saveChanges.hasAttribute("data-fail-next")
+  saveStage.dataset.result = ""
+  saveChanges.setAttribute("aria-busy", "true")
+  saveChanges.disabled = true
+  report(saveChanges, "Saving…")
+  saveTimer = setTimeout(() => {
+    if (fail) {
+      const control = byId("fail-next-save")
+      control.checked = false
+      control.dispatchEvent(new Event("input"))
+      finishSave("Save failed. Try again.", "error")
+    } else finishSave("Changes saved", "success")
+    if (keyboard && document.activeElement === document.body && current.id === "button") {
+      saveChanges.focus({preventScroll:true})
+    }
+  }, 1200)
+})
+
 for (const id of ["button", "button-group", "colour", "empty-state", "alert"]) {
   byId(id).addEventListener("click", event => {
     const button = event.target.closest(".stage [data-cell-action]")
-    if (button) report(button, "You pressed “" + (button.getAttribute("aria-label") || button.textContent) + "”.")
+    if (button && button !== saveChanges) report(button, "You pressed “" + (button.getAttribute("aria-label") || button.textContent) + "”.")
   })
 }
 for (const id of ["edit", "settings"]) {

@@ -71,6 +71,7 @@ priv fn playground_controls() -> str {
     html.push(blood_cell.text_entry(id: "play-text", name: "text", label: "Text", size: .Compact).html())
     html.push(blood_cell.check(id: "play-checked", name: "checked", label: "Checked").html())
     html.push(blood_cell.action(label: "Reset", look: .Text, size: .Compact, disabled: true).html())
+    html.push(blood_cell.check(id: "fail-next-save", name: "fail", label: "Fail next save").html())
     html.push("</template><div id=\"play-pickers\" hidden>")
     html.push(play_picker("image", "Image", "Summit", ["Summit", "Forest", "Lake", "Sunrise"]))
     html.push(play_picker("scale", "Size", "All", ["All", "Tiny", "Small", "Compact", "Regular", "Roomy", "Large"]))

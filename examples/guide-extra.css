@@ -52,3 +52,13 @@
 }
 
 .example:not(.playing) .share{display:none}
+
+#button-save .adjustments>div:has([data-cell-choice]){flex-basis:9rem}
+#button-save [data-result=error] output{color:var(--cell-error)}
+#button-save .stage output{display:block;min-block-size:1.5em}
+#button-save [data-result=success] output{color:var(--cell-confirm)}
+#button-save [data-result=success] output::before{
+ content:"";display:inline-block;inline-size:.65em;block-size:.35em;
+ border:solid currentColor;border-width:0 0 1.5px 1.5px;
+ transform:translateY(-.2em) rotate(-45deg);margin-inline-end:.5em
+}

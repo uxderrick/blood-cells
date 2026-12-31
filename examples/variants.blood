@@ -16,7 +16,8 @@ priv fn variants(id: str) -> Vec<Variant> {
         "button" => [
             variant("button_looks", "Emphasis", sample_button_looks()),
             variant("button_sizes", "Sizes", sample_button_sizes()),
-            variant("button_states", "Icons and states", sample_button_states())
+            variant("button_states", "Icons and states", sample_button_states()),
+            variant("button_save", "Saving changes", sample_button_save())
         ]
         "button_group" => [variant("group_column", "Vertical layout", sample_group_column())]
         "input" => [
@@ -55,6 +56,11 @@ priv fn sample_button_sizes() -> blood_cell.Fragment {
         .{ label: "Roomy", size: .Roomy },
         .{ label: "Large", size: .Large }
     ])
+}
+
+priv fn sample_button_save() -> blood_cell.Fragment {
+    // Set busy to true while the save is in progress.
+    blood_cell.action(id: "save-changes", label: "Save changes", busy: false)
 }
 
 priv fn sample_button_states() -> blood_cell.Fragment {

@@ -201,6 +201,15 @@
      write(source.indexOf(token),token.length,quoted(value))
     })
    }
+   if(example.id==='button-save'){
+    const fail=fields.querySelector('#fail-next-save')
+    panel.append(fail.closest('label').parentElement)
+    const note='// Set busy to true while the save is in progress.'
+    track(fail,(checked,write)=>{
+     sample.querySelector('button').toggleAttribute('data-fail-next',checked)
+     write(source.indexOf(note),note.length,checked?'// Simulate a failed save, then allow a retry.':note)
+    })
+   }
    if(['checkbox-example','switch-example','toggle-example'].includes(example.id)){
     const input=sample.querySelector('input')
     const field=fields.querySelector('[data-cell-choice]').parentElement.cloneNode(true)
