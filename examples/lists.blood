@@ -95,6 +95,7 @@ priv fn sample_searchable_select() -> blood_cell.Fragment {
     blood_cell.search_picker(
         id: "folder", name: "folder", label: "Destination", required: true,
         placeholder: "Choose a folder", search_label: "Search folders",
+        empty: "No folders found. Try a shorter name.",
         items: [
             .{ label: "Working drafts", value: "drafts", group: "Personal" },
             .{ label: "Archive", value: "archive", group: "Personal",
@@ -113,6 +114,7 @@ priv fn sample_multi_select() -> blood_cell.Fragment {
     blood_cell.multi_picker(
         id: "topics", name: "topics", label: "Topics",
         placeholder: "Add topics", search_label: "Search topics",
+        note: "Choose up to three topics.",
         items: [
             .{ label: "Planning", value: "plan", selected: true },
             .{ label: "Interviews", value: "interviews" },
@@ -130,6 +132,7 @@ priv fn sample_menu() -> blood_cell.Fragment {
         id: "commands", label: "Title actions",
         items: [
             .{ label: "Name a copy", value: "duplicate" },
+            .{ label: "Publish", value: "publish", disabled: true },
             .{ label: "Restore original", value: "reset", kind: .Reset },
             .{ label: "Clear title", value: "clear", destructive: true }
         ]
@@ -185,7 +188,7 @@ priv fn sample_table() -> blood_cell.Fragment {
 
 priv fn sample_tabs() -> blood_cell.Fragment {
     blood_cell.tab_set(
-        id: "sections", label: "Project",
+        id: "sections", label: "Project", initial_key: "details", vertical: false,
         tabs: [
             .{ label: "Details", key: "details",
                body: blood_cell.text("Field notes collects interviews for the spring issue.") },

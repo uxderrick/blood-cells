@@ -65,7 +65,7 @@ priv fn sample_date_picker() -> blood_cell.Fragment {
     blood_cell.date_picker(
         id: "visit-day", name: "visit", label: "Visit date", required: true,
         value: "2027-05-08", min: "2027-05-01", max: "2027-05-31", step: "7",
-        note: "The studio opens on Saturdays in May."
+        note: "Choose a date within the booking window."
     )
 }
 
@@ -81,7 +81,7 @@ priv fn sample_number_field() -> blood_cell.Fragment {
     blood_cell.number_field(
         id: "print-copies", name: "copies", label: "Copies",
         value: "100", min: "25", max: "500", step: "25",
-        note: "Order in packs of 25, up to 500 copies."
+        note: "Each pack costs €8."
     )
 }
 
@@ -108,8 +108,8 @@ priv fn sample_input_group_suffix() -> blood_cell.Fragment {
 
 priv fn sample_field_group() -> blood_cell.Fragment {
     blood_cell.field_group("Exhibition dates", [
-        blood_cell.date_picker(id: "show-opens", name: "opens", label: "Opening day"),
-        blood_cell.date_picker(id: "show-closes", name: "closes", label: "Closing day")
+        blood_cell.date_picker(id: "show-opens", name: "opens", label: "Opening day", value: ""),
+        blood_cell.date_picker(id: "show-closes", name: "closes", label: "Closing day", value: "")
     ])
 }
 

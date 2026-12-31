@@ -92,3 +92,16 @@
  #empty-state-example .adjustments > [data-cell-field]:has(input[data-cell-entry]) { flex-basis:100% }
  #empty-state-example .adjustments > div:has([data-cell-choice]) { flex-basis:100% }
 }
+
+[data-guide-actions]:empty {display:none}
+[data-guide-actions]{justify-content:center}
+#rename [data-guide-actions]{margin-block-start:var(--cell-gap)}
+#table [data-guide-actions]{justify-self:end}
+#table .stage:has([data-guide-actions]:not([hidden])) [data-cell-table]{
+  scrollbar-width:thin;scrollbar-color:var(--cell-divider) transparent
+}
+.adjustments > [data-cell-field]:has(textarea,[data-cell-date]){flex-basis:12rem}
+.adjustments textarea{resize:vertical;min-height:4rem}
+@media(max-width:480px){
+ .adjustments > [data-cell-field]:has([data-cell-date],textarea){flex-basis:100%}
+}

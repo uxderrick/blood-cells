@@ -33,7 +33,19 @@ pub fn badge(label: str, tone: BadgeTone = .Neutral) -> Fragment {
 
 /// Use a thematic break between groups that have their own meaning.
 pub fn divider() -> Fragment {
-    fragment("<hr data-cell-divider>")
+    styled_divider(Divider {})
+}
+
+@derive(Copy, Eq)
+pub struct Divider {
+    pub vertical: bool = false
+    pub spacious: bool = false
+}
+
+pub fn styled_divider(options: Divider) -> Fragment {
+    let axis = if options.vertical { " aria-orientation=\"vertical\"" } else { "" }
+    let space = flag("data-cell-spacious", options.spacious)
+    fragment("<hr data-cell-divider$axis$space>")
 }
 
 /// Arrange blocks vertically with the same inset as a card.

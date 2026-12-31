@@ -23,9 +23,12 @@ async function share(){
     const id=example.id
     example.querySelector('[data-view=play]').click()
     const panel=example.querySelector('.adjustments')
-    for(const control of panel.querySelectorAll('input,select')){
+    for(const control of panel.querySelectorAll('input,select,textarea')){
      if(control.type==='checkbox')control.checked=!control.checked
      else if(control.tagName==='SELECT')control.selectedIndex=control.selectedIndex===0?1:0
+     else if(control.type==='date')control.value='2027-05-15'
+     else if(control.type==='number')control.value='3'
+     else if(control.maxLength===20)control.value='studio_guest_42'
      else control.value='New "text" #? + & % $5 ✓ '+result.length
      control.dispatchEvent(new Event('input'))
      control.dispatchEvent(new Event('change'))
@@ -35,7 +38,7 @@ async function share(){
     example.querySelector('.share').click()
     await Promise.resolve()
     result.push({id,url:window.copied,code:example.querySelector('.source').textContent,
-     values:[...panel.querySelectorAll('input,select')].map(el=>el.type==='checkbox'?el.checked:el.value),
+     values:[...panel.querySelectorAll('input,select,textarea')].map(el=>el.type==='checkbox'?el.checked:el.value),
      preview:example.querySelector('.sample').textContent,
      theme:example.querySelector('.stage').dataset.cell==='light'?'light':'dark'})
    }
@@ -53,7 +56,7 @@ async function share(){
    assert.equal(await example.locator('.source').textContent(),item.code,item.id)
    assert.equal(await example.locator('.sample').textContent(),item.preview,item.id)
    assert.equal(await example.locator('.stage').getAttribute('data-cell'),item.theme,item.id)
-   assert.deepEqual(await example.locator('.adjustments :is(input,select)').evaluateAll(els=>
+   assert.deepEqual(await example.locator('.adjustments :is(input,select,textarea)').evaluateAll(els=>
     els.map(el=>el.type==='checkbox'?el.checked:el.value)),item.values,item.id)
   }
   const button=links.find(item=>item.id==='button-example')

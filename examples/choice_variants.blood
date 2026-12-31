@@ -25,10 +25,11 @@ priv fn sample_checkbox_required() -> blood_cell.Fragment {
 priv fn sample_checkbox_group_alerts() -> blood_cell.Fragment {
     blood_cell.check_set(
         id: "alt-choice-alerts", name: "alerts", legend: "Notify me about",
-        note: "Leave both unchecked to mute this recording.",
+        note: "Choose up to two. Leave all unchecked to mute.",
         items: [
             .{ label: "New comments", value: "comments", checked: true },
-            .{ label: "New versions", value: "versions", checked: true }
+            .{ label: "New versions", value: "versions", checked: true },
+            .{ label: "Mentions", value: "mentions" }
         ]
     )
 }

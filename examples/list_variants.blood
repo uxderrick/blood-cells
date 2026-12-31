@@ -93,7 +93,7 @@ priv fn sample_table_empty() -> blood_cell.Fragment {
 
 priv fn sample_tabs_vertical() -> blood_cell.Fragment {
     blood_cell.tab_set(
-        id: "alt-list-visit", label: "Plan a visit", vertical: true, select_on_focus: true,
+        id: "alt-list-visit", label: "Plan a visit", initial_key: "0", vertical: true, select_on_focus: true,
         tabs: [
             .{ label: "Hours", body: blood_cell.text("Open daily from 10 am to 6 pm.") },
             .{ label: "Admission", body: blood_cell.text("Entry is free on Fridays.") },

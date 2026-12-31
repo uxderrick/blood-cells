@@ -99,9 +99,14 @@ priv fn sample_item_setting() -> blood_cell.Fragment {
 }
 
 priv fn sample_kbd() -> blood_cell.Fragment {
-    blood_cell.group([
-        blood_cell.text("Press "), blood_cell.kbd("Escape"),
-        blood_cell.text(" to close the dialog.")
+    blood_cell.stack([
+        blood_cell.group([
+            blood_cell.text("Press "), blood_cell.kbd("Escape"),
+            blood_cell.text(" to close the dialog.")
+        ]),
+        blood_cell.modal_opener(target: "key-demo", label: "Try shortcut"),
+        blood_cell.modal(id: "key-demo", title: "Keyboard shortcut",
+            body: blood_cell.row([blood_cell.kbd("Escape"), blood_cell.text("Close dialog")]))
     ])
 }
 

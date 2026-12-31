@@ -71,10 +71,10 @@ priv fn sample_disclosure_fields() -> blood_cell.Fragment {
         label: "Add a gift note", open: true,
         body: blood_cell.stack([
             blood_cell.text_entry(
-                id: "alt-block-gift-title", name: "occasion", label: "Occasion"
+                id: "alt-block-gift-title", name: "occasion", label: "Occasion", value: ""
             ),
             blood_cell.multiline(
-                id: "alt-block-gift-note", name: "message", label: "Message", rows: 2
+                id: "alt-block-gift-note", name: "message", label: "Message", value: "", rows: 2
             )
         ])
     )

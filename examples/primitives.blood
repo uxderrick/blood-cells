@@ -24,7 +24,7 @@ priv fn primitives(id: str) -> Vec<str> {
         "combo_box" => ["combo_box", "ComboBox"]
         "dialog" => ["modal_opener", "modal", "ModalOpener", "Modal"]
         "disclosure" => ["disclosure", "Disclosure"]
-        "divider" => ["divider"]
+        "divider" => ["divider", "styled_divider", "Divider"]
         "form" => ["submission", "Submission", "Method", "field_group"]
         "input" => ["text_entry", "TextEntry", "EntryKind"]
         "menu" => ["action_menu", "ActionMenu", "Command"]

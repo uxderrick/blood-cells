@@ -20,13 +20,15 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
      const panel=ex.querySelector('.adjustments')
      const reset=panel.querySelector(':scope > button[data-cell-action]')
      if(!reset){bad.push(ex.id+' missing Blood Cell Reset');continue}
-     for(const el of panel.querySelectorAll('input,select')){
+     for(const el of panel.querySelectorAll('input,select,textarea')){
       if(!el.matches('[data-cell-entry], [data-cell-choice=check] input, [data-cell-picker] select[hidden]'))bad.push(ex.id+' plain control')
       if(!el.id||document.getElementById(el.id)!==el)bad.push(ex.id+' duplicate id')
       if(el.tagName==='SELECT'&&!el.parentElement.querySelector('[data-cell-trigger]'))bad.push(ex.id+' no picker')
       fields++;const html=sample.innerHTML;
       if(el.type==='checkbox')el.checked=!el.checked
-      else if(el.tagName==='INPUT')el.value='Edited "Label"'
+      else if(el.type==='date')el.value='2027-05-15'
+      else if(el.type==='number')el.value='3'
+      else if(el.tagName==='INPUT'||el.tagName==='TEXTAREA')el.value='Edited "Label"'
       else el.selectedIndex=el.selectedIndex===0?1:0
       el.dispatchEvent(new Event('input'))
       if(pre.textContent===initial)bad.push(ex.id+' unchanged code '+el.id)
@@ -50,7 +52,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
    }
    return {bad,count,fields}
   })
-  console.log(width,res,errors.slice(0,3));assert.equal(res.count,96);assert.equal(res.fields,198);assert.deepEqual(res.bad,[]);assert.deepEqual(errors,[])
+  console.log(width,res,errors.slice(0,3));assert.equal(res.count,96);assert.equal(res.fields,270);assert.deepEqual(res.bad,[]);assert.deepEqual(errors,[])
  }
  }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

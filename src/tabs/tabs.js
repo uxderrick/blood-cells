@@ -8,7 +8,7 @@
     const enabled = tabs.filter(tab => !tab.hasAttribute('aria-disabled'))
     if (!enabled.length || tabs.length !== panels.length) return
 
-    const vertical = root.hasAttribute('data-cell-tab-vertical')
+    const vertical = () => root.hasAttribute('data-cell-tab-vertical')
     const wrap = root.hasAttribute('data-cell-tab-wrap')
     const automatic = root.hasAttribute('data-cell-tab-auto')
     const key = tab => tab.dataset.cellTabKey
@@ -16,7 +16,7 @@
     let stop = selected
 
     strip.setAttribute('role', 'tablist')
-    strip.setAttribute('aria-orientation', vertical ? 'vertical' : 'horizontal')
+    strip.setAttribute('aria-orientation', vertical() ? 'vertical' : 'horizontal')
     tabs.forEach((tab, i) => {
       const panel = panels[i]
       tab.removeAttribute('href')
@@ -34,7 +34,7 @@
 
     // Scroll only the strip. A late font change must not move the page.
     function reveal(tab) {
-      if (vertical || strip.scrollWidth <= strip.clientWidth) return
+      if (vertical() || strip.scrollWidth <= strip.clientWidth) return
       const bounds = strip.getBoundingClientRect()
       const box = tab.getBoundingClientRect()
       if (box.left < bounds.left) strip.scrollLeft += box.left - bounds.left
@@ -121,9 +121,9 @@
         return
       }
 
-      const rtl = !vertical && getComputedStyle(strip).direction === 'rtl'
-      const next = vertical ? 'ArrowDown' : rtl ? 'ArrowLeft' : 'ArrowRight'
-      const back = vertical ? 'ArrowUp' : rtl ? 'ArrowRight' : 'ArrowLeft'
+      const rtl = !vertical() && getComputedStyle(strip).direction === 'rtl'
+      const next = vertical() ? 'ArrowDown' : rtl ? 'ArrowLeft' : 'ArrowRight'
+      const back = vertical() ? 'ArrowUp' : rtl ? 'ArrowRight' : 'ArrowLeft'
       let destination
       if (pressed === 'Home') destination = 0
       else if (pressed === 'End') destination = enabled.length - 1
@@ -140,7 +140,7 @@
     })
 
     reveal(selected)
-    if (!vertical && typeof ResizeObserver !== 'undefined') {
+    if (!vertical() && typeof ResizeObserver !== 'undefined') {
       const observer = new ResizeObserver(() => {
         reveal(enabled.includes(document.activeElement) ? document.activeElement : selected)
       })

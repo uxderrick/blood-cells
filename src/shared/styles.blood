@@ -10,6 +10,7 @@ pub fn styles_for(families: Vec<Family>) -> str {
     if families.is_empty() { return css }
     css.push("@layer blood-cell {\n")
     css.push("""
+    [data-cell] [hidden]:not([hidden="until-found"]) { display: none !important; }
     [data-cell] [data-cell-field] {
       display: grid;
       gap: var(--cell-gap);

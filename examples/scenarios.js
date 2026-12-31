@@ -12,13 +12,18 @@
     stage.classList.add("scenario")
     const refresh = () => update(control)
     control.addEventListener(event, refresh)
-    if (["choice-transcript", "choice-loop", "about"].includes(id)) stage.addEventListener("examplechange", refresh)
+    if (["choice-transcript", "choice-loop", "about", "print-copies", "portfolio-path", "visit-day"].includes(id)) stage.addEventListener("examplechange", refresh)
   }
 
   function review(id, outcomes) {
     const buttons = byId(id).querySelectorAll(".sample button")
     buttons.forEach((button, index) => {
-      button.addEventListener("click", () => feedback(button, outcomes[index]))
+      const original = button.textContent.trim()
+      button.addEventListener("click", event => {
+        if(event.defaultPrevented)return
+        const label = button.textContent.trim()
+        feedback(button, original === label ? outcomes[index] : label + " · Done")
+      })
     })
   }
   review("button-group-example", ["Draft approved", "Returned to the author", "Draft discarded"])
@@ -29,19 +34,21 @@
     feedback(field, remaining === 0 ? "Character limit reached" : remaining + " characters left")
   }, "input")
   onValue("visit-day", field => {
-    if (!field.validity.valid) return feedback(field, "Choose a Saturday in May.", "error")
+    if (!field.value || !field.validity.valid) return feedback(field, "Choose an available date.", "error")
     const day = field.valueAsDate.toLocaleDateString("en", {month:"long", day:"numeric", timeZone:"UTC"})
     feedback(field, day + " · Studio tour at 10 am")
   })
   onValue("print-copies", field => {
-    if (!field.value || !field.validity.valid) return feedback(field, "Choose 25 to 500 in steps of 25.", "error")
-    const packs = field.valueAsNumber / 25
+    if (!field.value || !field.validity.valid) return feedback(field, "Choose " + field.min + " to " + field.max + " in steps of " + field.step + ".", "error")
+    const packs = field.valueAsNumber / Number(field.step)
+    if (!Number.isInteger(packs)) return feedback(field, "Choose a whole number of packs.", "error")
     feedback(field, packs + (packs === 1 ? " pack" : " packs") + " · €" + packs * 8)
   }, "input")
   onValue("portfolio-path", field => {
     const path = field.value.trim()
     const valid = /^[a-z0-9]+(-[a-z0-9]+)*$/.test(path)
-    feedback(field, !path ? "" : valid ? "work/" + path : "Use lowercase letters, numbers and single hyphens.",
+    const prefix = field.parentElement.textContent.trim().replace(/\s+\/$/, "/")
+    feedback(field, !path ? "" : valid ? prefix + path : "Use lowercase letters, numbers and single hyphens.",
       path && !valid ? "error" : "")
   }, "input")
   function exhibition() {
@@ -92,10 +99,17 @@
     const badge = byId("card-example").querySelector("[data-cell-badge]")
     badge.textContent = ready ? "Approved" : "In review"
     badge.dataset.cellBadge = ready ? "confirm" : "caution"
+    feedback(badge, ready ? "Review complete" : "Review in progress")
   }
   onValue("guide-links", checklist)
   onValue("guide-captions", checklist)
-  onValue("basic-offline", box => feedback(box, box.checked ? "Available offline" : "Offline copy removed"))
+  let offlineTimer
+  onValue("basic-offline", box => {
+    clearTimeout(offlineTimer)
+    if (!box.checked) return feedback(box, "Offline copy removed")
+    feedback(box, "Saving offline…")
+    offlineTimer = setTimeout(() => feedback(box, "Available offline", "success"), 700)
+  })
 
   onValue("profile-name", field => {
     const name = field.value.trim()
@@ -109,13 +123,10 @@
     const badge = byId("badge-review").querySelector("[data-cell-badge]")
     badge.textContent = box.checked ? "In review" : "Draft"
     badge.dataset.cellBadge = box.checked ? "caution" : "neutral"
-  })
-  onValue("add-frame", box => {
-    byId("divider-receipt").querySelector("[data-cell-metric]").textContent = box.checked ? "€40" : "€24"
+    feedback(box, badge.textContent)
   })
   onValue("ticket-count", field => {
     const valid = field.value && field.validity.valid
-    byId("metric-quote").querySelector("[data-cell-metric]").textContent = valid ? "€" + field.valueAsNumber * 18 : "—"
     feedback(field, valid ? "" : "Choose 1 to 12 passes.", valid ? "" : "error")
   }, "input")
   onValue("article-query", field => {
@@ -124,9 +135,10 @@
     feedback(field, query ? match || "No matching articles" : "")
   }, "input")
   byId("article-query").addEventListener("keydown", event => {
-    if (event.key !== "Escape" || event.isComposing) return
+    if (event.key !== byId("kbd-search").querySelector("kbd").textContent || event.isComposing) return
     event.preventDefault()
     event.target.value = ""
+    event.target.dispatchEvent(new Event("input",{bubbles:true}))
     feedback(event.target, "Search cleared")
   })
 
@@ -144,11 +156,16 @@
   const submit = project.querySelector('[type="submit"]')
   const projectFail = byId("fail-next-project")
   let pending
+  let restoreSubmit = false
   function endProjectSave(message, state) {
     clearTimeout(pending)
     submit.disabled = false
     submit.removeAttribute("aria-busy")
     feedback(project, message, state)
+    if (restoreSubmit && document.activeElement === document.body && current.id === "form") {
+      submit.focus({preventScroll:true})
+    }
+    restoreSubmit = false
   }
   project.addEventListener("input", () => endProjectSave(""))
   project.addEventListener("reset", () => endProjectSave("Defaults restored."))
@@ -163,6 +180,7 @@
       projectFail.checked = false
       projectFail.dispatchEvent(new Event("input"))
     }
+    restoreSubmit = document.activeElement === submit && submit.matches(":focus-visible")
     submit.disabled = true
     submit.setAttribute("aria-busy", "true")
     feedback(project, "Saving…")
@@ -180,10 +198,12 @@
 
   function progress(value) {
     bar.value = value
+    if (value) byId("progress-download").querySelector(".adjustments > button").disabled = false
     bar.previousElementSibling.textContent = value + " / " + bar.max
   }
   function finish(message, state) {
     clearInterval(timer)
+    cancel.hidden = true
     download.removeAttribute("aria-busy")
     download.disabled = false
     feedback(download, message, state)
@@ -192,6 +212,14 @@
     finish("")
     progress(0)
   })
+  const cancel = guideAction("Cancel", 1)
+  cancel.hidden = true
+  download.after(cancel)
+  cancel.onclick = () => {
+    finish("Download cancelled")
+    progress(0)
+    download.focus({preventScroll:true})
+  }
   download.addEventListener("click", event => {
     const keyboard = event.detail === 0
     const interrupt = fail.checked
@@ -201,6 +229,7 @@
     }
     if (bar.value === bar.max) progress(0)
     download.disabled = true
+    cancel.hidden = false
     download.setAttribute("aria-busy", "true")
     feedback(download, "Saving articles…")
     timer = setInterval(() => {

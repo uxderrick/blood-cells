@@ -8,7 +8,7 @@ priv fn avatar_pages() -> Vec<Page> {
             caption: "Landscape collections", sample: sample_avatar(),
             tip: "When a name appears beside the avatar, leave the label empty so a screen reader announces it once.",
             options: [
-                "src|The image to crop into a circle.",
+                "src|The image to crop into a circle. With avatar.js, a failed image falls back to initials from the label.",
                 "label|The full name when the avatar stands alone.",
                 "initials|One or two letters to display when no image is supplied."
             ]

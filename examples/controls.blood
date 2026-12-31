@@ -74,6 +74,7 @@ priv fn playground_controls() -> str {
     html.push(blood_cell.check(id: "fail-next-save", name: "fail", label: "Fail next save").html())
     html.push("</template><div id=\"play-pickers\" hidden>")
     html.push(empty_tools())
+    html.push(property_fields())
     html.push(play_picker("image", "Image", "Summit", ["Summit", "Forest", "Lake", "Sunrise"]))
     html.push(play_picker("scale", "Size", "All", ["All", "Tiny", "Small", "Compact", "Regular", "Roomy", "Large"]))
     html.push(play_picker("progress", "Value", "7", ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"]))
@@ -136,7 +137,7 @@ priv fn sample_input() -> blood_cell.Fragment {
 
 priv fn sample_textarea() -> blood_cell.Fragment {
     blood_cell.multiline(
-        id: "about", name: "about", label: "Description",
+        id: "about", name: "about", label: "Description", value: "",
         placeholder: "What belongs in this project?",
         rows: 3, max_length: 200
     )

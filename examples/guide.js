@@ -535,7 +535,7 @@ saveChanges.addEventListener("click", event => {
 for (const id of ["button", "colour", "alert"]) {
   byId(id).addEventListener("click", event => {
     const button = event.target.closest(".stage [data-cell-action]")
-    if (button && button !== saveChanges) report(button, "You pressed “" + (button.getAttribute("aria-label") || button.textContent) + "”.")
+    if (button && !event.defaultPrevented && !button.closest("[data-guide-actions]") && button !== saveChanges) report(button, "You pressed “" + (button.getAttribute("aria-label") || button.textContent) + "”.")
   })
 }
 {
@@ -548,15 +548,19 @@ for (const id of ["button", "colour", "alert"]) {
       " · Summary " + (values.has("activity") ? "on" : "off"))
   })
 }
-byId("menu-draft").addEventListener("reset", event => report(event.target, "Original title restored."))
+byId("menu-draft").addEventListener("reset", event => {
+  report(event.target, "Original title restored.")
+  queueMicrotask(() => byId("menu-draft-title").dispatchEvent(new Event("change",{bubbles:true})))
+})
 byId("menu-draft-title").addEventListener("input", event => report(event.target, ""))
 byId("menu-draft").onsubmit = event => event.preventDefault()
 byId("menu-draft").addEventListener("click", event => {
   const command = event.target.closest("[data-cell-command]")
-  if (!command || command.type === "reset") return
+  if (!command || command.type === "reset" || event.defaultPrevented) return
   const title = byId("menu-draft-title")
   title.value = command.value === "duplicate" ? title.value + " copy" : ""
   report(title, command.value === "duplicate" ? "Name the new copy." : "Title cleared.")
+  title.dispatchEvent(new Event("change",{bubbles:true}))
   requestAnimationFrame(() => { title.focus(); title.select() })
 })
 
@@ -611,6 +615,7 @@ byId("rename-form").addEventListener("submit", event => {
     return
   }
   draft.defaultValue = draft.value = name
+  draft.dispatchEvent(new Event("rename"))
   byId("dialog").querySelector("[data-cell-row] > [data-cell-type=title]").textContent = name
   const dialog = draft.closest("dialog")
   if (dialog.matches(":modal")) dialog.close()

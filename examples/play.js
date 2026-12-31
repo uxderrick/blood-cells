@@ -16,7 +16,7 @@
   }
   setTimeout(()=>mark.replaceWith(...mark.childNodes),1100)
  }
- const quoted=value=>JSON.stringify(value).replaceAll('$','\\$')
+ const quoted=value=>JSON.stringify(value).replaceAll('$',()=> '$$')
  for(const example of document.querySelectorAll('.example')){
   const sample=example.querySelector('.sample'), stage=example.querySelector('.stage')
   const code=example.querySelector('.source code'), source=code.textContent
@@ -61,7 +61,7 @@
    for(const {control,apply,initial,property} of bindings){
     const value=control[property]
     apply(property==='value'&&!value.trim()&&!control.hasAttribute('data-allow-empty')?initial:value,(start,length,text,skip=0)=>{
-     edits.push({start,length,text,skip,highlight:control===changed})
+     edits.push({start,length,text,skip,highlight:control===changed||control.dataset.linked===changed?.id && !!changed})
     })
    }
    let text='',cursor=0
@@ -74,7 +74,11 @@
    }
    return {text:text+source.slice(cursor),ranges}
   }
+  let updating=false
   function render(changedControl){
+   if(updating)return
+   updating=true
+   try {
    const {text,ranges}=renderAction?renderAction(changedControl):renderFields(changedControl)
    const changed=text!==code.textContent
    code.textContent=text
@@ -82,7 +86,8 @@
    colourCode(code)
    if(changed)for(const [start,end] of ranges)markEdit(code,start,end)
    reset.disabled=bindings.every(({control,initial,property})=>control[property]===initial)
-   stage.dispatchEvent(new Event('examplechange'))
+   } finally { updating=false }
+   stage.dispatchEvent(new CustomEvent('examplechange',{detail:changedControl}))
   }
   function literal(node,initial,name){
    const token=JSON.stringify(initial)
@@ -188,6 +193,7 @@
    const walker=document.createTreeWalker(sample,NodeFilter.SHOW_TEXT)
    while(walker.nextNode()&&bindings.length<2){
     const node=walker.currentNode,el=node.parentElement
+    if(skipProperty(example.id,el,node.data))continue
     if(example.id==='avatar-profile'&&el.matches('[data-cell-avatar]'))continue
     if(example.id==='kbd-search'&&el.matches('kbd'))continue
     if(example.id==='badge-review'&&el.matches('[data-cell-badge]'))continue
@@ -198,7 +204,7 @@
     const name=key?key[0].toUpperCase()+key.slice(1):el.closest('label,legend,button,summary')?'Label':'Text'
     literal(node,node.data,panel.querySelector('label')?.textContent===name?name+' 2':name)
    }
-   if(['input-example','textarea-example','input-username'].includes(example.id)){
+   if(['textarea-example','input-username'].includes(example.id)){
     const field=sample.querySelector('[data-cell-entry]')
     const attr=field.value?'value':'placeholder'
     const initial=field[attr]
@@ -260,7 +266,7 @@
      render(highlightEdit?state:undefined)
     }
     input.addEventListener('change',()=>{
-     if(example.id.startsWith('empty-state-')||example.classList.contains('playing'))syncChecked(true)
+     syncChecked(true)
     })
     if(example.id==='switch-notifications'){
      const fail=failureControl(input,'// Save the preference when it changes.','fail-next-notification')
@@ -276,15 +282,17 @@
     })
    }
   }
+  bindProperties({isUpdating:()=>updating,example,stage,sample,source,panel,entry,fields,track,picker,quoted,render,bindings})
   if(!bindings.length)continue
   const reset=isButton?panel.querySelector('[data-cell-action]'):fields.querySelector('[data-cell-action]').cloneNode(true)
   if(!isButton)panel.append(reset)
   function applyValues(values){
    for(const {control,initial,property} of bindings){
     control[property]=values?.get(control.name)??initial
-    if(control.closest('[data-cell-picker]'))control.dispatchEvent(new Event('change'))
+    if(control.closest('[data-cell-picker]')||control.type==='date')control.dispatchEvent(new Event('change'))
    }
    render()
+   stage.dispatchEvent(new Event('examplereset'))
    restorePreference?.()
   }
   reset.onclick=()=>{

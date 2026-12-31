@@ -21,6 +21,12 @@ const sharePlayground = (() => {
     if (control.tagName === "SELECT") {
       return Array.from(control.options).some(option => option.value === value && !option.disabled) ? value : null
     }
+    if (control.type === "date" || control.type === "number") {
+      const probe = control.cloneNode()
+      probe.value = value
+      return probe.value === value ? value : null
+    }
+    if (control.tagName === "TEXTAREA") return value.length <= control.maxLength ? value : null
     return (control.hasAttribute("data-allow-empty") || value.trim()) && value.length <= control.maxLength && !/[\r\n]/.test(value) ? value : null
   }
 
@@ -55,6 +61,9 @@ const sharePlayground = (() => {
         }
         params.set("empty-icon", "None")
         params.set("show-description", "1")
+      }
+      for (const {control, property, initial, optional} of bindings) {
+        if (optional && !params.has(control.name)) params.set(control.name, property === "checked" ? Number(initial) : initial)
       }
       if (params.size !== bindings.length + 2) return false
       const values = new Map()

@@ -26,7 +26,7 @@ priv fn combo_variants(id: str) -> Vec<Variant> {
 
 priv fn sample_combo_box() -> blood_cell.Fragment {
     blood_cell.combo_box(
-        id: "material", name: "material", label: "Cover material",
+        id: "material", name: "material", label: "Cover material", value: "",
         placeholder: "Choose or type a material",
         suggestions: ["Canvas", "Cotton", "Linen", "Recycled paper"]
     )

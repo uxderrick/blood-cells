@@ -41,7 +41,7 @@ priv fn sample_empty_state_filter() -> blood_cell.Fragment {
 
 priv fn sample_kbd_search() -> blood_cell.Fragment {
     blood_cell.stack([
-        blood_cell.text_entry(id: "article-query", name: "query", label: "Find an article",
+        blood_cell.text_entry(id: "article-query", name: "query", label: "Find an article", value: "",
             placeholder: "Search titles"),
         blood_cell.row([blood_cell.kbd("Escape"), blood_cell.text("Clear search")])
     ])

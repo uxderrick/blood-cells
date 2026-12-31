@@ -3,7 +3,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
  const b=await chromium.launch({channel:'chrome',headless:true});
  try{
  const p=await b.newPage({viewport:{width:1280,height:850},hasTouch:true}),errors=[];p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(4500)
- const url='http://127.0.0.1:4197/guide.html';
+ const url=(process.env.GUIDE_ORIGIN||'http://127.0.0.1:4197')+'/guide.html';
  await p.goto(url+'#switch')
  const loc=s=>p.locator(s);
  async function go(id){

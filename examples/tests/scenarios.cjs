@@ -132,6 +132,8 @@ async function scenarios() {
     assert.equal(await find('#card-example [data-cell-badge]').textContent(),'Approved')
     await open('item-setting')
     await find('#basic-offline').press('Space')
+    await result('item-setting',/Saving offline/)
+    await find('#item-setting output').getByText('Available offline').waitFor()
     await result('item-setting',/Available offline/)
 
     await page.setViewportSize({width:360,height:820})

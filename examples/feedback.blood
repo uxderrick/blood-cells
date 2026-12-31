@@ -48,13 +48,13 @@ priv fn feedback_variants(id: str) -> Vec<Variant> {
 
 priv fn sample_accordion() -> blood_cell.Fragment {
     blood_cell.accordion(
-        id: "feedback-visit", label: "Studio visit",
+        id: "feedback-visit", label: "Studio visit", multiple: false,
         items: [
             .{ label: "Opening hours", open: true,
                body: blood_cell.text("Tuesday to Saturday, 10 am to 6 pm. Last entry is at 5 pm.") },
-            .{ label: "Getting here",
+            .{ label: "Getting here", open: false,
                body: blood_cell.text("Follow the path beside the canal to the blue gate.") },
-            .{ label: "What to bring",
+            .{ label: "What to bring", open: false,
                body: blood_cell.text("Bring your booking code. We provide tools and aprons.") }
         ]
     )
@@ -86,7 +86,7 @@ priv fn sample_accordion_unavailable() -> blood_cell.Fragment {
 
 priv fn sample_alert() -> blood_cell.Fragment {
     blood_cell.alert(
-        title: "The front entrance is closed",
+        title: "The front entrance is closed", intent: .Notice, announce: .Off,
         text: "Use the courtyard gate for all workshops this week."
     )
 }
