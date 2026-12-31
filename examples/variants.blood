@@ -22,7 +22,8 @@ priv fn variants(id: str) -> Vec<Variant> {
         "button_group" => [variant("group_column", "Vertical layout", sample_group_column())]
         "input" => [
             variant("input_amount", "Decimal amount", sample_input_amount()),
-            variant("input_invalid", "Correction", sample_input_invalid())
+            variant("input_invalid", "Correction", sample_input_invalid()),
+            variant("input_username", "Username availability", sample_input_username())
         ]
         "textarea" => [variant("textarea_locked", "Read only", sample_textarea_locked())]
         "form" => [variant("form_group", "Field group", sample_form_group())]
@@ -76,6 +77,15 @@ priv fn sample_group_column() -> blood_cell.Fragment {
         .{ label: "Save and close" },
         .{ label: "Keep editing", look: .Secondary }
     ])
+}
+
+priv fn sample_input_username() -> blood_cell.Fragment {
+    blood_cell.text_entry(
+        id: "username", name: "username", label: "Username",
+        placeholder: "Choose a username", autocomplete: "off",
+        min_length: 3, max_length: 20, pattern: "[A-Za-z0-9_]+",
+        note: "Try alex or alex_42."
+    )
 }
 
 priv fn sample_input_amount() -> blood_cell.Fragment {

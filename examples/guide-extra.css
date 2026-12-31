@@ -62,3 +62,14 @@
  border:solid currentColor;border-width:0 0 1.5px 1.5px;
  transform:translateY(-.2em) rotate(-45deg);margin-inline-end:.5em
 }
+
+#username-note[data-state=error]{color:var(--cell-error)}
+#username-note[data-state=available]{color:var(--cell-confirm)}
+#username-note[data-state=checking]::before{
+ content:"";display:inline-block;inline-size:.75em;block-size:.75em;
+ border:1.5px solid currentColor;border-right-color:transparent;border-radius:50%;
+ margin-inline-end:.45em;vertical-align:-.05em
+}
+@media(prefers-reduced-motion:no-preference){
+ #username-note[data-state=checking]::before{animation:cell-turn 800ms linear infinite}
+}

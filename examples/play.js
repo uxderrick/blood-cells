@@ -185,13 +185,14 @@
    const walker=document.createTreeWalker(sample,NodeFilter.SHOW_TEXT)
    while(walker.nextNode()&&bindings.length<2){
     const node=walker.currentNode,el=node.parentElement
+    if(example.id==='input-username'&&el.hasAttribute('data-cell-note'))continue
     if(!node.data.trim()||el.closest('script,option,textarea,svg,dialog,template,[popover],.sample [hidden],.sr,[data-cell-table-hidden]'))continue
     if(el.closest('[data-cell-picker], [data-cell-panel], [role=option], [data-cell-combo], [data-cell-selection]'))continue
     const key=source.slice(0,source.indexOf(JSON.stringify(node.data))).match(/(label|title|text|description|note|error|prefix|suffix|legend|initials|caption):\s*$/)?.[1]
     const name=key?key[0].toUpperCase()+key.slice(1):el.closest('label,legend,button,summary')?'Label':'Text'
     literal(node,node.data,panel.querySelector('label')?.textContent===name?name+' 2':name)
    }
-   if(['input-example','textarea-example'].includes(example.id)){
+   if(['input-example','textarea-example','input-username'].includes(example.id)){
     const field=sample.querySelector('[data-cell-entry]')
     const attr=field.value?'value':'placeholder'
     const initial=field[attr]

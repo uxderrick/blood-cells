@@ -410,6 +410,52 @@ setup.querySelector(".prompt").onclick = event => {
 function report(source, message) {
   source.closest(".stage").querySelector("output").textContent = message
 }
+// Simulate availability locally. No username leaves the preview.
+function setupUsernameCheck() {
+  const field = byId("username")
+  const note = byId("username-note")
+  const hint = note.textContent
+  const taken = new Set(["alex", "admin", "blood", "derrick", "jane", "john", "test", "username"])
+  let timer
+  note.setAttribute("role", "status")
+  note.setAttribute("aria-atomic", "true")
+  field.spellcheck = false
+  field.autocapitalize = "none"
+
+  function show(state, message) {
+    if (state === "checking") field.setAttribute("aria-busy", "true")
+    else field.removeAttribute("aria-busy")
+    if (state === "error") field.setAttribute("aria-invalid", "true")
+    else field.removeAttribute("aria-invalid")
+    field.setCustomValidity(state === "error" ? message : "")
+    note.dataset.state = state
+    if (note.textContent !== message) note.textContent = message
+  }
+
+  function check(event) {
+    clearTimeout(timer)
+    const name = field.value
+    if (!name || event.isComposing) return show("idle", hint)
+    if (field.validity.patternMismatch || name.length < field.minLength) {
+      const message = field.validity.patternMismatch
+        ? "Use letters, numbers or underscores."
+        : "Use at least 3 characters."
+      show("idle", hint)
+      timer = setTimeout(() => show("error", message), 400)
+      return
+    }
+    show("checking", "Checking availability…")
+    timer = setTimeout(() => {
+      if (taken.has(name.toLowerCase())) show("error", "Username taken. Try another.")
+      else show("available", "Username available")
+    }, 950)
+  }
+
+  field.addEventListener("input", check)
+  field.addEventListener("compositionend", check)
+}
+setupUsernameCheck()
+
 // The guide simulates a request. Editing the example cancels any pending result.
 const saveChanges = byId("save-changes")
 const saveStage = saveChanges.closest(".stage")
