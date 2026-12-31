@@ -6,11 +6,18 @@
 .results small{font:400 .72rem Geist,sans-serif;color:var(--cell-supporting-text)}
 .confirmed{color:var(--cell-primary-action)}
 .adjustments:not([hidden]){display:flex;align-items:flex-end;gap:.7rem;flex-wrap:wrap;padding:.875rem .25rem 1rem}
-.adjustments label{display:grid;gap:.35rem;font-size:.76rem;color:var(--cell-supporting-text);min-width:0;flex:1 1 6.75rem}
-.adjustments label:has(input){flex-basis:10rem}
-.adjustments :is(select,input,button){font:400 .84rem Geist,sans-serif;color:var(--cell-text);border:1px solid var(--cell-divider);border-radius:.5rem;background:var(--cell-card);padding:.35rem .5rem;min-width:0;height:2.15rem}
-.adjustments button{border-color:transparent;background:transparent;cursor:pointer}
-.adjustments button:disabled{color:var(--cell-supporting-text);opacity:.6;cursor:default}
+.adjustments>[data-cell-field]{flex:1 1 6.75rem}
+.adjustments>[data-cell-field]:has([data-cell-entry]){flex-basis:10rem}
+.adjustments:not(#button-controls)>div:has([data-cell-choice]){flex:1 1 6.75rem}
+#button-example .adjustments:not([hidden]){display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+#button-controls>[data-cell-action]{align-self:center}
+#button-example .adjustments>[data-cell-field]:first-child{grid-column:span 2}
+@container(min-width:34rem){
+ #button-example .adjustments>[data-cell-field]:is(:nth-child(4),:nth-child(5)){grid-column:span 2}
+}
+@container(width < 34rem){
+ #button-example .adjustments:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 .adjustments :focus-visible{outline:var(--cell-outline)}
 .ready .playing>.source{position:static;max-height:16rem}
 .playing .sample{overflow-wrap:anywhere}
@@ -29,3 +36,19 @@
 }
 .ready .playing>.source:has(code.highlighted){white-space:pre-wrap;overflow-wrap:anywhere}
 .playing>.source code.highlighted{inline-size:100%}
+
+.adjustments [data-cell-field]{gap:.35rem;min-width:0}
+.adjustments [data-cell-field]>label{font:400 .76rem Geist,sans-serif;color:var(--cell-supporting-text)}
+.adjustments :is([data-cell-trigger],[data-cell-entry]){font-size:.84rem;min-height:2.15rem}
+.playing .code-edit{
+ --edit-color:light-dark(rgb(218 77 24 / .16),rgb(255 124 67 / .2));
+ background:var(--edit-color);border-radius:.2em;box-shadow:0 0 0 2px var(--edit-color);
+ box-decoration-break:clone;
+}
+.playing .code-edit:empty{box-shadow:0 0 0 1px #eb662f}
+@media(prefers-reduced-motion:no-preference){
+ .playing .code-edit{animation:code-edit 1s ease-out forwards}
+ @keyframes code-edit{35%{background-color:var(--edit-color)}to{background-color:transparent;box-shadow:0 0 0 0 transparent}}
+}
+
+.example:not(.playing) .share{display:none}

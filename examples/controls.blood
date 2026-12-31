@@ -66,6 +66,45 @@ priv fn control_pages() -> Vec<Page> {
     ]
 }
 
+priv fn playground_controls() -> str {
+    let html = "<template id=\"play-fields\">"
+    html.push(blood_cell.text_entry(id: "play-text", name: "text", label: "Text", size: .Compact).html())
+    html.push(blood_cell.check(id: "play-checked", name: "checked", label: "Checked").html())
+    html.push(blood_cell.action(label: "Reset", look: .Text, size: .Compact, disabled: true).html())
+    html.push("</template><div id=\"play-pickers\" hidden>")
+    html.push(play_picker("image", "Image", "Summit", ["Summit", "Forest", "Lake", "Sunrise"]))
+    html.push(play_picker("scale", "Size", "All", ["All", "Tiny", "Small", "Compact", "Regular", "Roomy", "Large"]))
+    html.push(play_picker("progress", "Value", "7", ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"]))
+    html.push("</div>")
+    html.push(button_controls())
+    html
+}
+
+priv fn button_controls() -> str {
+    let html = "<div id=\"button-controls\" hidden>"
+    html.push(blood_cell.text_entry(
+        id: "play-label", name: "label", label: "Label", value: "Create", size: .Compact, max_length: 64
+    ).html())
+    html.push(play_picker("look", "Look", "Primary", ["Primary", "Secondary", "Featured", "Suggested", "Text", "Destructive"]))
+    html.push(play_picker("size", "Size", "Regular", ["Tiny", "Small", "Compact", "Regular", "Roomy", "Large"]))
+    html.push(play_picker("glyph", "Icon", "Plus", ["None", "Plus", "Check", "Arrow", "Close"]))
+    html.push(play_picker("kind", "Kind", "Button", ["Button", "Submit", "Reset"]))
+    html.push(blood_cell.check(id: "play-icon-only", name: "icon_only", label: "Icon only").html())
+    html.push(blood_cell.check(id: "play-loading", name: "busy", label: "Loading").html())
+    html.push(blood_cell.check(id: "play-disabled", name: "disabled", label: "Disabled").html())
+    html.push(blood_cell.action(label: "Reset", look: .Text, size: .Compact, disabled: true).html())
+    html.push("</div>")
+    html
+}
+
+priv fn play_picker(key: str, label: str, initial: str, values: Vec<str>) -> str {
+    let items: Vec<blood_cell.Pick> = []
+    for value in values {
+        items.push(blood_cell.Pick { label: value.clone(), value: value.clone(), selected: value == initial })
+    }
+    blood_cell.option_picker(id: "play-$key", name: key.clone(), label: label.clone(), size: .Compact, items: move items).html()
+}
+
 priv fn sample_button() -> blood_cell.Fragment {
     blood_cell.row([
         blood_cell.action(label: "Create", glyph: .Plus),

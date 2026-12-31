@@ -74,11 +74,19 @@ priv fn guide(source: str) -> str {
       <link rel="stylesheet" href="guide-extra.css">
       <script defer src="guide.js"></script>
       <script defer src="preview.js"></script>
+      <script defer src="share.js"></script>
       <script defer src="play.js"></script>
     </head>
     <body>
     """
     html.push(symbols())
+    html.push(playground_controls())
+    html.push("<template id=\"action-icons\">")
+    html.push(blood_cell.action(label: "Plus", glyph: .Plus, icon_only: true).html())
+    html.push(blood_cell.action(label: "Check", glyph: .Check, icon_only: true).html())
+    html.push(blood_cell.action(label: "Arrow", glyph: .Arrow, icon_only: true).html())
+    html.push(blood_cell.action(label: "Close", glyph: .Close, icon_only: true).html())
+    html.push("</template>")
     html.push("""
       <a href="#main" class="skip">Skip to example</a>
       <header class="topbar"><div class="mast frame">
@@ -178,6 +186,7 @@ priv fn example(id: str, caption: str, sample: blood_cell.Fragment, code: str, e
         </div>
         <button class="tool invert" aria-label="Switch preview theme" title="Switch preview theme"><svg aria-hidden="true"><use href="#i-dark"/></svg></button>
         <button class="tool copy" aria-label="Copy example" title="Copy example"><svg aria-hidden="true"><use href="#i-copy"/></svg></button>
+        <button type="button" class="tool share" aria-label="Copy playground link" title="Copy playground link"><svg aria-hidden="true"><use href="#i-link"/></svg></button>
       </div>
     </div>
     <div class="example-body"><div class="stage" data-cell="inherit"><div class="sample">

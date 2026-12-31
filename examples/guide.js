@@ -1,4 +1,4 @@
-// The page owns example state. Form values stay in this document.
+// Only explicitly shared playground properties travel in links.
 const byId = id => document.getElementById(id)
 const root = document.documentElement
 const index = byId("index")
@@ -214,7 +214,7 @@ function highlight() {
 }
 
 function navigate(focus) {
-  const key = location.hash.slice(1)
+  const key = location.hash.slice(1).split("?")[0]
   const aliases = {tables:"table", buttons:"button", fields:"form", choices:"checkbox-group", dropdowns:"searchable-select", cards:"card"}
   const target = byId(Object.hasOwn(aliases,key) ? aliases[key] : key)
   const owner = key === "main" ? current : target?.closest("article") || pages.find(page => key === page.id + "-installation")
@@ -275,10 +275,13 @@ function setMode() {
   root.dataset.cell = byId("theme").querySelector(":checked").value
   for (const example of document.querySelectorAll(".example")) setIcon(example)
 }
-function setIcon(example) {
+function previewTheme(example) {
   const theme = example.querySelector(".stage").dataset.cell
   const mode = theme === "inherit" ? root.dataset.cell : theme
-  const isDark = mode === "dark" || (mode === "auto" && dark.matches)
+  return mode === "dark" || (mode === "auto" && dark.matches) ? "dark" : "light"
+}
+function setIcon(example) {
+  const isDark = previewTheme(example) === "dark"
   example.querySelector(".invert use").setAttribute("href", isDark ? "#i-light" : "#i-dark")
 }
 byId("theme").onchange = () => {
@@ -299,11 +302,11 @@ function setMethod(method) {
 
 let notice
 const confirmations = new WeakMap()
-async function copy(text,control) {
+async function copy(text,control,message = "Copied") {
   const status = byId("feedback")
   try {
     await navigator.clipboard.writeText(text)
-    status.textContent = "Copied"
+    status.textContent = message
   } catch {
     // A local file may not have clipboard permission.
     const dialog = document.createElement("dialog")
@@ -409,7 +412,7 @@ function report(source, message) {
 }
 for (const id of ["button", "button-group", "colour", "empty-state", "alert"]) {
   byId(id).addEventListener("click", event => {
-    const button = event.target.closest("[data-cell-action]")
+    const button = event.target.closest(".stage [data-cell-action]")
     if (button) report(button, "You pressed “" + (button.getAttribute("aria-label") || button.textContent) + "”.")
   })
 }

@@ -1,89 +1,186 @@
 // Keep example state in the original controls. Only edit literal arguments that
 // have an unambiguous counterpart in the rendered example.
 (() => {
+ const fields=document.getElementById('play-fields').content
  const sizes=['Tiny','Small','Compact','Regular','Roomy','Large']
- const looks=['Primary','Secondary','Featured','Suggested','Text','Destructive']
+ // The syntax highlighter emits one node per token. Keep those nodes intact for copying.
+ function markEdit(code,start,end){
+  let offset=0
+  const mark=document.createElement('span')
+  mark.className='code-edit'
+  for(const token of [...code.childNodes]){
+   if(offset===start)token.before(mark)
+   if(offset>=end)break
+   if(offset>=start)mark.append(token)
+   offset+=token.textContent.length
+  }
+  setTimeout(()=>mark.replaceWith(...mark.childNodes),1100)
+ }
  const quoted=value=>JSON.stringify(value).replaceAll('$','\\$')
  for(const example of document.querySelectorAll('.example')){
   const sample=example.querySelector('.sample'), stage=example.querySelector('.stage')
   const code=example.querySelector('.source code'), source=code.textContent
   const segment=example.querySelector('.segment')
-  const panel=document.createElement('div')
+  const isButton=example.id==='button-example'
+  const panel=isButton?document.getElementById('button-controls'):document.createElement('div')
   panel.className='adjustments'
   panel.hidden=true
   const bindings=[]
-  const replacements=new Map()
-  function bind(name,initial,apply,choices){
-   const label=document.createElement('label')
-   label.textContent=name
-   const control=document.createElement(choices?'select':'input')
-   if(choices){
-    for(const choice of choices)control.add(new Option(choice,choice))
-   }else{
-    control.type='text'
-    control.maxLength=Math.max(64,initial.length)
-   }
-   control.value=initial
-   control.addEventListener('input',render)
-   control.addEventListener('blur',()=>{if(!control.value.trim())control.value=initial})
-   label.append(control)
-   panel.append(label)
-   bindings.push({control,initial,apply})
+  let syncChecked
+  let renderAction
+  function track(control,apply){
+   const property=control.type==='checkbox'?'checked':'value'
+   const initial=control[property]
+   control.addEventListener('input',()=>render(control))
+   if(control.type==='text')control.addEventListener('blur',()=>{if(!control.value.trim())control.value=initial})
+   bindings.push({control,initial,apply,property})
    return control
   }
-  function render(){
-   replacements.clear()
-   let text=source
-   for(const {control,apply,initial} of bindings)text=apply(text,control.value.trim()?control.value:initial)
-   if(replacements.size)text=text.replace(/"(?:[^"\\]|\\.)*"/g,token=>replacements.get(token)??token)
+  function entry(name,initial,apply){
+   const field=fields.querySelector('[data-cell-field]').cloneNode(true)
+   const control=field.querySelector('input')
+   const label=field.querySelector('label')
+   control.id=example.id+'-edit-'+bindings.length
+   control.name=control.id
+   label.htmlFor=control.id
+   label.textContent=name
+   control.value=initial
+   control.maxLength=Math.max(64,initial.length)
+   panel.append(field)
+   track(control,apply)
+  }
+  function picker(id,apply){
+   const select=document.getElementById('play-'+id)
+   panel.append(select.closest('[data-cell-field]'))
+   track(select,apply)
+  }
+  // Resolve edits against the original example, even when two fields have the same new text.
+  function renderFields(changed){
+   const edits=[]
+   for(const {control,apply,initial,property} of bindings){
+    const value=control[property]
+    apply(property==='value'&&!value.trim()?initial:value,(start,length,text,skip=0)=>{
+     edits.push({start,length,text,skip,highlight:control===changed})
+    })
+   }
+   let text='',cursor=0
+   const ranges=[]
+   for(const edit of edits.sort((a,b)=>a.start-b.start)){
+    text+=source.slice(cursor,edit.start)
+    if(edit.highlight)ranges.push([text.length+edit.skip,text.length+edit.text.length])
+    text+=edit.text
+    cursor=edit.start+edit.length
+   }
+   return {text:text+source.slice(cursor),ranges}
+  }
+  function render(changedControl){
+   const {text,ranges}=renderAction?renderAction(changedControl):renderFields(changedControl)
+   const changed=text!==code.textContent
    code.textContent=text
    code.classList.remove('highlighted')
    colourCode(code)
-   reset.disabled=bindings.every(({control,initial})=>control.value===initial)
+   if(changed)for(const [start,end] of ranges)markEdit(code,start,end)
+   reset.disabled=bindings.every(({control,initial,property})=>control[property]===initial)
    stage.dispatchEvent(new Event('examplechange'))
   }
   function literal(node,initial,name){
    const token=JSON.stringify(initial)
    const start=source.indexOf(token)
    if(start<0||source.indexOf(token,start+1)>=0)return
-   bind(name,initial,(text,value)=>{
+   entry(name,initial,(value,write)=>{
     node.data=value
-    replacements.set(token,quoted(value))
-    return text
+    write(start,token.length,quoted(value))
    })
   }
-  if(example.id==='button-example'){
+  if(isButton){
    const button=sample.querySelector('button')
    const label=button.querySelector('span')
-   const text=bind('Label',label.textContent,(s,value)=>{label.textContent=value;return s})
-   const look=bind('Look','Primary',(s,value)=>{button.dataset.cellLayer=value.toLowerCase()+'-action';return s},looks)
-   bind('Size','Regular',(s,value)=>{
-    button.dataset.cellSize=value.toLowerCase()
-    const args=['label: '+quoted(text.value.trim()?text.value:'Create'),'glyph: .Plus']
-    if(look.value!=='Primary')args.push('look: .'+look.value)
-    if(value!=='Regular')args.push('size: .'+value)
-    return s.replace(/blood_cell\.action\([^)]*\)/,()=> 'blood_cell.action('+args.join(', ')+')')
-   },sizes)
+   const icons=document.getElementById('action-icons').content
+   const initialLabel=label.textContent
+   const text=track(panel.querySelector('#play-label'))
+   const look=track(panel.querySelector('#play-look'))
+   const size=track(panel.querySelector('#play-size'))
+   const glyph=track(panel.querySelector('#play-glyph'))
+   const kind=track(panel.querySelector('#play-kind'))
+   const iconOnly=track(panel.querySelector('#play-icon-only'))
+   const busy=track(panel.querySelector('#play-loading'))
+   const disabled=track(panel.querySelector('#play-disabled'))
+   let previous={label:quoted(initialLabel),glyph:'.Plus'}
+   renderAction=changed=>{
+    const name=text.value.trim()?text.value:initialLabel
+    button.type=kind.value.toLowerCase()
+    button.dataset.cellLayer=look.value.toLowerCase()+'-action'
+    button.dataset.cellSize=size.value.toLowerCase()
+    button.dataset.cellType=size.value==='Tiny'?'key':size.value==='Small'?'note':'label'
+    button.disabled=busy.checked||disabled.checked
+    if(busy.checked)button.setAttribute('aria-busy','true')
+    else button.removeAttribute('aria-busy')
+
+    iconOnly.disabled=glyph.value==='None'
+    if(iconOnly.disabled)iconOnly.checked=false
+    button.toggleAttribute('data-cell-icon-only',iconOnly.checked)
+    button.replaceChildren()
+    if(glyph.value!=='None'){
+     const icon=icons.querySelector('[aria-label="'+glyph.value+'"] svg')
+     button.append(icon.cloneNode(true))
+    }
+    if(iconOnly.checked)button.setAttribute('aria-label',name)
+    else{
+     button.removeAttribute('aria-label')
+     label.textContent=name
+     button.append(label)
+    }
+    // Compute the range while writing the call. Labels can contain commas or other argument names.
+    const values={
+     label:quoted(name),
+     glyph:glyph.value==='None'?null:'.'+glyph.value,
+     look:look.value==='Primary'?null:'.'+look.value,
+     size:size.value==='Regular'?null:'.'+size.value,
+     kind:kind.value==='Button'?null:'.'+kind.value,
+     icon_only:iconOnly.checked?'true':null,
+     busy:busy.checked?'true':null,
+     disabled:disabled.checked?'true':null
+    }
+    const prefix='blood_cell.action('
+    const start=source.indexOf(prefix)
+    let call=prefix,edit
+    for(const [key,value] of Object.entries(values)){
+     if(value!=null){
+      if(key!=='label')call+=', '
+      call+=key+': '+value
+     }
+     if(changed && !edit && previous[key]!=value){
+      const end=start+call.length
+      const length=value==null?0:value.length+(previous[key]==null?key.length+2:0)
+      edit=[end-length,end]
+     }
+    }
+    previous=values
+    return {text:source.slice(0,start)+call+source.slice(source.indexOf(')',start)),ranges:edit?[edit]:[]}
+   }
   }else if(example.id==='dialog-example'){
-   bind('Label','Rename project',(s,value)=>{
+   entry('Label','Rename project',(value,write)=>{
     sample.querySelector('[data-cell-modal-open]').textContent=value
     sample.querySelector('#rename-title').textContent=value
-    return s.replaceAll('"Rename project"',()=>quoted(value))
+    for(const match of source.matchAll(/"Rename project"/g))write(match.index,match[0].length,quoted(value))
    })
   }else if(example.id==='avatar-example'){
    const image=sample.querySelector('img')
-   bind('Image','Summit',(s,value)=>{
+   picker('image',(value,write)=>{
     image.src='art/'+value.toLowerCase()+'.svg'
     image.alt=value
-    return s.replace('art/summit.svg',image.getAttribute('src')).replace('"Summit"',quoted(value))
-   },['Summit','Forest','Lake','Sunrise'])
+    const path='"art/summit.svg"',alt='"Summit"'
+    write(source.indexOf(path),path.length,quoted(image.getAttribute('src')))
+    write(source.indexOf(alt),alt.length,quoted(value))
+   })
   }else if(example.id==='sizes-example'){
-   bind('Size','All',(s,value)=>{
+   const list=sizes.map(size=>'.'+size).join(', ')
+   picker('scale',(value,write)=>{
     for(const field of sample.querySelectorAll('[data-cell-field]')){
      field.hidden=value!=='All'&&field.querySelector('input').dataset.cellSize!==value.toLowerCase()
     }
-    return value==='All'?s:s.replace(sizes.map(size=>'.'+size).join(', '),'.'+value)
-   },['All',...sizes])
+    write(source.indexOf(list),list.length,value==='All'?list:'.'+value)
+   })
   }else{
    const walker=document.createTreeWalker(sample,NodeFilter.SHOW_TEXT)
    while(walker.nextNode()&&bindings.length<2){
@@ -92,50 +189,65 @@
     if(el.closest('[data-cell-picker], [data-cell-panel], [role=option], [data-cell-combo], [data-cell-selection]'))continue
     const key=source.slice(0,source.indexOf(JSON.stringify(node.data))).match(/(label|title|text|description|note|error|prefix|suffix|legend|initials|caption):\s*$/)?.[1]
     const name=key?key[0].toUpperCase()+key.slice(1):el.closest('label,legend,button,summary')?'Label':'Text'
-    literal(node,node.data,bindings[0]?.control.parentNode.firstChild.data===name?name+' 2':name)
+    literal(node,node.data,panel.querySelector('label')?.textContent===name?name+' 2':name)
    }
    if(['input-example','textarea-example'].includes(example.id)){
     const field=sample.querySelector('[data-cell-entry]')
     const attr=field.value?'value':'placeholder'
     const initial=field[attr]
-    bind(attr==='value'?'Value':'Placeholder',initial,(s,value)=>{
+    const token=JSON.stringify(initial)
+    entry(attr==='value'?'Value':'Placeholder',initial,(value,write)=>{
      field[attr]=value
-     replacements.set(JSON.stringify(initial),quoted(value))
-     return s
+     write(source.indexOf(token),token.length,quoted(value))
     })
    }
    if(['checkbox-example','switch-example','toggle-example'].includes(example.id)){
     const input=sample.querySelector('input')
-    const initial=input.checked?'On':'Off'
-    const state=bind('Checked',initial,(s,value)=>{
-     input.checked=value==='On'
-     if(value===initial)return s
-     return value==='On'?s.replace(/\s*\)\s*$/,', checked: true\n)'):s.replace('checked: true','checked: false')
-    },['Off','On'])
+    const field=fields.querySelector('[data-cell-choice]').parentElement.cloneNode(true)
+    const state=field.querySelector('input')
+    state.id=example.id+'-checked'
+    state.checked=input.defaultChecked
+    panel.append(field)
+    const existing=source.indexOf('checked: true')
+    const insert=source.search(/\s*\)\s*$/)
+    track(state,(checked,write)=>{
+     input.checked=checked
+     if(existing>=0)write(existing+'checked: '.length,4,String(checked))
+     else write(insert,0,checked?', checked: true':'',checked?2:0)
+    })
+    syncChecked=highlightEdit=>{
+     state.checked=input.checked
+     render(highlightEdit?state:undefined)
+    }
     input.addEventListener('change',()=>{
-     if(example.classList.contains('playing')){state.value=input.checked?'On':'Off';render()}
+     if(example.classList.contains('playing'))syncChecked(true)
     })
    }
    if(example.id==='progress-example'){
     const progress=sample.querySelector('progress')
-    bind('Value','7',(s,value)=>{
+    picker('progress',(value,write)=>{
      progress.value=Number(value)
      sample.querySelector('[aria-hidden]').textContent=value+' / 12'
-     return s.replace('.Some(7)','.Some('+value+')')
-    },Array.from({length:13},(_,i)=>String(i)))
+     write(source.indexOf('.Some(7)')+'.Some('.length,1,value)
+    })
    }
   }
   if(!bindings.length)continue
-  const reset=document.createElement('button')
-  reset.type='button'
-  reset.textContent='Reset'
-  reset.disabled=true
-  reset.onclick=()=>{
-   for(const {control,initial} of bindings)control.value=initial
+  const reset=isButton?panel.querySelector('[data-cell-action]'):fields.querySelector('[data-cell-action]').cloneNode(true)
+  if(!isButton)panel.append(reset)
+  function applyValues(values){
+   for(const {control,initial,property} of bindings){
+    control[property]=values?.get(control.name)??initial
+    if(control.closest('[data-cell-picker]'))control.dispatchEvent(new Event('change'))
+   }
    render()
-   bindings[0].control.focus({preventScroll:true})
   }
-  panel.append(reset)
+  reset.onclick=()=>{
+   applyValues()
+   const first=bindings[0].control
+   const focusTarget=first.closest('[data-cell-picker]')?.querySelector('[data-cell-trigger]')||first
+   focusTarget.focus({preventScroll:true})
+  }
   example.querySelector('.example-body').after(panel)
   const play=document.createElement('button')
   play.type='button'
@@ -144,7 +256,7 @@
   play.textContent='Play'
   play.setAttribute('aria-pressed','false')
   segment.append(play)
-  play.onclick=()=>{
+  function openPlay(){
    if(example.classList.contains('playing'))return
    example.classList.add('playing')
    for(const button of segment.querySelectorAll('button'))button.setAttribute('aria-pressed',String(button===play))
@@ -154,12 +266,14 @@
    const sourcePanel=code.closest('pre')
    sourcePanel.hidden=false
    panel.after(sourcePanel)
-   const checked=bindings.find(item=>item.control.parentElement.firstChild.data==='Checked')
-   if(checked){
-    checked.control.value=sample.querySelector('input').checked?'On':'Off'
-    render()
-   }else colourCode(code)
+   if(syncChecked)syncChecked(false)
+   else colourCode(code)
    highlight()
   }
+  play.onclick=openPlay
+  sharePlayground(example,bindings,values=>{
+   applyValues(values)
+   openPlay()
+  })
  }
 })();
