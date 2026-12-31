@@ -26,6 +26,7 @@
   panel.className='adjustments'
   panel.hidden=true
   const bindings=[]
+  let restorePreference
   let syncChecked
   let renderAction
   function track(control,apply){
@@ -202,16 +203,20 @@
      write(source.indexOf(token),token.length,quoted(value))
     })
    }
-   if(example.id==='button-save'){
-    const fail=fields.querySelector('#fail-next-save')
-    panel.append(fail.closest('label').parentElement)
-    const note='// Set busy to true while the save is in progress.'
-    track(fail,(checked,write)=>{
-     sample.querySelector('button').toggleAttribute('data-fail-next',checked)
+   function failureControl(target,note,id){
+    const field=fields.querySelector('#fail-next-save').closest('label').parentElement.cloneNode(true)
+    const fail=field.querySelector('input')
+    fail.id=id
+    panel.append(field)
+    return track(fail,(checked,write)=>{
+     target.toggleAttribute('data-fail-next',checked)
      write(source.indexOf(note),note.length,checked?'// Simulate a failed save, then allow a retry.':note)
     })
    }
-   if(['checkbox-example','switch-example','toggle-example'].includes(example.id)){
+   if(example.id==='button-save'){
+    failureControl(sample.querySelector('button'),'// Set busy to true while the save is in progress.','fail-next-save')
+   }
+   if(['checkbox-example','switch-example','switch-notifications','toggle-example'].includes(example.id)){
     const input=sample.querySelector('input')
     const field=fields.querySelector('[data-cell-choice]').parentElement.cloneNode(true)
     const state=field.querySelector('input')
@@ -232,6 +237,10 @@
     input.addEventListener('change',()=>{
      if(example.classList.contains('playing'))syncChecked(true)
     })
+    if(example.id==='switch-notifications'){
+     const fail=failureControl(input,'// Save the preference when it changes.','fail-next-notification')
+     restorePreference=setupNotificationPreference(input,state,fail,()=>syncChecked(true))
+    }
    }
    if(example.id==='progress-example'){
     const progress=sample.querySelector('progress')
@@ -251,6 +260,7 @@
     if(control.closest('[data-cell-picker]'))control.dispatchEvent(new Event('change'))
    }
    render()
+   restorePreference?.()
   }
   reset.onclick=()=>{
    applyValues()

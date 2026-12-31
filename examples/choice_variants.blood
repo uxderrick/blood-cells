@@ -5,7 +5,10 @@ priv fn choice_variants(id: str) -> Vec<Variant> {
         "checkbox" => [variant("checkbox_required", "Required confirmation", sample_checkbox_required())]
         "checkbox_group" => [variant("checkbox_group_alerts", "Independent alerts", sample_checkbox_group_alerts())]
         "radio_group" => [variant("radio_group_quality", "One unavailable option", sample_radio_group_quality())]
-        "switch" => [variant("switch_offline", "Locked preference", sample_switch_offline())]
+        "switch" => [
+            variant("switch_notifications", "Notification preferences", sample_switch_notifications()),
+            variant("switch_offline", "Locked preference", sample_switch_offline())
+        ]
         "toggle" => [variant("toggle_snap", "Pressed by default", sample_toggle_snap())]
         "toggle_group" => [variant("toggle_group_fade", "No initial selection", sample_toggle_group_fade())]
         _ => []
@@ -39,6 +42,14 @@ priv fn sample_radio_group_quality() -> blood_cell.Fragment {
             .{ label: "High", value: "high" },
             .{ label: "Original", value: "original", disabled: true }
         ]
+    )
+}
+
+priv fn sample_switch_notifications() -> blood_cell.Fragment {
+    // Save the preference when it changes.
+    blood_cell.setting(
+        id: "notify-mentions", name: "mentions", label: "Email notifications",
+        note: "Email me when someone mentions me."
     )
 }
 

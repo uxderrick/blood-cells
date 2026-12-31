@@ -41,7 +41,7 @@ async function share(){
    }
    return result
   })
-  assert.equal(links.length,85)
+  assert.equal(links.length,86)
   const recipient=await session(390)
   const guide=recipient.frameLocator('#guide')
   for(const [i,item] of links.entries()){
@@ -75,7 +75,7 @@ async function share(){
   await guide.locator('#feedback').filter({hasText:'out of date'}).waitFor()
   assert.equal(await ex.locator('.sample button').first().textContent(),'Create')
   assert.deepEqual(errors,[])
-  console.log('85 shared configurations, reload, clipboard fallback, reset and invalid link passed')
+  console.log('86 shared configurations, reload, clipboard fallback, reset and invalid link passed')
  }finally{await browser.close()}
 }
 share().catch(error=>{console.error(error);process.exitCode=1})

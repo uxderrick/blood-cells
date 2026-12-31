@@ -410,6 +410,49 @@ setup.querySelector(".prompt").onclick = event => {
 function report(source, message) {
   source.closest(".stage").querySelector("output").textContent = message
 }
+// Only the latest change should confirm, even if the user toggles again mid-save.
+function setupNotificationPreference(setting, checkedControl, fail, sync) {
+  const stage = setting.closest(".stage")
+  let saved = setting.checked
+  let timer
+
+  function clearFeedback() {
+    clearTimeout(timer)
+    delete stage.dataset.result
+    report(setting, "")
+  }
+
+  function save() {
+    clearTimeout(timer)
+    stage.dataset.result = "saving"
+    report(setting, "Saving…")
+    fail.disabled = true
+    timer = setTimeout(() => {
+      fail.disabled = false
+      if (setting.hasAttribute("data-fail-next")) {
+        stage.dataset.result = "error"
+        setting.checked = saved
+        fail.checked = false
+        sync()
+        report(setting, "Couldn’t save. Try again.")
+        return
+      }
+      saved = setting.checked
+      stage.dataset.result = "success"
+      report(setting, "Saved")
+      timer = setTimeout(clearFeedback, 1800)
+    }, 900)
+  }
+
+  setting.addEventListener("change", save)
+  checkedControl.addEventListener("change", save)
+  return () => {
+    clearFeedback()
+    fail.disabled = false
+    saved = setting.checked
+  }
+}
+
 // Simulate availability locally. No username leaves the preview.
 function setupUsernameCheck() {
   const field = byId("username")
