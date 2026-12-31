@@ -610,9 +610,9 @@ function point(x,y,r,alpha){
 const guide=document.querySelector('#guide'),visit=main.querySelector('.visit');
 let passage=null;
 const launch=440,flight=1370,trail=260,arrival=launch+flight+trail;
-// Both directions cover the same path in 735 ms, with a short tail of particles.
-const flightRate=flight/735;
-const logoAt=(launch+flight)/flightRate;
+const returnRate=flight/735,entryRate=flight/610;
+// Start the guide beneath the approaching particles, before the first one lands.
+const logoAt=(launch+flight)/entryRate-175;
 function guideStages(doc){
  const groups=[
   ['.brand span, #browse, .mast > :not(.identity)',240],
@@ -626,14 +626,15 @@ function guideStages(doc){
   const elements=[...doc.querySelectorAll(selector)];
   // The article may still be switching back to Button after a previous visit.
   if(selector==='#index'&&!elements[0].getClientRects().length)continue;
-  stages.push({elements,at:logoAt+115+stages.length*175,duration})
+  stages.push({elements,at:logoAt+35+stages.length*115,duration})
  }
  return stages
 }
 function clearPassage(){
  if(!passage)return;
+ main.style.zIndex='';
  if(passage.returning){
-  main.style.zIndex='';guide.style.maskImage='';mark.style.opacity='';
+  guide.style.maskImage='';mark.style.opacity='';
   for(const {el} of copy){el.style.opacity='';el.style.maskImage=''}
  }
  for(const stage of passage.stages)for(const el of stage.elements){
@@ -686,7 +687,7 @@ function drawReturn(now){
  const {start,points,u,v,radius,x,y,lines}=passage;
  const ms=now-start;
  // Start the flight while the last particles are still arriving at the logo.
- const flightTime=arrival+(485-ms)*flightRate;
+ const flightTime=arrival+(485-ms)*returnRate;
  const reveal=ms-700;
  if(reduced.matches||reveal>=lines.at(-1).start+lines.at(-1).duration){returnHome();return}
  if(ms<680){
@@ -777,6 +778,7 @@ for(const link of [visit,main.querySelector('.guide-link')])link.addEventListene
  const x=arrow.left+arrow.width/2-box.left,y=arrow.top+arrow.height/2-box.top;
  const u=dest.left+dest.width/2,v=dest.top+dest.height/2;
  const start=performance.now();
+ main.style.zIndex=1;
  const stages=guideStages(guide.contentDocument);
  const lastStage=stages.at(-1);
  const end=lastStage.at+lastStage.duration;
@@ -798,8 +800,12 @@ function drawFlight(ms){
   const r=(1-gather)*p.orbit+gather*(2+9*bend)*p.phase;
   const angle=p.a+gather+2*t;
   const opacity=(1-curve((ms-arrival+100)/285))*(.14+.52*p.glow);
-  point(px+r*Math.cos(angle),py+r*Math.sin(angle),p.size,
-    returning?opacity*curve(ms/360):p.alpha+(opacity-p.alpha)*curve(ms/240))
+  const tx=px+r*Math.cos(angle),ty=py+r*Math.sin(angle);
+  // Continue from the last cursor frame, including a partially formed control.
+  if(!returning && p.alpha>0){
+   point(p.x+(tx-p.x)*gather,p.y+(ty-p.y)*gather,p.radius+(p.size-p.radius)*gather,
+     p.alpha+(opacity-p.alpha)*curve(ms/240))
+  }else point(tx,ty,p.size,opacity*curve(ms/(returning?360:240)))
  }
  const t=curve((ms-launch-(returning?trail:0))/flight);
  const bend=Math.sin(t*Math.PI);
@@ -815,16 +821,16 @@ function drawPassage(now){
  const {start,stages,end,header,section}=passage;
  const ms=now-start;
  if(ms>=end||reduced.matches){showGuide();return}
- header.style.opacity=1-curve(ms/285);
- section.style.opacity=1-curve((ms-35)/310);
+ header.style.opacity=1-curve(ms/610);
+ section.style.opacity=1-curve((ms-35)/810);
  illuminate(now,false);
  ctx.fillStyle='#ff5b28';
  for(const [dx,dy,f] of dust)point(dx,dy,f>.982?1.04:.4+f*.48,f>.982?.32:.042*f);
- ctx.globalAlpha=1-curve((ms-140)/410);
+ ctx.globalAlpha=1-curve((ms-140)/735);
  ctx.globalCompositeOperation='destination-in';ctx.fillRect(0,0,width,height);
  ctx.globalCompositeOperation='source-over';
  // Light the mark on first contact while the tail is still travelling.
- if(ms*flightRate<arrival+190)drawFlight(ms*flightRate);
+ if(ms*entryRate<arrival+190)drawFlight(ms*entryRate);
  if(ms>=logoAt){
   for(const {elements,at,duration} of stages){
    const progress=clamp((ms-at)/duration);
@@ -835,7 +841,7 @@ function drawPassage(now){
      ?'linear-gradient(125deg,black '+edge+'%,transparent '+(edge+50)+'%)':''
    }
   }
-  guide.style.opacity=curve((ms-logoAt)/180)
+  guide.style.opacity=curve((ms-logoAt)/310)
  }
  wake()
 }
